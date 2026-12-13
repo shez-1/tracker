@@ -309,7 +309,7 @@
 
   <!-- MODAL: Guided Full-Day Workout Player -->
   <div id="guidedModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-500/20 text-sage-600 dark:text-sage-400" id="guidedStepBadge">Step 1 of 12</span>
@@ -324,18 +324,63 @@
         <p id="guidedExCue" class="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto">Form cue appears here.</p>
       </div>
 
-      <div class="p-5 rounded-2xl bg-stone-50 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 text-center space-y-2">
+      <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 text-center space-y-3">
         <div id="guidedTimerDisplay" class="text-4xl sm:text-5xl font-bold tabular-nums text-stone-900 dark:text-stone-50">00:30</div>
-        <div id="guidedPacerBadge" class="hidden inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300">
-          <span id="guidedBeatDot" class="w-2.5 h-2.5 rounded-full bg-sky-400 transition-transform duration-75"></span>
-          <span id="guidedPacerText">Pacer: 220 BPM (+10 / 10s)</span>
+
+        <!-- Embedded Interactive Tap Speed Lab inside Guided Player -->
+        <div id="guidedTapEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2.5 text-left">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-amber-600 dark:text-amber-400">⚡ Tap Speed Lab (D F / J K or Tap Pads)</span>
+            <span class="font-bold tabular-nums text-sage-600 dark:text-sage-400"><span id="guidedTapCount">0</span> taps (<span id="guidedTapTps">0.0</span>/s)</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button id="guidedPadKeyD" onmousedown="registerGuidedTap('KeyD')" ontouchstart="event.preventDefault(); registerGuidedTap('KeyD')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">D</button>
+            <button id="guidedPadKeyF" onmousedown="registerGuidedTap('KeyF')" ontouchstart="event.preventDefault(); registerGuidedTap('KeyF')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">F</button>
+            <button id="guidedPadKeyJ" onmousedown="registerGuidedTap('KeyJ')" ontouchstart="event.preventDefault(); registerGuidedTap('KeyJ')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">J</button>
+            <button id="guidedPadKeyK" onmousedown="registerGuidedTap('KeyK')" ontouchstart="event.preventDefault(); registerGuidedTap('KeyK')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">K</button>
+          </div>
         </div>
+
+        <!-- Embedded Interactive Rhythm Pacer & Glide Sensor inside Guided Player -->
+        <div id="guidedPacerEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <div id="guidedPacerBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300">
+              <span id="guidedBeatDot" class="w-2.5 h-2.5 rounded-full bg-sky-400 transition-transform duration-75"></span>
+              <span id="guidedPacerText">Pacer: 220 BPM (+10 / 10s)</span>
+            </div>
+            <div class="inline-flex items-center gap-1 text-[11px]">
+              <button onclick="adjustGuidedBpm(-10)" class="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-bold">-10</button>
+              <button onclick="adjustGuidedBpm(10)" class="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-bold">+10</button>
+            </div>
+          </div>
+          <div id="guidedGlidePad" onpointermove="handleGuidedGlide(event)" onpointerdown="handleGuidedGlide(event)" onpointerleave="guidedGlide.lastX = null" class="relative h-20 rounded-xl bg-white dark:bg-stone-950 border-2 border-dashed border-sky-500/45 flex flex-col items-center justify-center select-none touch-none cursor-ew-resize overflow-hidden">
+            <div id="guidedGlideLine" class="absolute top-0 bottom-0 w-1 bg-sky-500/70 pointer-events-none" style="left: 50%;"></div>
+            <div id="guidedGlideStatus" class="text-xs font-semibold text-stone-700 dark:text-stone-200 pointer-events-none">Glide left ↔ right here to track live speed &amp; 1–2 in width</div>
+            <div id="guidedGlideMetrics" class="text-[11px] font-bold text-sky-500 pointer-events-none mt-0.5 tabular-nums">0 BPM • Width: — • 0 glides</div>
+          </div>
+        </div>
+
+        <!-- Embedded Quick-Loggers for Isometric Holds & Fitbit Treadmill -->
+        <div id="guidedHoldEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-2 text-xs">
+          <span class="text-stone-500 dark:text-stone-400">Holding strong? Save this hold as a PR:</span>
+          <button id="guidedSaveHoldBtn" onclick="saveGuidedHoldPr()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-semibold">🏆 Save Hold PR</button>
+        </div>
+
+        <div id="guidedFitbitEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2 text-left text-xs">
+          <div class="font-semibold text-rose-500">❤️ Quick Fitbit Treadmill Log</div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="guidedFbAvg" type="number" placeholder="Avg HR" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
+            <input id="guidedFbPeak" type="number" placeholder="Peak HR" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
+            <button id="guidedFbSaveBtn" onclick="saveGuidedFitbit()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-semibold">Save HR</button>
+          </div>
+        </div>
+
         <div id="guidedNextPreview" class="text-[11px] text-stone-500 dark:text-stone-400 pt-1">Up next: Set 2 of 3</div>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button id="guidedPauseBtn" onclick="toggleGuidedPause()" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Pause ⏸</button>
-        <button onclick="skipGuidedStep()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Skip Step ⏭</button>
+        <button id="guidedSkipBtn" onclick="skipGuidedStep()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Skip Step ⏭</button>
         <button onclick="closeGuidedWorkout()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 transition">End</button>
       </div>
     </div>
@@ -470,6 +515,34 @@
               <button id="rhythmToggleBtn" onclick="toggleRhythmPacer()" class="px-6 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Start Pacer</button>
               <button onclick="resetRhythmPacer()" class="px-4 py-2 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800">Reset</button>
             </div>
+
+            <!-- Live Trackpad / Touch Surface Glide Sensor -->
+            <div class="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-2 text-left">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">🖐️ Live Trackpad / Touch Glide Sensor</span>
+                <button onclick="resetGlideSensor()" class="text-[11px] text-stone-400 hover:text-stone-200">Reset Sensor</button>
+              </div>
+              <div id="glideSensorPad" onpointermove="handleGlidePointer(event)" onpointerdown="handleGlidePointer(event)" onpointerleave="glideState.lastX = null" class="relative h-24 rounded-xl bg-white dark:bg-stone-950 border-2 border-dashed border-sky-500/45 flex flex-col items-center justify-center select-none touch-none cursor-ew-resize overflow-hidden">
+                <div id="glideCursorLine" class="absolute top-0 bottom-0 w-1 bg-sky-500/70 transition-none pointer-events-none" style="left: 50%;"></div>
+                <div id="glideSensorStatus" class="text-xs font-semibold text-stone-700 dark:text-stone-200 pointer-events-none">Glide your finger left ↔ right across this pad (or trackpad)</div>
+                <div id="glideSensorSub" class="text-[10px] text-stone-400 pointer-events-none mt-0.5">Measures real-time strokes/min (BPM) &amp; stroke compactness</div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                  <div class="text-[10px] uppercase text-stone-400">Live Speed</div>
+                  <div id="glideLiveBpm" class="text-sm font-bold text-sky-500 tabular-nums">0 BPM</div>
+                </div>
+                <div class="p-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                  <div class="text-[10px] uppercase text-stone-400">Stroke Width</div>
+                  <div id="glideStrokeWidth" class="text-sm font-bold text-sage-500 tabular-nums">—</div>
+                </div>
+                <div class="p-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                  <div class="text-[10px] uppercase text-stone-400">Total Glides</div>
+                  <div id="glideTotalCount" class="text-sm font-bold tabular-nums">0</div>
+                </div>
+              </div>
+            </div>
+
             <div id="rhythmAutoRestBanner" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="font-semibold text-amber-900 dark:text-amber-200"><span id="rhythmRestStatusLabel">Auto-Rest:</span> <span id="rhythmRestCountdown" class="font-bold tabular-nums text-sm">30s</span></div>
               <div class="flex items-center gap-1.5">
@@ -576,7 +649,6 @@
       core: `<svg viewBox="0 0 180 70" class="w-36 h-14 mx-auto text-sage-500"><line x1="15" y1="58" x2="165" y2="58" stroke="currentColor" stroke-width="2" opacity="0.3"/><circle cx="44" cy="48" r="6" fill="currentColor"/><path d="M52 52 Q90 56 120 48 L152 34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`
     };
 
-    // Every exercise includes timed durations [Lv1, Lv2, Lv3] and optional cadenceCue (seconds per beat or BPM)
     const WEEKLY_PLAN = {
       Mon: {
         title: 'Mon • Upper Stability & Forearm Endurance',
@@ -836,7 +908,7 @@
       if (state.syncCode) pushCloudSyncDebounced();
     }
 
-    // Web Audio Synthesizer (chimes, halfway pings, cadence cues, pacer beats)
+    // Web Audio Synthesizer
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1128,10 +1200,17 @@
     function updateVolume(v) { state.volume = Number(v); document.getElementById('volumePercentText').textContent = `${state.volume}%`; saveState(); }
     function toggleMute() { state.muted = !state.muted; document.getElementById('muteToggleText').textContent = state.muted ? '🔇' : '🔊'; saveState(); }
 
-    // Guided Hands-Free Full Day Workout Player
-    let guided = { queue: [], idx: 0, phase: 'WORK', rem: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: false };
+    // Guided Hands-Free Full Day Workout Player (with 3s Get-Ready buffer & all tool embeds)
+    let guided = { queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
+    let guidedGlide = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+
+    function stopGuidedIntervals() {
+      if (guided.iv) { clearInterval(guided.iv); guided.iv = null; }
+      if (guided.beatIv) { clearInterval(guided.beatIv); guided.beatIv = null; }
+    }
 
     function openGuidedWorkout() {
+      stopGuidedIntervals();
       const plan = WEEKLY_PLAN[state.activeDay];
       const queue = [];
       plan.exercises.forEach(ex => {
@@ -1144,56 +1223,121 @@
         }
       });
       if (!queue.length) {
-        guided = { queue: [], idx: 0, phase: 'DONE', rem: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: true };
+        guided = { queue: [], idx: 0, phase: 'DONE', rem: 0, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: true, tapCount: 0, tapSplits: [] };
         openModal('guidedModal');
         renderGuidedCompleteUI();
         return;
       }
-      guided = { queue, idx: 0, phase: 'WORK', rem: queue[0].sec, paused: false, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false };
+      guided = { queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
       document.getElementById('guidedPauseBtn').classList.remove('hidden');
+      document.getElementById('guidedSkipBtn').classList.remove('hidden');
       openModal('guidedModal');
-      startGuidedStep();
+      prepGuidedStep(true);
     }
 
     function renderGuidedCompleteUI() {
+      stopGuidedIntervals();
       document.getElementById('guidedStepBadge').textContent = 'Completed';
       document.getElementById('guidedPhasePill').textContent = 'DONE ✓';
       document.getElementById('guidedSetLabel').textContent = `${state.activeDay} Session Complete`;
       document.getElementById('guidedExTitle').textContent = 'All Sets Completed! 🎉';
       document.getElementById('guidedExCue').textContent = 'Great work—shake out your forearms and log any notes on the right.';
       document.getElementById('guidedTimerDisplay').textContent = 'DONE';
-      document.getElementById('guidedPacerBadge').classList.add('hidden');
+      ['guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedFitbitEmbed'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('guidedNextPreview').textContent = 'You can reset the day anytime if you want another round.';
       document.getElementById('guidedPauseBtn').classList.add('hidden');
+      document.getElementById('guidedSkipBtn').classList.add('hidden');
     }
 
-    function startGuidedStep() {
-      clearInterval(guided.iv); clearInterval(guided.beatIv);
+    function prepGuidedStep(withReadyBuffer = true) {
+      stopGuidedIntervals();
       const step = guided.queue[guided.idx];
       if (!step) { playChime(); renderGuidedCompleteUI(); return; }
-      guided.phase = 'WORK'; guided.rem = step.sec; guided.bpm = step.pacerBpm;
+      guided.paused = false;
+      guided.bpm = step.pacerBpm;
+      guided.tapCount = 0;
+      guided.tapSplits = Array(Math.ceil(step.sec / 4)).fill(0);
+      guidedGlide = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+      document.getElementById('guidedGlideMetrics').textContent = '0 BPM • Width: — • 0 glides';
+      const holdBtn = document.getElementById('guidedSaveHoldBtn');
+      if (holdBtn) { holdBtn.textContent = '🏆 Save Hold PR'; holdBtn.disabled = false; }
+      const fbBtn = document.getElementById('guidedFbSaveBtn');
+      if (fbBtn) { fbBtn.textContent = 'Save HR'; fbBtn.disabled = false; }
+
+      if (withReadyBuffer) {
+        guided.phase = 'READY';
+        guided.rem = 3;
+        guided.elapsed = 0;
+      } else {
+        guided.phase = 'WORK';
+        guided.rem = step.sec;
+        guided.elapsed = 0;
+      }
       renderGuidedUI();
-      if (step.tool === 'pacer') startGuidedPacer(step);
+      resumeGuidedTimers();
+    }
+
+    function beginGuidedWorkNow() {
+      const step = guided.queue[guided.idx];
+      if (!step) return;
+      playPing();
+      guided.phase = 'WORK';
+      guided.rem = step.sec;
+      guided.elapsed = 0;
+      renderGuidedUI();
+      resumeGuidedTimers();
+    }
+
+    function resumeGuidedTimers() {
+      stopGuidedIntervals();
+      const step = guided.queue[guided.idx];
+      if (!step || guided.paused) return;
+
+      if (guided.phase === 'WORK' && step.tool === 'pacer') {
+        startGuidedPacer(step);
+      }
 
       guided.iv = setInterval(() => {
         if (guided.paused) return;
         guided.rem--;
-        const elapsed = step.sec - guided.rem;
-        if (guided.phase === 'WORK' && step.cadenceSec > 0 && elapsed > 0 && guided.rem > 0 && elapsed % step.cadenceSec === 0) playPing();
+        guided.elapsed++;
+
+        if (guided.phase === 'READY') {
+          if (guided.rem > 0) playTone(520, 0.06, 'sine', 0.5);
+          if (guided.rem <= 0) {
+            beginGuidedWorkNow();
+            return;
+          }
+          renderGuidedUI();
+          return;
+        }
+
+        if (guided.phase === 'WORK' && step.cadenceSec > 0 && guided.elapsed > 0 && guided.rem > 0 && guided.elapsed % step.cadenceSec === 0) {
+          playPing();
+        }
         if (guided.rem <= 0) {
           playChime();
           if (guided.phase === 'WORK') {
+            if (step.tool === 'tapLab' && guided.tapCount > 0) {
+              const tps = +(guided.tapCount / step.sec).toFixed(1);
+              const firstSplit = guided.tapSplits[0] || 1;
+              const lastSplit = guided.tapSplits[guided.tapSplits.length - 1] || 0;
+              const consistency = Math.max(0, Math.min(100, Math.round((lastSplit / firstSplit) * 100)));
+              state.tapHistory.unshift({ date: new Date().toLocaleDateString(), mode: 'Both Hands', dur: step.sec, count: guided.tapCount, tps, consistency });
+              state.tapHistory = state.tapHistory.slice(0, 12);
+            }
             markNextIncompleteSet(step.exId);
-            clearInterval(guided.beatIv);
+            if (guided.beatIv) { clearInterval(guided.beatIv); guided.beatIv = null; }
             if (guided.idx >= guided.queue.length - 1) {
-              clearInterval(guided.iv);
               renderGuidedCompleteUI();
               return;
             }
-            guided.phase = 'REST'; guided.rem = getRestDuration();
+            guided.phase = 'REST';
+            guided.rem = getRestDuration();
+            guided.elapsed = 0;
           } else {
             guided.idx++;
-            startGuidedStep();
+            prepGuidedStep(false);
             return;
           }
         }
@@ -1202,24 +1346,111 @@
     }
 
     function startGuidedPacer(step) {
+      if (guided.beatIv) clearInterval(guided.beatIv);
       let tickCount = 0;
-      const runBeat = () => {
-        clearInterval(guided.beatIv);
-        guided.beatIv = setInterval(() => {
-          if (guided.paused || guided.phase !== 'WORK') return;
-          guided.beatLeft = !guided.beatLeft;
-          playTone(guided.beatLeft ? 620 : 480, 0.04, 'triangle', 0.6);
-          const dot = document.getElementById('guidedBeatDot');
-          if (dot) dot.style.transform = guided.beatLeft ? 'scale(1.3)' : 'scale(0.9)';
-          tickCount++;
-          const beatsPer10s = Math.round((guided.bpm / 60) * 10);
-          if (step.pacerRamp && tickCount >= beatsPer10s && guided.bpm < 320) {
-            tickCount = 0; guided.bpm = Math.min(320, guided.bpm + 10);
-            renderGuidedUI(); runBeat();
-          }
-        }, Math.round(60000 / guided.bpm));
-      };
-      runBeat();
+      const beatsPer10s = () => Math.max(1, Math.round((guided.bpm / 60) * 10));
+      guided.beatIv = setInterval(() => {
+        if (guided.paused || guided.phase !== 'WORK') return;
+        guided.beatLeft = !guided.beatLeft;
+        playTone(guided.beatLeft ? 620 : 480, 0.04, 'triangle', 0.6);
+        const dot = document.getElementById('guidedBeatDot');
+        if (dot) dot.style.transform = guided.beatLeft ? 'scale(1.3)' : 'scale(0.9)';
+        tickCount++;
+        if (step.pacerRamp && tickCount >= beatsPer10s() && guided.bpm < 320) {
+          tickCount = 0;
+          guided.bpm = Math.min(320, guided.bpm + 10);
+          renderGuidedUI();
+          startGuidedPacer(step);
+        }
+      }, Math.round(60000 / guided.bpm));
+    }
+
+    function adjustGuidedBpm(delta) {
+      const step = guided.queue[guided.idx];
+      guided.bpm = Math.max(80, Math.min(320, guided.bpm + delta));
+      renderGuidedUI();
+      if (!guided.paused && guided.phase === 'WORK' && step && step.tool === 'pacer') {
+        startGuidedPacer(step);
+      }
+    }
+
+    function registerGuidedTap(code) {
+      const step = guided.queue[guided.idx];
+      if (!step || guided.paused || step.tool !== 'tapLab') return;
+      if (guided.phase === 'READY') beginGuidedWorkNow();
+      if (guided.phase !== 'WORK') return;
+      const mapped = code === 'Space' ? 'KeyF' : code;
+      if (!['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(mapped)) return;
+      guided.tapCount++;
+      const splitIdx = Math.min(guided.tapSplits.length - 1, Math.floor(guided.elapsed / 4));
+      if (guided.tapSplits[splitIdx] !== undefined) guided.tapSplits[splitIdx]++;
+
+      const padEl = document.getElementById(`guidedPad${mapped}`);
+      if (padEl) {
+        padEl.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/20');
+        setTimeout(() => padEl.classList.remove('scale-95', 'border-sage-500', 'bg-sage-500/20'), 90);
+      }
+      renderGuidedUI();
+    }
+
+    function saveGuidedHoldPr() {
+      const step = guided.queue[guided.idx];
+      if (!step) return;
+      state.holdPrs.unshift({ date: new Date().toLocaleDateString(), name: step.name, sec: step.sec });
+      state.holdPrs = state.holdPrs.slice(0, 12);
+      saveState();
+      const btn = document.getElementById('guidedSaveHoldBtn');
+      btn.textContent = '✓ Saved PR';
+      btn.disabled = true;
+      playPing();
+    }
+
+    function saveGuidedFitbit() {
+      const step = guided.queue[guided.idx];
+      if (!step) return;
+      state.fitbitLogs.unshift({
+        date: new Date().toLocaleDateString(),
+        min: Math.round(step.sec / 60),
+        avgHr: document.getElementById('guidedFbAvg').value || '—',
+        peakHr: document.getElementById('guidedFbPeak').value || '—',
+        azm: '—'
+      });
+      state.fitbitLogs = state.fitbitLogs.slice(0, 12);
+      saveState();
+      const btn = document.getElementById('guidedFbSaveBtn');
+      btn.textContent = 'Saved ✓';
+      btn.disabled = true;
+      playPing();
+    }
+
+    function handleGuidedGlide(e) {
+      const pad = document.getElementById('guidedGlidePad');
+      if (!pad || guided.paused || guided.phase !== 'WORK') return;
+      const rect = pad.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      document.getElementById('guidedGlideLine').style.left = `${Math.max(0, Math.min(100, (x / rect.width) * 100))}%`;
+      if (guidedGlide.lastX === null) { guidedGlide.lastX = x; guidedGlide.peakX = x; return; }
+      const dx = x - guidedGlide.lastX;
+      if (Math.abs(dx) < 4) return;
+      const newDir = dx > 0 ? 1 : -1;
+      if (guidedGlide.dir !== 0 && newDir !== guidedGlide.dir) {
+        const spanPx = Math.abs(guidedGlide.lastX - guidedGlide.peakX);
+        guidedGlide.peakX = guidedGlide.lastX;
+        guidedGlide.count++;
+        const now = performance.now();
+        guidedGlide.reversals.push(now);
+        guidedGlide.reversals = guidedGlide.reversals.filter(t => now - t <= 3000);
+        let liveBpm = 0;
+        if (guidedGlide.reversals.length >= 2) {
+          const spanSec = (now - guidedGlide.reversals[0]) / 1000;
+          if (spanSec > 0.15) liveBpm = Math.round(((guidedGlide.reversals.length - 1) / spanSec) * 60);
+        }
+        const approxInches = (spanPx / 96).toFixed(1);
+        const formNote = spanPx < 35 ? 'Tiny' : spanPx <= 210 ? 'Ideal 1–2 in ✓' : 'Too wide';
+        document.getElementById('guidedGlideMetrics').textContent = `${liveBpm} BPM • Width: ~${approxInches}" (${formNote}) • ${guidedGlide.count} glides`;
+      }
+      guidedGlide.dir = newDir;
+      guidedGlide.lastX = x;
     }
 
     function renderGuidedUI() {
@@ -1227,31 +1458,52 @@
       if (!step) return;
       const next = guided.queue[guided.idx + 1];
       document.getElementById('guidedStepBadge').textContent = `Step ${guided.idx + 1} of ${guided.queue.length}`;
-      document.getElementById('guidedPhasePill').textContent = guided.phase;
-      document.getElementById('guidedSetLabel').textContent = guided.phase === 'REST' ? 'Recovery Rest' : `Set ${step.setNum} of ${step.totalSets}`;
+      document.getElementById('guidedPhasePill').textContent = guided.paused ? 'PAUSED' : guided.phase === 'READY' ? 'GET READY' : guided.phase;
+      document.getElementById('guidedSetLabel').textContent = guided.phase === 'REST' ? 'Recovery Rest' : guided.phase === 'READY' ? `Get Into Position • Set ${step.setNum} of ${step.totalSets}` : `Set ${step.setNum} of ${step.totalSets}`;
       document.getElementById('guidedExTitle').textContent = guided.phase === 'REST' ? 'Rest & Shake Out Hands' : step.name;
       document.getElementById('guidedExCue').textContent = guided.phase === 'REST' ? 'Keep shoulders dropped and take slow nasal breaths.' : step.cue;
-      document.getElementById('guidedTimerDisplay').textContent = formatTime(guided.rem);
+      document.getElementById('guidedTimerDisplay').textContent = guided.phase === 'READY' ? `00:0${guided.rem}` : formatTime(guided.rem);
       document.getElementById('guidedPauseBtn').textContent = guided.paused ? 'Resume ▶' : 'Pause ⏸';
-      document.getElementById('guidedNextPreview').textContent = next ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})` : 'Final set of today’s workout!';
+      document.getElementById('guidedSkipBtn').textContent = guided.phase === 'REST' ? 'End Rest & Start Next ⏭' : guided.phase === 'READY' ? 'Start Now ⏭' : 'Skip Set ⏭';
+      document.getElementById('guidedNextPreview').textContent = guided.phase === 'REST' && next
+        ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})${next.tool === 'tapLab' ? ' • Tap Lab' : next.tool === 'pacer' ? ' • High-Speed Pacer' : ''}`
+        : next ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})` : 'Final set of today’s workout!';
 
-      const pBadge = document.getElementById('guidedPacerBadge');
+      const showInteractive = guided.phase === 'WORK' || guided.phase === 'READY';
+      document.getElementById('guidedTapEmbed').classList.toggle('hidden', !(showInteractive && step.tool === 'tapLab'));
+      document.getElementById('guidedPacerEmbed').classList.toggle('hidden', !(guided.phase === 'WORK' && step.tool === 'pacer'));
+      document.getElementById('guidedHoldEmbed').classList.toggle('hidden', !(guided.phase === 'WORK' && step.tool === 'hold'));
+      document.getElementById('guidedFitbitEmbed').classList.toggle('hidden', !(guided.phase === 'WORK' && step.tool === 'fitbit'));
+
+      if (showInteractive && step.tool === 'tapLab') {
+        document.getElementById('guidedTapCount').textContent = guided.tapCount;
+        const elapsed = Math.max(1, guided.elapsed);
+        document.getElementById('guidedTapTps').textContent = guided.tapCount ? (guided.tapCount / elapsed).toFixed(1) : '0.0';
+      }
       if (guided.phase === 'WORK' && step.tool === 'pacer') {
-        pBadge.classList.remove('hidden');
         document.getElementById('guidedPacerText').textContent = `Pacer: ${guided.bpm} BPM${step.pacerRamp ? ' (+10 / 10s)' : ''}`;
-      } else {
-        pBadge.classList.add('hidden');
       }
     }
 
-    function toggleGuidedPause() { guided.paused = !guided.paused; renderGuidedUI(); }
+    function toggleGuidedPause() {
+      guided.paused = !guided.paused;
+      if (guided.paused) {
+        stopGuidedIntervals();
+      } else {
+        getAudioCtx();
+        resumeGuidedTimers();
+      }
+      renderGuidedUI();
+    }
     function skipGuidedStep() {
+      stopGuidedIntervals();
       const step = guided.queue[guided.idx];
+      if (guided.phase === 'READY') { beginGuidedWorkNow(); return; }
       if (guided.phase === 'WORK' && step) { markNextIncompleteSet(step.exId); guided.idx++; }
       else { guided.idx++; }
-      startGuidedStep();
+      prepGuidedStep(false);
     }
-    function closeGuidedWorkout() { clearInterval(guided.iv); clearInterval(guided.beatIv); closeModal('guidedModal'); }
+    function closeGuidedWorkout() { stopGuidedIntervals(); closeModal('guidedModal'); }
 
     // Tap Speed Lab (Defaults to 4-key Both Hands + Auto-Rest & Next Set)
     let tapLab = { mode: 'four', dur: 20, rem: 20, running: false, paused: false, count: 0, left: 0, right: 0, splits: [], linkedExId: null, iv: null, restIv: null, restRem: 0, restPaused: false };
@@ -1310,7 +1562,6 @@
       if (code === 'KeyD' || code === 'KeyF') tapLab.left++;
       if (code === 'KeyJ' || code === 'KeyK') tapLab.right++;
 
-      // Visual press flash on the corresponding pad button
       const padMap = { Space: 'padKeySpace', KeyD: 'padKeyD', KeyF: 'padKeyF', KeyJ: 'padKeyJ', KeyK: 'padKeyK' };
       const padEl = document.getElementById(padMap[code]);
       if (padEl) {
@@ -1346,7 +1597,6 @@
       if (tapLab.linkedExId) markNextIncompleteSet(tapLab.linkedExId);
       saveState(); renderTapHistory();
 
-      // Start Auto-Rest into Next Set
       tapLab.restRem = getRestDuration(); tapLab.restPaused = false;
       const banner = document.getElementById('tapLabAutoRestBanner');
       banner.classList.remove('hidden');
@@ -1497,6 +1747,70 @@
       document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${pacer.rem}s`;
       document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
       document.getElementById('rhythmAutoRestBanner').classList.add('hidden');
+      resetGlideSensor();
+    }
+
+    // Live Trackpad / Touch Surface Glide Sensor
+    let glideState = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
+
+    function resetGlideSensor() {
+      glideState = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
+      const bpmEl = document.getElementById('glideLiveBpm');
+      if (bpmEl) {
+        bpmEl.textContent = '0 BPM';
+        document.getElementById('glideStrokeWidth').textContent = '—';
+        document.getElementById('glideTotalCount').textContent = '0';
+        document.getElementById('glideSensorStatus').textContent = 'Glide your finger left ↔ right across this pad (or trackpad)';
+      }
+    }
+
+    function handleGlidePointer(e) {
+      const pad = document.getElementById('glideSensorPad');
+      if (!pad) return;
+      const rect = pad.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const pct = Math.max(0, Math.min(100, (x / rect.width) * 100));
+      document.getElementById('glideCursorLine').style.left = `${pct}%`;
+
+      if (glideState.lastX === null) {
+        glideState.lastX = x;
+        glideState.peakX = x;
+        return;
+      }
+
+      const dx = x - glideState.lastX;
+      if (Math.abs(dx) < 4) return;
+
+      const newDir = dx > 0 ? 1 : -1;
+      if (glideState.dir !== 0 && newDir !== glideState.dir) {
+        const spanPx = Math.abs(glideState.lastX - glideState.peakX);
+        glideState.peakX = glideState.lastX;
+        glideState.lastSpanPx = spanPx;
+        glideState.count++;
+
+        const now = performance.now();
+        glideState.reversals.push(now);
+        glideState.reversals = glideState.reversals.filter(t => now - t <= 3000);
+
+        let liveBpm = 0;
+        if (glideState.reversals.length >= 2) {
+          const spanSec = (now - glideState.reversals[0]) / 1000;
+          if (spanSec > 0.15) {
+            liveBpm = Math.round(((glideState.reversals.length - 1) / spanSec) * 60);
+          }
+        }
+
+        const approxInches = (spanPx / 96).toFixed(1);
+        const formNote = spanPx < 35 ? 'Too tiny' : spanPx <= 210 ? 'Ideal (1–2 in) ✓' : 'Too wide';
+
+        document.getElementById('glideLiveBpm').textContent = `${liveBpm} BPM`;
+        document.getElementById('glideStrokeWidth').textContent = `~${approxInches}" (${formNote})`;
+        document.getElementById('glideTotalCount').textContent = glideState.count;
+        document.getElementById('glideSensorStatus').textContent = `${liveBpm >= pacer.bpm - 15 ? '🔥 On Target Pace!' : '⚡ Keep Gliding Smoothly'} • ${liveBpm} BPM`;
+      }
+
+      glideState.dir = newDir;
+      glideState.lastX = x;
     }
 
     // Hold Stopwatch & Fitbit Logger
@@ -1579,7 +1893,7 @@
       openModal('historyModal');
     }
 
-    // JSON Backup & Cross-Device Cloud Sync (kvdb.io public bucket keyed by user's private sync code)
+    // JSON Backup & Cross-Device Cloud Sync
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `stamina-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -1632,6 +1946,19 @@
     // Keyboard Shortcuts
     document.addEventListener('keydown', e => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const guidedOpen = !document.getElementById('guidedModal').classList.contains('hidden');
+      if (guidedOpen) {
+        if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
+          const step = guided.queue[guided.idx];
+          if (step && step.tool === 'tapLab' && (guided.phase === 'WORK' || guided.phase === 'READY')) {
+            e.preventDefault();
+            registerGuidedTap(e.code);
+            return;
+          }
+        }
+        if (e.code === 'Escape') closeGuidedWorkout();
+        return;
+      }
       const tapOpen = !document.getElementById('tapLabModal').classList.contains('hidden');
       if (tapOpen) {
         if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) { e.preventDefault(); registerTapInput(e.code); }
