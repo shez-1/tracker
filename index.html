@@ -379,6 +379,7 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2">
+        <button id="guidedPrevBtn" onclick="rewindGuidedStep()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Prev ⏮</button>
         <button id="guidedPauseBtn" onclick="toggleGuidedPause()" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Pause ⏸</button>
         <button id="guidedSkipBtn" onclick="skipGuidedStep()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Skip Step ⏭</button>
         <button onclick="closeGuidedWorkout()" class="px-4 py-2.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 transition">End</button>
@@ -1231,6 +1232,7 @@
       guided = { queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
       document.getElementById('guidedPauseBtn').classList.remove('hidden');
       document.getElementById('guidedSkipBtn').classList.remove('hidden');
+      document.getElementById('guidedPrevBtn').classList.remove('hidden');
       openModal('guidedModal');
       prepGuidedStep(true);
     }
@@ -1247,6 +1249,7 @@
       document.getElementById('guidedNextPreview').textContent = 'You can reset the day anytime if you want another round.';
       document.getElementById('guidedPauseBtn').classList.add('hidden');
       document.getElementById('guidedSkipBtn').classList.add('hidden');
+      document.getElementById('guidedPrevBtn').classList.add('hidden');
     }
 
     function prepGuidedStep(withReadyBuffer = true) {
@@ -1465,6 +1468,13 @@
       document.getElementById('guidedTimerDisplay').textContent = guided.phase === 'READY' ? `00:0${guided.rem}` : formatTime(guided.rem);
       document.getElementById('guidedPauseBtn').textContent = guided.paused ? 'Resume ▶' : 'Pause ⏸';
       document.getElementById('guidedSkipBtn').textContent = guided.phase === 'REST' ? 'End Rest & Start Next ⏭' : guided.phase === 'READY' ? 'Start Now ⏭' : 'Skip Set ⏭';
+      const prevBtn = document.getElementById('guidedPrevBtn');
+      if (prevBtn) {
+        const canRewind = guided.idx > 0 || guided.phase !== 'READY' || guided.elapsed > 0;
+        prevBtn.disabled = !canRewind;
+        prevBtn.classList.toggle('opacity-40', !canRewind);
+        prevBtn.classList.toggle('cursor-not-allowed', !canRewind);
+      }
       document.getElementById('guidedNextPreview').textContent = guided.phase === 'REST' && next
         ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})${next.tool === 'tapLab' ? ' • Tap Lab' : next.tool === 'pacer' ? ' • High-Speed Pacer' : ''}`
         : next ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})` : 'Final set of today’s workout!';
@@ -1494,6 +1504,28 @@
         resumeGuidedTimers();
       }
       renderGuidedUI();
+    }
+    function rewindGuidedStep() {
+      stopGuidedIntervals();
+      if (guided.phase === 'WORK' && guided.elapsed >= 4) {
+        prepGuidedStep(false);
+        return;
+      }
+      if (guided.idx > 0) {
+        guided.idx--;
+        const prevStep = guided.queue[guided.idx];
+        if (prevStep && Array.isArray(state.completedSets[prevStep.exId])) {
+          const setIdx = prevStep.setNum - 1;
+          if (state.completedSets[prevStep.exId][setIdx]) {
+            state.completedSets[prevStep.exId][setIdx] = false;
+            saveState();
+            renderExercises();
+          }
+        }
+      } else {
+        guided.idx = 0;
+      }
+      prepGuidedStep(false);
     }
     function skipGuidedStep() {
       stopGuidedIntervals();
@@ -1949,6 +1981,7 @@
       const guidedOpen = !document.getElementById('guidedModal').classList.contains('hidden');
       if (guidedOpen) {
         if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
+          if (e.repeat) { e.preventDefault(); return; }
           const step = guided.queue[guided.idx];
           if (step && step.tool === 'tapLab' && (guided.phase === 'WORK' || guided.phase === 'READY')) {
             e.preventDefault();
@@ -1961,7 +1994,11 @@
       }
       const tapOpen = !document.getElementById('tapLabModal').classList.contains('hidden');
       if (tapOpen) {
-        if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) { e.preventDefault(); registerTapInput(e.code); }
+        if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
+          if (e.repeat) { e.preventDefault(); return; }
+          e.preventDefault();
+          registerTapInput(e.code);
+        }
         if (e.code === 'Escape') closeTapLabModal();
         return;
       }
