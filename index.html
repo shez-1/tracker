@@ -2873,7 +2873,55 @@
     }
 
     function closeTapLabModal() {
-// ... existing code ... -->
+      tapLab.open = false;
+      tapLab.running = false;
+      tapLab.heldKeys.clear();
+      if (tapLab.rafId) {
+        cancelAnimationFrame(tapLab.rafId);
+        tapLab.rafId = null;
+      }
+      if (tapLab.restIntervalId) {
+        clearInterval(tapLab.restIntervalId);
+        tapLab.restIntervalId = null;
+      }
+      closeModal('tapLabModal');
+    }
+
+    function setTapLabMode(mode) {
+      tapLab.mode = mode;
+      const spaceBtn = document.getElementById('tapModeSpaceBtn');
+      const fourBtn = document.getElementById('tapModeFourBtn');
+      const spacePad = document.getElementById('spacePadContainer');
+      const fourPad = document.getElementById('fourPadContainer');
+      const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm';
+      const inactiveCls = 'px-2.5 py-1 rounded-lg text-[11px] font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200';
+
+      if (spaceBtn && fourBtn) {
+        spaceBtn.className = mode === 'space' ? activeCls : inactiveCls;
+        fourBtn.className = mode === 'four' ? activeCls : inactiveCls;
+      }
+      if (spacePad && fourPad) {
+        spacePad.classList.toggle('hidden', mode !== 'space');
+        spacePad.classList.toggle('flex', mode === 'space');
+        fourPad.classList.toggle('hidden', mode !== 'four');
+        fourPad.classList.toggle('grid', mode === 'four');
+      }
+      resetTapLab();
+    }
+
+    function setTapLabDuration(sec) {
+      tapLab.duration = sec;
+      [20, 30, 40].forEach(d => {
+        const btn = document.getElementById(`tapDurBtn${d}`);
+        if (btn) {
+          btn.className = d === sec
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition bg-sage-600 text-white border-sage-600'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800';
+        }
+      });
+      resetTapLab();
+    }
+
     function updateTapLabPrompt() {
       const promptEl = document.getElementById('tapLabPrompt');
       if (!promptEl) return;
@@ -2886,11 +2934,743 @@
     }
 
     function resetTapLab() {
-// ... existing code ... -->
+      tapLab.running = false;
+      tapLab.finished = false;
+      tapLab.taps = [];
+      tapLab.leftTaps = 0;
+      tapLab.rightTaps = 0;
+      if (tapLab.rafId) {
+        cancelAnimationFrame(tapLab.rafId);
+        tapLab.rafId = null;
+      }
+      if (tapLab.restIntervalId) {
+        clearInterval(tapLab.restIntervalId);
+        tapLab.restIntervalId = null;
+      }
+      document.getElementById('tapLabTimeDisplay').textContent = `${tapLab.duration.toFixed(1)}s`;
+      document.getElementById('tapLabCountDisplay').textContent = '0';
+      document.getElementById('tapLabCurrentTps').textContent = '0.0/s';
+      document.getElementById('tapLabConsistencyDisplay').textContent = '—';
+      document.getElementById('tapLeftCount').textContent = '0 taps';
+      document.getElementById('tapRightCount').textContent = '0 taps';
+      document.getElementById('tapDropoffBadge').textContent = 'Complete a run to see speed drop-off';
+      updateTapLabPrompt();
+      renderTapSplitsChart([]);
+    }
+
+    function animatePadButton(code) {
+      const idMap = {
+        Space: 'padKeySpace',
+        KeyD: 'padKeyD',
+        KeyF: 'padKeyF',
+        KeyJ: 'padKeyJ',
+        KeyK: 'padKeyK'
+      };
+      const el = document.getElementById(idMap[code]);
+      if (!el) return;
+      el.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/15');
+      clearTimeout(el._animT);
+      el._animT = setTimeout(() => {
+        el.classList.remove('scale-95', 'border-sage-500', 'bg-sage-500/15');
+      }, 90);
+    }
+
+    function registerTapInput(code) {
+      if (!tapLab.open || tapLab.finished) return;
+      if (tapLab.mode === 'space' && code !== 'Space') return;
+      if (tapLab.mode === 'four' && !['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(code)) return;
+
+      const now = performance.now();
+      if (!tapLab.running) {
+        tapLab.running = true;
+        tapLab.startTime = now;
+        const promptEl = document.getElementById('tapLabPrompt');
+        if (promptEl) promptEl.innerHTML = `<span class="text-sage-600 dark:text-sage-400 font-bold">GO! Keep a fast, loose rhythm...</span>`;
+        tickTapLab();
+      }
+
+      const elapsed = now - tapLab.startTime;
+      if (elapsed > tapLab.duration * 1000) return;
+
+      // Prevent hardware bounce (< 25ms duplicate on same timestamp)
+      const lastTap = tapLab.taps.length ? tapLab.taps[tapLab.taps.length - 1] : -100;
+      if (elapsed - lastTap < 20) return;
+
+      tapLab.taps.push(elapsed);
+      if (code === 'KeyD' || code === 'KeyF') tapLab.leftTaps++;
+      if (code === 'KeyJ' || code === 'KeyK') tapLab.rightTaps++;
+
+      document.getElementById('tapLabCountDisplay').textContent = String(tapLab.taps.length);
+      document.getElementById('tapLeftCount').textContent = `${tapLab.leftTaps} taps`;
+      document.getElementById('tapRightCount').textContent = `${tapLab.rightTaps} taps`;
+      animatePadButton(code);
+    }
+
+    function tickTapLab() {
+      if (!tapLab.running) return;
+      const elapsedSec = (performance.now() - tapLab.startTime) / 1000;
+      const remaining = Math.max(0, tapLab.duration - elapsedSec);
+      document.getElementById('tapLabTimeDisplay').textContent = `${remaining.toFixed(1)}s`;
+
+      const currentTps = elapsedSec > 0.2 ? (tapLab.taps.length / Math.min(elapsedSec, tapLab.duration)) : 0;
+      document.getElementById('tapLabCurrentTps').textContent = `${currentTps.toFixed(1)}/s`;
+
+      if (remaining <= 0) {
+        finishTapLab();
+      } else {
+        tapLab.rafId = requestAnimationFrame(tickTapLab);
+      }
+    }
+
+    function finishTapLab() {
+      tapLab.running = false;
+      tapLab.finished = true;
+      playChime();
+
+      const total = tapLab.taps.length;
+      const avgTps = Number((total / tapLab.duration).toFixed(1));
+      document.getElementById('tapLabCurrentTps').textContent = `${avgTps.toFixed(1)}/s`;
+
+      // Calculate 4-second splits
+      const numBuckets = Math.floor(tapLab.duration / 4);
+      const splits = Array(numBuckets).fill(0);
+      tapLab.taps.forEach(ms => {
+        const idx = Math.min(numBuckets - 1, Math.floor(ms / 4000));
+        if (idx >= 0) splits[idx]++;
+      });
+      const tpsSplits = splits.map(c => Number((c / 4).toFixed(1)));
+      renderTapSplitsChart(tpsSplits);
+
+      const firstTps = tpsSplits[0] || 0;
+      const lastTps = tpsSplits[tpsSplits.length - 1] || 0;
+      let consistencyPct = 100;
+      let dropoffPct = 0;
+      if (firstTps > 0) {
+        dropoffPct = Math.max(0, Math.round(((firstTps - lastTps) / firstTps) * 100));
+        consistencyPct = Math.max(0, 100 - dropoffPct);
+      }
+
+      document.getElementById('tapLabConsistencyDisplay').textContent = `${consistencyPct}%`;
+      document.getElementById('tapDropoffBadge').textContent = `Pace Drop-Off: ${dropoffPct}% (${firstTps}/s → ${lastTps}/s)`;
+
+      state.tapHistory.unshift({
+        date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        mode: tapLab.mode === 'four' ? '4-Key Both' : 'Spacebar',
+        duration: tapLab.duration,
+        total,
+        avgTps,
+        consistencyPct
+      });
+      if (state.tapHistory.length > 20) state.tapHistory.length = 20;
+      renderTapBenchmarks();
+      saveState();
+
+      const promptEl = document.getElementById('tapLabPrompt');
       if (tapLab.linkedExerciseId) {
         advanceExerciseSet(tapLab.linkedExerciseId);
         showToast('Tap set logged ✓');
 
-        // Start built-in rest countdown inside prompt
         let restLeft = state.level === 3 ? 20 : 30;
-// ... existing code ... -->
+        if (promptEl) {
+          promptEl.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">Rest: ${restLeft}s</span> • <button onclick="resetTapLab()" class="underline font-semibold text-sage-600 dark:text-sage-400">Ready for Next Set ↻</button>`;
+        }
+        tapLab.restIntervalId = setInterval(() => {
+          restLeft--;
+          if (restLeft <= 0) {
+            clearInterval(tapLab.restIntervalId);
+            tapLab.restIntervalId = null;
+            playChime();
+            resetTapLab();
+          } else if (promptEl) {
+            promptEl.innerHTML = `<span class="text-amber-600 dark:text-amber-400 font-bold">Rest: ${restLeft}s</span> • <button onclick="resetTapLab()" class="underline font-semibold text-sage-600 dark:text-sage-400">Ready for Next Set ↻</button>`;
+          }
+        }, 1000);
+      } else if (promptEl) {
+        promptEl.innerHTML = `Run complete! <strong>${total} taps (${avgTps}/s)</strong> • <button onclick="resetTapLab()" class="underline font-semibold text-sage-600 dark:text-sage-400">Run Again ↻</button>`;
+      }
+    }
+
+    function renderTapSplitsChart(tpsSplits) {
+      const container = document.getElementById('tapSplitsChart');
+      if (!container) return;
+      const count = Math.floor(tapLab.duration / 4);
+      container.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+
+      if (!tpsSplits.length) {
+        container.innerHTML = Array.from({ length: count }, (_, i) => `
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-stone-200 dark:bg-stone-800 rounded-t-md" style="height: 18%"></div>
+            <span class="text-[10px] text-stone-400">${(i + 1) * 4}s</span>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const maxVal = Math.max(...tpsSplits, 1);
+      container.innerHTML = tpsSplits.map((val, i) => {
+        const heightPct = Math.max(15, Math.round((val / maxVal) * 100));
+        return `
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <span class="text-[10px] font-bold text-stone-700 dark:text-stone-300 tabular-nums">${val}</span>
+            <div class="w-full bg-amber-500/80 rounded-t-md transition-all duration-300" style="height: ${heightPct}%"></div>
+            <span class="text-[10px] text-stone-400">${(i + 1) * 4}s</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTapBenchmarks() {
+      const list = document.getElementById('tapBenchmarkList');
+      if (!list) return;
+      if (!state.tapHistory.length) {
+        list.innerHTML = `<div class="text-[11px] text-stone-400 text-center py-3">No benchmarks recorded yet. Tap above to log your baseline!</div>`;
+        return;
+      }
+      list.innerHTML = state.tapHistory.map(b => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[11px]">
+          <span class="font-semibold text-stone-800 dark:text-stone-100">${b.avgTps}/s <span class="font-normal text-stone-500">(${b.total} taps / ${b.duration}s • ${b.mode})</span></span>
+          <span class="text-sage-600 dark:text-sage-400 font-semibold">${b.consistencyPct}% steady • ${b.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearTapHistory() {
+      state.tapHistory = [];
+      renderTapBenchmarks();
+      saveState();
+    }
+
+    // PACER, MAX HOLD STOPWATCH & FITBIT TREADMILL LAB
+    const perfLab = {
+      open: false,
+      activeTab: 'rhythm',
+      linkedExerciseId: null,
+      pacerBpm: 110,
+      pacerRunning: false,
+      pacerIntervalId: null,
+      pacerSide: 'L',
+      pacerElapsedSec: 0,
+      pacerTargetSec: 0,
+      pacerCountdownId: null,
+      holdRunning: false,
+      holdStartTime: 0,
+      holdElapsedSec: 0,
+      holdRafId: null
+    };
+
+    function openPerfLabModal(tab = 'rhythm', exerciseId = null, targetSec = 0, autoStart = false, holdExerciseName = null) {
+      pauseTimer();
+      perfLab.open = true;
+      perfLab.linkedExerciseId = exerciseId;
+      perfLab.pacerTargetSec = targetSec;
+      switchPerfTab(tab);
+
+      if (holdExerciseName) {
+        const sel = document.getElementById('holdExerciseSelect');
+        if (sel) sel.value = holdExerciseName;
+      }
+      renderHoldRecords();
+      renderFitbitLogs();
+      openModal('perfLabModal');
+
+      if (tab === 'rhythm' && autoStart) {
+        startPacer();
+      }
+    }
+
+    function closePerfLabModal() {
+      perfLab.open = false;
+      stopPacer();
+      stopHoldStopwatch();
+      perfLab.pacerTargetSec = 0;
+      const badge = document.getElementById('pacerSetCountdownBadge');
+      if (badge) badge.classList.add('hidden');
+      closeModal('perfLabModal');
+    }
+
+    function switchPerfTab(tab) {
+      stopPacer();
+      stopHoldStopwatch();
+      perfLab.activeTab = tab;
+
+      const tabs = {
+        rhythm: [document.getElementById('perfTabRhythm'), document.getElementById('perfPanelRhythm')],
+        hold: [document.getElementById('perfTabHold'), document.getElementById('perfPanelHold')],
+        fitbit: [document.getElementById('perfTabFitbit'), document.getElementById('perfPanelFitbit')]
+      };
+      const activeCls = 'py-2 px-2 rounded-lg text-xs font-semibold transition bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm';
+      const inactiveCls = 'py-2 px-2 rounded-lg text-xs font-medium transition text-stone-500 dark:text-stone-400';
+
+      Object.entries(tabs).forEach(([key, [btn, panel]]) => {
+        if (btn) btn.className = key === tab ? activeCls : inactiveCls;
+        if (panel) panel.classList.toggle('hidden', key !== tab);
+      });
+    }
+
+    function setPacerBpm(bpm) {
+      perfLab.pacerBpm = Math.max(60, Math.min(220, Number(bpm)));
+      const display = document.getElementById('pacerBpmDisplay');
+      const slider = document.getElementById('pacerBpmSlider');
+      if (display) display.textContent = String(perfLab.pacerBpm);
+      if (slider) slider.value = String(perfLab.pacerBpm);
+      if (perfLab.pacerRunning) {
+        stopPacer();
+        startPacer();
+      }
+    }
+
+    function togglePacer() {
+      if (perfLab.pacerRunning) stopPacer();
+      else startPacer();
+    }
+
+    function startPacer() {
+      if (perfLab.pacerRunning) return;
+      ensureAudio();
+      perfLab.pacerRunning = true;
+      perfLab.pacerElapsedSec = 0;
+      const btn = document.getElementById('pacerToggleBtn');
+      if (btn) btn.textContent = 'Stop Pacer';
+
+      tickPacerBeat();
+      const beatMs = Math.round(60000 / perfLab.pacerBpm);
+      perfLab.pacerIntervalId = setInterval(tickPacerBeat, beatMs);
+
+      const badge = document.getElementById('pacerSetCountdownBadge');
+      let remaining = perfLab.pacerTargetSec;
+      if (remaining > 0 && badge) {
+        badge.classList.remove('hidden');
+        badge.textContent = `Set Left: ${remaining}s`;
+      }
+
+      perfLab.pacerCountdownId = setInterval(() => {
+        perfLab.pacerElapsedSec++;
+        const buildup = document.getElementById('pacerBuildupToggle');
+        if (buildup && buildup.checked && perfLab.pacerElapsedSec % 10 === 0 && perfLab.pacerBpm < 220) {
+          setPacerBpm(perfLab.pacerBpm + 5);
+        }
+        if (remaining > 0) {
+          remaining--;
+          if (badge) badge.textContent = `Set Left: ${remaining}s`;
+          if (remaining <= 0) {
+            stopPacer();
+            playChime();
+            if (badge) badge.classList.add('hidden');
+            perfLab.pacerTargetSec = 0;
+            if (perfLab.linkedExerciseId) {
+              advanceExerciseSet(perfLab.linkedExerciseId);
+              showToast('Wrist wiper set logged ✓');
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function stopPacer() {
+      perfLab.pacerRunning = false;
+      if (perfLab.pacerIntervalId) {
+        clearInterval(perfLab.pacerIntervalId);
+        perfLab.pacerIntervalId = null;
+      }
+      if (perfLab.pacerCountdownId) {
+        clearInterval(perfLab.pacerCountdownId);
+        perfLab.pacerCountdownId = null;
+      }
+      const btn = document.getElementById('pacerToggleBtn');
+      if (btn) btn.textContent = 'Start Pacer';
+    }
+
+    function tickPacerBeat() {
+      const leftBox = document.getElementById('pacerSideLeft');
+      const rightBox = document.getElementById('pacerSideRight');
+      const activeSideCls = 'py-4 rounded-xl border-2 border-sky-500 bg-sky-500/20 font-bold text-sm text-sky-600 dark:text-sky-300 scale-[1.02] transition-all duration-75';
+      const idleSideCls = 'py-4 rounded-xl border-2 border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 font-bold text-sm text-stone-500 transition-all duration-75';
+
+      if (perfLab.pacerSide === 'L') {
+        playTone(520, 0.08, 'sine', 0.85);
+        if (leftBox) leftBox.className = activeSideCls;
+        if (rightBox) rightBox.className = idleSideCls;
+        perfLab.pacerSide = 'R';
+      } else {
+        playTone(660, 0.08, 'sine', 0.85);
+        if (rightBox) rightBox.className = activeSideCls;
+        if (leftBox) leftBox.className = idleSideCls;
+        perfLab.pacerSide = 'L';
+      }
+    }
+
+    // Max Hold PR Stopwatch
+    function toggleHoldStopwatch() {
+      if (perfLab.holdRunning) stopHoldStopwatch();
+      else startHoldStopwatch();
+    }
+
+    function startHoldStopwatch() {
+      if (perfLab.holdRunning) return;
+      ensureAudio();
+      perfLab.holdRunning = true;
+      perfLab.holdStartTime = performance.now() - perfLab.holdElapsedSec * 1000;
+      const btn = document.getElementById('holdToggleBtn');
+      if (btn) btn.textContent = 'Pause Hold (Space)';
+      tickHoldStopwatch();
+    }
+
+    function stopHoldStopwatch() {
+      perfLab.holdRunning = false;
+      if (perfLab.holdRafId) {
+        cancelAnimationFrame(perfLab.holdRafId);
+        perfLab.holdRafId = null;
+      }
+      const btn = document.getElementById('holdToggleBtn');
+      if (btn) btn.textContent = 'Start Hold (Space)';
+    }
+
+    function resetHoldStopwatch() {
+      stopHoldStopwatch();
+      perfLab.holdElapsedSec = 0;
+      const disp = document.getElementById('holdStopwatchDisplay');
+      if (disp) disp.textContent = '0.0s';
+    }
+
+    function tickHoldStopwatch() {
+      if (!perfLab.holdRunning) return;
+      perfLab.holdElapsedSec = (performance.now() - perfLab.holdStartTime) / 1000;
+      const disp = document.getElementById('holdStopwatchDisplay');
+      if (disp) disp.textContent = `${perfLab.holdElapsedSec.toFixed(1)}s`;
+      perfLab.holdRafId = requestAnimationFrame(tickHoldStopwatch);
+    }
+
+    function saveHoldRecord() {
+      stopHoldStopwatch();
+      const sec = Number(perfLab.holdElapsedSec.toFixed(1));
+      if (sec < 1) {
+        showToast('Hold for at least 1.0s before saving');
+        return;
+      }
+      const exName = document.getElementById('holdExerciseSelect').value;
+      state.holdRecords.unshift({
+        exercise: exName,
+        seconds: sec,
+        date: new Date().toLocaleDateString()
+      });
+      if (state.holdRecords.length > 25) state.holdRecords.length = 25;
+      if (perfLab.linkedExerciseId) {
+        advanceExerciseSet(perfLab.linkedExerciseId);
+      }
+      renderHoldRecords();
+      saveState();
+      playChime();
+      showToast(`Saved ${sec}s hold PR ✓`);
+      resetHoldStopwatch();
+    }
+
+    function renderHoldRecords() {
+      const sel = document.getElementById('holdExerciseSelect');
+      const currentEx = sel ? sel.value : 'Mattress Hover Hold';
+      const matching = state.holdRecords.filter(r => r.exercise === currentEx);
+      const best = matching.length ? Math.max(...matching.map(r => r.seconds)) : null;
+
+      const badge = document.getElementById('holdPrBestBadge');
+      if (badge) badge.textContent = best ? `Current PR (${currentEx}): ${best.toFixed(1)}s 🏆` : 'Current PR: None yet';
+
+      const list = document.getElementById('holdRecordsList');
+      if (!list) return;
+      if (!state.holdRecords.length) {
+        list.innerHTML = `<div class="text-[11px] text-stone-400 text-center py-3">No hold PRs logged yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.holdRecords.map(r => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[11px]">
+          <span class="font-semibold text-stone-800 dark:text-stone-100">${r.exercise}</span>
+          <span class="text-sage-600 dark:text-sage-400 font-bold">${r.seconds.toFixed(1)}s • ${r.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearHoldRecords() {
+      state.holdRecords = [];
+      renderHoldRecords();
+      saveState();
+    }
+
+    // Fitbit & Treadmill Logger
+    function logFitbitSession() {
+      const mins = Number(document.getElementById('fbDurationInput').value) || 20;
+      const speed = Number(document.getElementById('fbSpeedInput').value) || 3.2;
+      const incline = Number(document.getElementById('fbInclineInput').value) || 4.0;
+      const avgHr = Number(document.getElementById('fbAvgHrInput').value) || null;
+      const zoneMins = Number(document.getElementById('fbZoneMinsInput').value) || null;
+
+      state.fitbitLogs.unshift({
+        date: new Date().toLocaleDateString(),
+        mins,
+        speed,
+        incline,
+        avgHr,
+        zoneMins
+      });
+      if (state.fitbitLogs.length > 25) state.fitbitLogs.length = 25;
+
+      const tip = document.getElementById('fitbitCoachingTip');
+      if (tip && avgHr) {
+        tip.textContent = avgHr < 135
+          ? `Great aerobic control (${avgHr} bpm)! Try +0.5% incline or +0.1 mph next session.`
+          : `Strong cardiovascular push (${avgHr} bpm)! Keep this pace until Avg HR drops below 135 bpm.`;
+      }
+
+      if (perfLab.linkedExerciseId) {
+        advanceExerciseSet(perfLab.linkedExerciseId);
+      }
+
+      renderFitbitLogs();
+      saveState();
+      playChime();
+      showToast('Treadmill session logged ✓');
+    }
+
+    function importFitbitFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const text = String(e.target.result || '');
+          let importedCount = 0;
+          if (file.name.endsWith('.json')) {
+            const data = JSON.parse(text);
+            const items = Array.isArray(data) ? data : [data];
+            items.forEach(item => {
+              const mins = Math.round((item.activeDuration || item.duration || 1200000) / 60000);
+              const avgHr = item.averageHeartRate || item.avgHr || null;
+              if (mins > 0) {
+                state.fitbitLogs.unshift({
+                  date: (item.startTime || new Date().toISOString()).slice(0, 10),
+                  mins,
+                  speed: 3.2,
+                  incline: 4.0,
+                  avgHr,
+                  zoneMins: item.activeZoneMinutes?.totalMinutes || null
+                });
+                importedCount++;
+              }
+            });
+          } else {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            lines.slice(1).forEach(line => {
+              const cols = line.split(',');
+              if (cols.length >= 2) {
+                const mins = parseFloat(cols[1]) || 20;
+                const avgHr = parseFloat(cols[2]) || null;
+                state.fitbitLogs.unshift({
+                  date: cols[0].trim() || new Date().toLocaleDateString(),
+                  mins,
+                  speed: 3.2,
+                  incline: 4.0,
+                  avgHr,
+                  zoneMins: null
+                });
+                importedCount++;
+              }
+            });
+          }
+
+          if (importedCount > 0) {
+            renderFitbitLogs();
+            saveState();
+            showToast(`Imported ${importedCount} Fitbit log(s) ✓`);
+          } else {
+            const tip = document.getElementById('fitbitCoachingTip');
+            if (tip) tip.textContent = 'No valid session rows found in that file—enter your Mins & Avg HR manually above.';
+            showToast('No valid Fitbit rows found');
+          }
+        } catch (err) {
+          showToast('Could not parse Fitbit file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function renderFitbitLogs() {
+      const list = document.getElementById('fitbitLogsList');
+      if (!list) return;
+      if (!state.fitbitLogs.length) {
+        list.innerHTML = `<div class="text-[11px] text-stone-400 text-center py-3">No treadmill sessions logged yet.</div>`;
+        return;
+      }
+      list.innerHTML = state.fitbitLogs.map(l => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[11px]">
+          <span class="font-semibold text-stone-800 dark:text-stone-100">${l.mins}m @ ${l.speed} mph (${l.incline}% inc)</span>
+          <span class="text-sky-600 dark:text-sky-400 font-semibold">${l.avgHr ? `${l.avgHr} bpm • ` : ''}${l.date}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearFitbitLogs() {
+      state.fitbitLogs = [];
+      renderFitbitLogs();
+      saveState();
+    }
+
+    // GLOBAL KEYBOARD SHORTCUTS & MODAL BACKDROP HANDLERS
+    function isAnyModalOpen() {
+      return ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'tapLabModal', 'perfLabModal', 'shortcutsModal', 'syncModal']
+        .some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+    }
+
+    document.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+      if (e.key === 'Escape') {
+        if (tapLab.open) closeTapLabModal();
+        if (perfLab.open) closePerfLabModal();
+        ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'shortcutsModal', 'syncModal'].forEach(closeModal);
+        return;
+      }
+
+      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // Tap Speed Lab inputs
+      if (tapLab.open) {
+        if (e.code === 'Space' || ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
+          e.preventDefault();
+          if (!tapLab.heldKeys.has(e.code)) {
+            tapLab.heldKeys.add(e.code);
+            registerTapInput(e.code);
+          }
+        }
+        return;
+      }
+
+      // Max Hold Stopwatch Space shortcut
+      if (perfLab.open && perfLab.activeTab === 'hold' && e.code === 'Space') {
+        e.preventDefault();
+        toggleHoldStopwatch();
+        return;
+      }
+
+      if (e.key === '?') {
+        e.preventDefault();
+        const modal = document.getElementById('shortcutsModal');
+        if (modal && !modal.classList.contains('hidden')) closeModal('shortcutsModal');
+        else openModal('shortcutsModal');
+        return;
+      }
+
+      if (isAnyModalOpen()) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleTimer();
+      } else if (e.key === 'r' || e.key === 'R') {
+        resetTimer();
+      } else if (e.key === 't' || e.key === 'T') {
+        openTapLabModal();
+      } else if (e.key === 'p' || e.key === 'P') {
+        openPerfLabModal('rhythm');
+      } else if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
+        const dayIdx = Number(e.key) - 1;
+        if (DAYS[dayIdx]) selectDay(DAYS[dayIdx]);
+      }
+    });
+
+    document.addEventListener('keyup', e => {
+      tapLab.heldKeys.delete(e.code);
+    });
+
+    window.addEventListener('blur', () => {
+      tapLab.heldKeys.clear();
+    });
+
+    // Click outside modal card on dark backdrop to close cleanly
+    ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'tapLabModal', 'perfLabModal', 'shortcutsModal', 'syncModal'].forEach(id => {
+      const overlay = document.getElementById(id);
+      if (!overlay) return;
+      overlay.addEventListener('click', e => {
+        if (e.target !== overlay) return;
+        if (id === 'tapLabModal') closeTapLabModal();
+        else if (id === 'perfLabModal') closePerfLabModal();
+        else closeModal(id);
+      });
+    });
+
+    // Dynamic PWA Manifest & Icons for Google Pixel + Windows Chrome Install
+    function setupPWAManifest() {
+      try {
+        const makeIconDataUrl = (size) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#131514';
+          ctx.beginPath();
+          ctx.roundRect(0, 0, size, size, size * 0.22);
+          ctx.fill();
+
+          ctx.fillStyle = '#6f8e76';
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(size * 0.54, size * 0.28);
+          ctx.lineTo(size * 0.36, size * 0.53);
+          ctx.lineTo(size * 0.50, size * 0.53);
+          ctx.lineTo(size * 0.46, size * 0.72);
+          ctx.lineTo(size * 0.64, size * 0.47);
+          ctx.lineTo(size * 0.50, size * 0.47);
+          ctx.closePath();
+          ctx.fill();
+          return canvas.toDataURL('image/png');
+        };
+
+        const icon192 = makeIconDataUrl(192);
+        const icon512 = makeIconDataUrl(512);
+        const appleLink = document.getElementById('dynamicAppleIcon');
+        if (appleLink) appleLink.href = icon192;
+
+        const manifest = {
+          name: 'Stamina & Stability Tracker',
+          short_name: 'Stamina',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#131514',
+          theme_color: '#131514',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+
+        const manifestLink = document.getElementById('dynamicManifestLink');
+        if (manifestLink) {
+          manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+        }
+      } catch (e) {}
+    }
+
+    // INITIALIZE APPLICATION ON LOAD
+    function initUI() {
+      applyTheme();
+      updateVolumeUI();
+      updateModeUI();
+      updateLevelUI();
+      updateReadinessUI();
+      syncPresetsToLevel();
+      renderDayTabs();
+      renderExercises();
+      setNoteScope(state.noteScope || 'daily');
+      const p = LEVEL_PRESETS[state.level] || LEVEL_PRESETS[1];
+      selectPreset(p.taps.work, p.taps.label, p.taps.rest, null);
+      setupPWAManifest();
+    }
+
+    window.addEventListener('DOMContentLoaded', initUI);
+  </script>
+</body>
+</html>
