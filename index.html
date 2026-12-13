@@ -69,7 +69,7 @@
         <button onclick="openModal('prepModal')" class="flex items-center gap-1.5 bg-sage-500/15 hover:bg-sage-500/25 border border-sage-500/30 px-3 py-2 rounded-xl text-xs font-semibold text-sage-700 dark:text-sage-300 transition shadow-sm">
           <span>🙌 2-Min Prep</span>
         </button>
-        <button onclick="openSyncModal()" class="flex items-center gap-1.5 bg-white dark:bg-stone-900/90 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-3 py-2 rounded-xl text-xs font-medium text-stone-700 dark:text-stone-200 transition shadow-sm" title="Cross-device Sync Code">
+        <button onclick="openSyncModal()" class="flex items-center gap-1.5 bg-white dark:bg-stone-900/90 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-3 py-2 rounded-xl text-xs font-medium text-stone-700 dark:text-stone-200 transition shadow-sm" title="Cross-Device Sync & Backup">
           <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="syncStatusLabel">Sync</span>
         </button>
@@ -177,6 +177,7 @@
                 <span id="timerDisplay" class="text-3xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">00:20</span>
               </div>
             </div>
+            <div id="mainTimerBreathCue" class="hidden mt-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-transform duration-300">Inhale 1</div>
             <div class="flex items-center gap-2.5 mt-3">
               <button id="timerToggleBtn" onclick="toggleTimer()" class="px-6 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Start</button>
               <button onclick="resetTimer()" class="px-4 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Reset</button>
@@ -192,6 +193,10 @@
               <input id="halfwayChimeToggle" type="checkbox" checked class="rounded accent-sage-600">
               <span>50% Hand-Switch Ping</span>
             </label>
+            <label class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 cursor-pointer select-none">
+              <input id="restBreathToggle" type="checkbox" checked onchange="toggleRestBreathPref(this.checked)" class="rounded accent-sky-600">
+              <span>Rest 4-6 Breath</span>
+            </label>
           </div>
 
           <div class="space-y-2 pt-2 border-t border-stone-200 dark:border-stone-800">
@@ -202,10 +207,11 @@
               <button id="presetHoverBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-stone-50 dark:bg-stone-950 hover:border-sage-500/50 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 transition truncate">12s Hover Hold</button>
               <button id="presetPlankBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-stone-50 dark:bg-stone-950 hover:border-sage-500/50 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 transition truncate">25s Plank Hold</button>
               <button id="presetTreadmillBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-stone-50 dark:bg-stone-950 hover:border-sage-500/50 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 transition truncate">18m Treadmill</button>
-              <div class="flex items-center gap-1">
-                <input id="customSecondsInput" type="number" min="5" max="3600" placeholder="Sec" class="w-full px-2 py-1.5 rounded-lg text-[11px] bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
-                <button onclick="applyCustomTimer()" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Set</button>
-              </div>
+              <button onclick="setTimerPreset(120, '2m 4-6 Breath Reset', null, 0, true)" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-500/10 hover:border-sky-500/50 border border-sky-500/30 text-sky-700 dark:text-sky-300 transition truncate">🌬️ 2m 4-6 Breath</button>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1">
+              <input id="customSecondsInput" type="number" min="5" max="3600" placeholder="Custom sec (e.g. 45)" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
+              <button onclick="applyCustomTimer()" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Set</button>
             </div>
           </div>
 
@@ -229,9 +235,11 @@
             </div>
           </div>
           <textarea id="trainingNotesTextarea" rows="4" oninput="handleNoteInput()" placeholder="Jot down treadmill speed/incline, how your wrists felt, or hold progress..." class="w-full rounded-xl p-3 text-xs bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 placeholder-stone-400 focus:outline-none focus:border-sage-500 transition"></textarea>
+          <div id="backupFeedback" class="hidden text-[11px] font-medium"></div>
           <div class="pt-2 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span class="text-stone-500 dark:text-stone-400">Laptop File Backup:</span>
+            <span class="text-stone-500 dark:text-stone-400">Device Transfer:</span>
             <div class="flex items-center gap-1.5">
+              <button onclick="openSyncModal()" class="px-2.5 py-1 rounded-lg font-semibold bg-sage-500/15 text-sage-700 dark:text-sage-300 hover:bg-sage-500/25 transition">Sync Code</button>
               <button onclick="exportBackupJSON()" class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Export JSON</button>
               <label class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer transition">
                 <span>Import</span>
@@ -245,7 +253,7 @@
   </div>
 
   <!-- MODAL: Confirm Day / Week Reset -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="confirmModal" onclick="handleBackdropClose(event, 'confirmModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <h3 id="confirmModalTitle" class="text-base font-bold">Reset Checklist?</h3>
       <p id="confirmModalDesc" class="text-xs text-stone-600 dark:text-stone-300">Are you sure you want to clear these checkmarks?</p>
@@ -257,7 +265,7 @@
   </div>
 
   <!-- MODAL: Archive Week -->
-  <div id="archiveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="archiveModal" onclick="handleBackdropClose(event, 'archiveModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
       <h3 class="text-base font-bold">Complete &amp; Archive This Week</h3>
       <div id="archiveStatsSummary" class="p-3 rounded-xl bg-sage-500/10 border border-sage-500/25 text-xs"></div>
@@ -274,7 +282,7 @@
   </div>
 
   <!-- MODAL: History -->
-  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="historyModal" onclick="handleBackdropClose(event, 'historyModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
         <h3 class="text-base font-bold">Weekly Training History</h3>
@@ -288,7 +296,7 @@
   </div>
 
   <!-- MODAL: 2-Min Wrist Prep -->
-  <div id="prepModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="prepModal" onclick="handleBackdropClose(event, 'prepModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
         <h3 class="text-base font-bold">2-Minute Wrist &amp; Shoulder Prep</h3>
@@ -318,6 +326,7 @@
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sage-500/20 text-sage-600 dark:text-sage-400" id="guidedStepBadge">Step 1 of 12</span>
           <span id="guidedPhasePill" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-600 dark:text-amber-300">WORK</span>
+          <span id="guidedHandBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-600 dark:text-sky-300">L Hand Lead</span>
         </div>
         <button onclick="closeGuidedWorkout()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">✕</button>
       </div>
@@ -330,6 +339,14 @@
 
       <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 text-center space-y-3">
         <div id="guidedTimerDisplay" class="text-4xl sm:text-5xl font-bold tabular-nums text-stone-900 dark:text-stone-50">00:30</div>
+
+        <!-- 4-6 Breath Pulse (Only visible during Rest or Sunday Breath Recovery) -->
+        <div id="guidedBreathEmbed" class="hidden pt-2">
+          <div class="inline-flex flex-col items-center justify-center px-6 py-3 rounded-2xl bg-sky-500/15 border border-sky-500/35">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-500 mb-1">4-6 Calm Breath Cadence</span>
+            <div id="guidedBreathCircle" class="text-lg font-bold text-sky-700 dark:text-sky-200 transition-transform duration-300">Inhale 1</div>
+          </div>
+        </div>
 
         <!-- Embedded Interactive Tap Speed Lab inside Guided Player -->
         <div id="guidedTapEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2.5 text-left">
@@ -392,7 +409,7 @@
   </div>
 
   <!-- MODAL: Finger Tap Speed Lab -->
-  <div id="tapLabModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="tapLabModal" onclick="handleBackdropClose(event, 'tapLabModal', closeTapLabModal)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
         <div>
@@ -428,7 +445,7 @@
 
           <div id="tapLabAutoRestBanner" class="hidden mb-3 p-3 rounded-xl bg-sky-500/15 border border-sky-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="font-semibold text-sky-900 dark:text-sky-200">
-              <span id="tapRestStatusLabel">Auto-Rest:</span> <span id="tapRestCountdown" class="font-bold tabular-nums text-sm">30s</span>
+              <span id="tapRestStatusLabel">Auto-Rest (4-6 Breath):</span> <span id="tapRestCountdown" class="font-bold tabular-nums text-sm">30s</span>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="tapRestPauseBtn" onclick="toggleTapRestPause()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-semibold">Pause Rest ⏸</button>
@@ -481,7 +498,7 @@
   </div>
 
   <!-- MODAL: Pacer, Max Hold Stopwatch & Fitbit Logger -->
-  <div id="perfLabModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="perfLabModal" onclick="handleBackdropClose(event, 'perfLabModal', closePerfLabModal)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
         <h3 class="text-base font-semibold">📈 Rhythm Pacer, Max Hold PR &amp; Fitbit Lab</h3>
@@ -549,7 +566,7 @@
             </div>
 
             <div id="rhythmAutoRestBanner" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="font-semibold text-amber-900 dark:text-amber-200"><span id="rhythmRestStatusLabel">Auto-Rest:</span> <span id="rhythmRestCountdown" class="font-bold tabular-nums text-sm">30s</span></div>
+              <div class="font-semibold text-amber-900 dark:text-amber-200"><span id="rhythmRestStatusLabel">Auto-Rest (4-6 Breath):</span> <span id="rhythmRestCountdown" class="font-bold tabular-nums text-sm">30s</span></div>
               <div class="flex items-center gap-1.5">
                 <button id="rhythmRestPauseBtn" onclick="toggleRhythmRestPause()" class="px-2.5 py-1 rounded-lg bg-white dark:bg-stone-800 border font-semibold">Pause Rest ⏸</button>
                 <button onclick="skipRhythmRest()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold">Next Set ⏭</button>
@@ -598,31 +615,55 @@
     </div>
   </div>
 
-  <!-- MODAL: Cross-Device Sync -->
-  <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+  <!-- MODAL: Cross-Device Sync & Zero-Setup Code Bridge -->
+  <div id="syncModal" onclick="handleBackdropClose(event, 'syncModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
-        <h3 class="text-base font-bold">Cross-Device Cloud Sync</h3>
+        <h3 class="text-base font-bold">Cross-Device Sync (Desktop ↔ Pixel)</h3>
         <button onclick="closeModal('syncModal')" class="p-1.5 text-stone-400">✕</button>
       </div>
-      <p class="text-xs text-stone-500 dark:text-stone-400">Enter the same Sync Code on your Windows laptop and Pixel phone to keep checkmarks, streaks, and notes synced.</p>
-      <div class="flex gap-2">
-        <input id="syncCodeInput" type="text" placeholder="e.g., SHEZ-STAMINA-2026" class="flex-1 px-3 py-2 rounded-xl text-xs font-mono uppercase bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-        <button onclick="generateRandomSyncCode()" class="px-3 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800">New Code</button>
-      </div>
-      <div id="syncModalFeedback" class="text-[11px] text-sage-500"></div>
-      <div class="flex justify-between gap-2 pt-2">
-        <button onclick="disconnectCloudSync()" class="px-3 py-2 rounded-xl text-xs text-rose-500">Disconnect</button>
-        <div class="flex gap-2">
-          <button onclick="pullCloudSyncNow()" class="px-3 py-2 rounded-xl text-xs bg-stone-100 dark:bg-stone-800">Pull Now</button>
-          <button onclick="saveAndConnectSync()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Save &amp; Sync</button>
+
+      <!-- Zero-Setup Copy/Paste Sync Code -->
+      <div class="p-3.5 rounded-xl bg-sage-500/10 border border-sage-500/30 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-sage-700 dark:text-sage-300">⚡ Instant Sync Code (Zero Setup)</span>
+          <button onclick="copySyncSnapshotCode()" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition">Copy Code</button>
+        </div>
+        <p class="text-[11px] text-stone-600 dark:text-stone-300">Copy this code on one device, paste it on your other device, and click <strong>Apply Code</strong>—no server or account required.</p>
+        <div class="space-y-2">
+          <textarea id="snapshotCodeInput" rows="2" placeholder="Paste sync code (STAM1:...) from your other device here..." class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-sage-500"></textarea>
+          <div class="flex justify-end">
+            <button onclick="applySyncSnapshotCode()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-800 dark:bg-stone-700 text-white hover:bg-stone-700 dark:hover:bg-stone-600 transition">Apply Code</button>
+          </div>
         </div>
       </div>
+
+      <!-- Optional Custom Cloud Endpoint -->
+      <details class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2.5 text-xs">
+        <summary class="cursor-pointer font-semibold text-stone-700 dark:text-stone-200 select-none">Optional: Custom Cloud Worker Endpoint</summary>
+        <div class="space-y-2 pt-2">
+          <input id="syncWorkerUrlInput" type="url" placeholder="Worker URL (e.g., https://your-worker.workers.dev)" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+          <div class="flex gap-2">
+            <input id="syncCodeInput" type="text" placeholder="Sync Key (e.g., SHEZ-STAMINA-2026)" class="flex-1 px-3 py-2 rounded-xl text-xs font-mono uppercase bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            <button onclick="generateRandomSyncCode()" class="px-3 py-2 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800">New Key</button>
+          </div>
+          <input id="syncTokenInput" type="password" placeholder="Optional Bearer Token" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+          <div class="flex flex-wrap justify-between gap-2 pt-1">
+            <button onclick="disconnectCloudSync()" class="px-3 py-1.5 rounded-xl text-xs text-rose-500">Clear Cloud Config</button>
+            <div class="flex gap-1.5">
+              <button onclick="pullCloudSyncNow()" class="px-3 py-1.5 rounded-xl text-xs bg-stone-200 dark:bg-stone-800 font-medium">Pull Now</button>
+              <button onclick="saveAndConnectSync()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-sage-600 text-white">Save &amp; Push</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div id="syncModalFeedback" class="text-xs font-medium text-sage-500"></div>
     </div>
   </div>
 
   <!-- MODAL: Shortcuts -->
-  <div id="shortcutsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="shortcutsModal" onclick="handleBackdropClose(event, 'shortcutsModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
         <h3 class="text-base font-bold">Keyboard Shortcuts</h3>
@@ -642,6 +683,7 @@
   <script>
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const STORAGE_KEY = 'stamina_stability_tracker_v3';
+    const BREATH_CYCLE_MS = 10000; // 4s inhale, 6s exhale
 
     const DIAGRAMS = {
       pushup: `<svg viewBox="0 0 180 70" class="w-36 h-14 mx-auto text-sage-500"><line x1="10" y1="62" x2="170" y2="62" stroke="currentColor" stroke-width="2" opacity="0.3"/><rect x="135" y="34" width="26" height="28" rx="3" fill="currentColor" opacity="0.2"/><circle cx="128" cy="24" r="6" fill="currentColor"/><line x1="122" y1="28" x2="48" y2="56" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="122" y1="28" x2="138" y2="36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
@@ -661,38 +703,39 @@
           {
             id: 'mon-1',
             full: { name: 'Incline Slow Push-Ups + Hover Hold', sets: [3, 3, 4], sec: [35, 45, 55], unit: 'timed slow reps', tool: 'timer', cadenceSec: 4, diagram: 'pushup',
-              cue: 'Lower for 3s, pause 2s just above the edge, press up smoothly.',
+              cue: 'Lower for 3s, pause 2s just above the edge, exhale as you press up smoothly.',
               steps: ['Hands shoulder-width on a sturdy counter or couch.', 'Take 3s to lower chest close to surface, hover 2s, press back up on each chime.'] },
             bed: { name: 'Mattress Hover Push-Up Holds', sets: [3, 3, 4], sec: [30, 40, 50], unit: 'timed slow reps', tool: 'timer', cadenceSec: 4, diagram: 'pushup',
-              cue: 'Lower chest 2 inches above mattress, hover on the chime, press back up.',
+              cue: 'Lower chest 2 inches above mattress, hover on the chime, exhale as you press up.',
               steps: ['Kneel or plank on your bed with hands slightly wider than shoulders.', 'Lower slowly until chest hovers 2 inches off mattress, hold, then press up.'] }
           },
           {
             id: 'mon-2',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Fast Finger Taps (Speed Endurance)', sets: [4, 4, 5], sec: [20, 30, 40], unit: 'fast tap sets', tool: 'tapLab', diagram: 'taps',
-              cue: 'Keep wrist relaxed and tap with fingertips using D F (Left) + J K (Right).',
-              steps: ['Rest forearm comfortably with wrist neutral.', 'Tap rapidly with both hands together—keep rhythm smooth even as fatigue builds.'] },
+              cue: 'Keep wrist relaxed, breathe naturally, and tap with fingertips using D F (Left) + J K (Right).',
+              steps: ['Rest forearm comfortably with wrist neutral.', 'Tap rapidly with both hands together—alternate which hand leads each set.'] },
             bed: { name: 'In-Bed Fast Finger Taps', sets: [4, 4, 5], sec: [20, 30, 40], unit: 'fast tap sets', tool: 'tapLab', diagram: 'taps',
-              cue: 'Tap rapidly on your thigh, pillow, or keyboard with relaxed wrists.',
+              cue: 'Tap rapidly on your thigh, pillow, or keyboard with relaxed wrists and natural breathing.',
               steps: ['Rest forearm on thigh or pillow so shoulder stays loose.', 'Tap rapidly with both hands together for the full interval.'] }
           },
           {
             id: 'mon-3',
             full: { name: 'Damp Towel Wringing (Switch Every 5s)', sets: [3, 3, 4], sec: [40, 50, 60], unit: 'timed twist hold', tool: 'timer', cadenceSec: 5, diagram: 'towel',
-              cue: 'Twist a rolled towel tightly and hold; reverse twist direction at every 5s ping.',
+              cue: 'Twist a rolled towel tightly and hold; keep breathing steadily as you reverse every 5s.',
               steps: ['Grip a rolled towel with both hands in front of your chest.', 'Wring tightly as if squeezing out water, holding each 5s ping before reversing.'] },
             bed: { name: 'Bedside Pillow / Towel Twist Hold', sets: [3, 3, 4], sec: [40, 50, 60], unit: 'timed twist hold', tool: 'timer', cadenceSec: 5, diagram: 'towel',
-              cue: 'Twist a rolled towel or pillow edge tightly, switching direction every 5s.',
+              cue: 'Twist a rolled towel or pillow edge tightly, breathing smoothly while switching every 5s.',
               steps: ['Sit upright in bed holding a rolled towel or pillow.', 'Twist hard and hold isometric forearm tension, reversing at each 5s chime.'] }
           },
           {
             id: 'mon-4',
             full: { name: 'Forearm Plank with Slow Forward Shifts', sets: [3, 3, 3], sec: [25, 35, 45], unit: 'plank hold', tool: 'timer', diagram: 'plank',
-              cue: 'Glide shoulders 1 inch forward over elbows and back without hips sagging.',
+              cue: 'Glide shoulders 1 inch forward over elbows and back with quiet, steady breaths.',
               steps: ['Set forearms parallel on mat, ribs tucked, glutes squeezed.', 'Slowly shift body weight forward over wrists and back under control.'] },
             bed: { name: 'In-Bed Forearm Plank Hold', sets: [3, 3, 3], sec: [25, 35, 45], unit: 'plank hold', tool: 'timer', diagram: 'plank',
-              cue: 'Press forearms firmly into mattress and keep ribs tucked tight.',
+              cue: 'Press forearms firmly into mattress, keep ribs tucked tight, and never hold your breath.',
               steps: ['Place elbows directly under shoulders on the mattress.', 'Brace core and glutes so your lower back never dips.'] }
           }
         ]
@@ -705,7 +748,7 @@
             id: 'tue-1',
             full: { name: 'Steady Incline Treadmill Walk (Zone 2)', sets: [1, 1, 1], sec: [1080, 1320, 1500], unit: 'continuous walk', tool: 'fitbit', diagram: 'treadmill',
               cue: '3–5% incline at a brisk conversational pace (125–145 bpm on Fitbit).',
-              steps: ['Set treadmill incline to 3–5% and walk briskly without holding rails.', 'Focus on nasal breathing and relaxed shoulders for the full block.'] },
+              steps: ['Set treadmill incline to 3–5% and walk briskly without holding rails.', 'Focus on steady breathing and relaxed shoulders for the full block.'] },
             bed: { name: 'In-Bed Supine Glute Bridge March', sets: [3, 4, 4], sec: [40, 50, 60], unit: 'timed march', tool: 'timer', cadenceSec: 2, diagram: 'core',
               cue: 'Hold hips lifted and alternate slow, controlled knee lifts on each beat.',
               steps: ['Lie on back with knees bent, lift hips into a bridge.', 'Lift one foot 2 inches off mattress on each 2s chime without letting hips drop.'] }
@@ -722,7 +765,7 @@
           {
             id: 'tue-3',
             full: { name: 'Rhythmic Hip Thrust Pulses', sets: [3, 3, 4], sec: [30, 40, 50], unit: 'pulsing sets', tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
-              cue: 'Drive hips up and pulse steadily at 120 BPM without arching your lower back.',
+              cue: 'Drive hips up and pulse steadily at 120 BPM with relaxed, automatic breathing.',
               steps: ['Rest upper back on couch edge or floor, feet flat.', 'Keep glutes engaged and pulse smoothly to the 120 BPM pacer.'] },
             bed: { name: 'In-Bed Rhythmic Hip Thrust Pulses', sets: [3, 3, 4], sec: [30, 40, 50], unit: 'pulsing sets', tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
               cue: 'Keep ribs tucked and pulse hips smoothly on the mattress at 120 BPM.',
@@ -736,17 +779,17 @@
         exercises: [
           {
             id: 'wed-1',
-            full: { name: 'Wrist Tendon Glides & Forearm Stretch', sets: [2, 2, 3], sec: [45, 60, 60], unit: 'mobility flow', tool: 'timer', diagram: 'taps',
-              cue: 'Move smoothly through straight hand, hook fist, full fist, and gentle stretch.',
-              steps: ['Hold arm out and cycle slowly through the 4 finger tendon positions.', 'Finish with 15s palm-up and 15s palm-down gentle stretches.'] },
-            bed: { name: 'In-Bed Wrist & Shoulder Mobility Flow', sets: [2, 2, 3], sec: [45, 60, 60], unit: 'mobility flow', tool: 'timer', diagram: 'taps',
-              cue: 'Gentle wrist circles, finger spreads, and slow shoulder rolls.',
+            full: { name: 'Wrist Tendon Glides & Forearm Stretch', sets: [2, 2, 3], sec: [45, 60, 60], unit: 'mobility flow', tool: 'timer', breathCue: true, diagram: 'taps',
+              cue: 'Move smoothly through finger tendon glides paired with slow 4s-in / 6s-out breaths.',
+              steps: ['Hold arm out and cycle slowly through straight hand, hook fist, and full fist.', 'Finish with 15s palm-up and 15s palm-down gentle stretches.'] },
+            bed: { name: 'In-Bed Wrist & Shoulder Mobility Flow', sets: [2, 2, 3], sec: [45, 60, 60], unit: 'mobility flow', tool: 'timer', breathCue: true, diagram: 'taps',
+              cue: 'Gentle wrist circles, finger spreads, and slow shoulder rolls with 4-6 breathing.',
               steps: ['Rest elbows on pillows and draw slow circles with wrists.', 'Spread fingers wide for 3s, relax, and roll shoulders back.'] }
           },
           {
             id: 'wed-2',
             full: { name: 'Pillow Isometric Squeeze & Hold', sets: [3, 3, 4], sec: [20, 25, 30], unit: 'isometric hold', tool: 'hold', diagram: 'towel',
-              cue: 'Press open palms and fingers firmly into a folded pillow without tensing neck.',
+              cue: 'Press open palms and fingers firmly into a folded pillow while breathing quietly.',
               steps: ['Hold a folded pillow between open palms at chest height.', 'Apply steady 70% inward pressure while breathing slowly.'] },
             bed: { name: 'In-Bed Pillow Isometric Squeeze & Hold', sets: [3, 3, 4], sec: [20, 25, 30], unit: 'isometric hold', tool: 'hold', diagram: 'towel',
               cue: 'Press open palms into a pillow with steady, relaxed shoulder pressure.',
@@ -761,15 +804,16 @@
           {
             id: 'thu-1',
             full: { name: 'Slow Controlled Dead Bugs', sets: [3, 3, 4], sec: [40, 50, 60], unit: 'timed slow reps', tool: 'timer', cadenceSec: 3, diagram: 'core',
-              cue: 'Press lower back flat into floor; extend opposite arm & leg on each 3s chime.',
+              cue: 'Press lower back flat into floor; exhale as you extend opposite arm & leg on each 3s chime.',
               steps: ['Lie on back with knees over hips and arms up.', 'Exhale as you extend opposite arm/leg slowly without letting back arch.'] },
             bed: { name: 'In-Bed Dead Bugs (Firm Pillow Support)', sets: [3, 3, 4], sec: [40, 50, 60], unit: 'timed slow reps', tool: 'timer', cadenceSec: 3, diagram: 'core',
-              cue: 'Keep ribs pulled down toward hips; switch sides every 3s chime.',
+              cue: 'Keep ribs pulled down toward hips; exhale on extension every 3s chime.',
               steps: ['Lie flat in bed with lower back pressed down.', 'Extend one leg and opposite arm slowly on each chime.'] }
           },
           {
             id: 'thu-2',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Fast Side-to-Side Surface Glides (1–2 in)', sets: [3, 4, 4], sec: [25, 35, 45], unit: 'high-speed sets', tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
               cue: 'Rest flat, relaxed palm/fingers on a pillow or thigh; glide fast 1–2 inches side-to-side.',
               steps: ['Keep gentle, steady downward pressure against the surface so fingers never bounce.', 'Start at 220 BPM and build speed smoothly as the pacer accelerates.'] },
@@ -780,17 +824,18 @@
           {
             id: 'thu-3',
             full: { name: 'Close-Range Push-Up Hover Hold', sets: [3, 3, 4], sec: [15, 20, 25], unit: 'isometric hold', tool: 'hold', diagram: 'pushup',
-              cue: 'Hold 2 inches above the floor/couch with elbows tucked at 45°.',
+              cue: 'Hold 2 inches above the floor/couch with elbows tucked at 45° and steady nasal breaths.',
               steps: ['Lower into the bottom 2 inches of a push-up and freeze.', 'Keep neck long and breathe steadily through the hold.'] },
             bed: { name: 'In-Bed Close-Range Hover Hold', sets: [3, 3, 4], sec: [15, 20, 25], unit: 'isometric hold', tool: 'hold', diagram: 'pushup',
-              cue: 'Hover chest 2 inches above mattress with steady breathing.',
+              cue: 'Hover chest 2 inches above mattress with steady, quiet breathing.',
               steps: ['Set hands on mattress, lower chest just above surface, and hold still.', 'Focus on shoulder and chest endurance without shrugging.'] }
           },
           {
             id: 'thu-4',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Finger Spreads + Fast Taps', sets: [3, 3, 3], sec: [30, 40, 50], unit: 'timed combo', tool: 'timer', cadenceSec: 3, diagram: 'taps',
-              cue: 'Open fingers wide against a rubber band (or air) for 15s, then tap fast for the rest.',
+              cue: 'Open fingers wide against a rubber band (or air) until the 50% ping, then tap fast.',
               steps: ['Place a hair tie/rubber band around fingertips and pulse open wide.', 'Switch at the 50% ping straight into fast finger taps.'] },
             bed: { name: 'In-Bed Finger Spreads + Fast Taps', sets: [3, 3, 3], sec: [30, 40, 50], unit: 'timed combo', tool: 'timer', cadenceSec: 3, diagram: 'taps',
               cue: 'Flick fingers open wide until the 50% ping, then tap rapidly on pillow.',
@@ -814,6 +859,7 @@
           {
             id: 'fri-2',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Fast Side-to-Side Surface Glides (1–2 in)', sets: [3, 4, 4], sec: [25, 35, 45], unit: 'high-speed sets', tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
               cue: 'Flat, relaxed palm/fingers gliding fast 1–2 inches on a pillow or thigh.',
               steps: ['Maintain gentle downward friction and loose shoulders.', 'Build speed with the pacer from 220 BPM upward.'] },
@@ -824,6 +870,7 @@
           {
             id: 'fri-3',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Fast Finger Taps (Both Hands)', sets: [3, 4, 4], sec: [25, 35, 45], unit: 'fast tap sets', tool: 'tapLab', diagram: 'taps',
               cue: 'Rest hands comfortably on keyboard or desk and maintain steady rapid taps.',
               steps: ['Use D F (Left) + J K (Right) in the Tap Lab or tap on a firm pillow.', 'Focus on zero drop-off in the final 10 seconds.'] },
@@ -840,7 +887,7 @@
           {
             id: 'sat-1',
             full: { name: 'Damp Towel Wringing + Shoulder Hover', sets: [3, 3, 4], sec: [40, 50, 60], unit: 'timed twist hold', tool: 'timer', cadenceSec: 5, diagram: 'towel',
-              cue: 'Hold elbows slightly away from ribs and wring tightly, switching every 5s.',
+              cue: 'Hold elbows slightly away from ribs and wring tightly, breathing steadily every 5s.',
               steps: ['Hold rolled towel at chest height with elbows hovering.', 'Twist hard and reverse direction on every 5s chime.'] },
             bed: { name: 'In-Bed Pillow Wringing + Hover', sets: [3, 3, 4], sec: [40, 50, 60], unit: 'timed twist hold', tool: 'timer', cadenceSec: 5, diagram: 'towel',
               cue: 'Twist a rolled towel or pillow edge tightly, reversing every 5s.',
@@ -849,6 +896,7 @@
           {
             id: 'sat-2',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Fast Side-to-Side Surface Glides (Peak Speed)', sets: [3, 4, 4], sec: [30, 40, 45], unit: 'high-speed sets', tool: 'pacer', pacerBpm: 230, pacerRamp: true, diagram: 'glide',
               cue: 'Short 1–2 inch high-speed glides with steady downward pressure.',
               steps: ['Start at 230 BPM and climb with the build-up pacer.', 'Keep wrist and fingers loose—never lock your forearm.'] },
@@ -859,6 +907,7 @@
           {
             id: 'sat-3',
             bothHands: true,
+            unilateral: true,
             full: { name: 'Fast Finger Taps (Endurance Finisher)', sets: [3, 4, 4], sec: [30, 40, 45], unit: 'fast tap sets', tool: 'tapLab', diagram: 'taps',
               cue: 'Both hands tapping rapidly with consistent tempo.',
               steps: ['Settle hands comfortably on keyboard or pillow.', 'Stay relaxed and keep tap speed consistent until the chime.'] },
@@ -878,17 +927,17 @@
         ]
       },
       Sun: {
-        title: 'Sun • Full Rest, Mobility & Weekly Review',
-        subtitle: 'Lets tendons adapt and supercompensate before next week.',
+        title: 'Sun • Full Rest, 4-6 Breath & Mobility',
+        subtitle: 'Downshifts your nervous system and lets tendons supercompensate before next week.',
         exercises: [
           {
             id: 'sun-1',
-            full: { name: 'Light Walk + Full Forearm & Chest Stretch', sets: [1, 1, 1], sec: [600, 900, 900], unit: 'recovery session', tool: 'timer', diagram: 'treadmill',
-              cue: 'Easy 10–15 min walk followed by gentle doorway chest & wrist stretches.',
-              steps: ['Keep heart rate easy and relaxed.', 'Finish with 30s forearm stretches and archive your completed week!'] },
-            bed: { name: 'In-Bed Deep Breathing & Full Body Stretch', sets: [1, 1, 1], sec: [300, 420, 420], unit: 'recovery session', tool: 'timer', diagram: 'core',
-              cue: '5-minute slow nasal breathing + gentle wrist, shoulder & hip stretches.',
-              steps: ['Inhale 4s, exhale 6s to downshift your nervous system.', 'Do gentle wrist circles and archive your week when ready!'] }
+            full: { name: '4-6 Breath Wind-Down + Gentle Mobility', sets: [1, 1, 1], sec: [180, 240, 300], unit: 'breath & mobility', tool: 'timer', breathCue: true, diagram: 'core',
+              cue: 'Inhale 4s, exhale 6s (6 cycles/min) to unclench shoulders, jaw & forearms.',
+              steps: ['Follow the 4-count inhale / 6-count exhale pacer (or 3-in / 4-out if tight).', 'Finish with gentle wrist circles, doorway chest stretch & archive your week!'] },
+            bed: { name: 'In-Bed 4-6 Calm Breath & Full Body Stretch', sets: [1, 1, 1], sec: [180, 240, 300], unit: 'breath & stretch', tool: 'timer', breathCue: true, diagram: 'core',
+              cue: 'Inhale 4s, exhale 6s to downshift your nervous system right from bed.',
+              steps: ['Breathe in for 4 counts, out for 6 counts with shoulders dropped.', 'Do gentle wrist circles and archive your week when ready!'] }
           }
         ]
       }
@@ -898,17 +947,69 @@
       mode: 'full', level: 1, activeDay: 'Mon', readiness: 'fresh', theme: 'dark',
       completedSets: {}, dailyNotes: {}, weeklyNote: '', noteScope: 'daily',
       streak: 0, history: [], tapHistory: [], holdPrs: [], fitbitLogs: [],
-      volume: 70, muted: false, syncCode: ''
+      volume: 70, muted: false, restBreathEnabled: true, updatedAt: 0,
+      syncWorkerUrl: '', syncCode: '', syncToken: ''
     };
+
+    function sanitizeImportedState(raw) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Backup must be a JSON object');
+      const clean = { ...defaultState };
+      if (raw.mode === 'full' || raw.mode === 'bed') clean.mode = raw.mode;
+      if ([1, 2, 3].includes(Number(raw.level))) clean.level = Number(raw.level);
+      if (DAYS.includes(raw.activeDay)) clean.activeDay = raw.activeDay;
+      if (['fresh', 'tired', 'tight'].includes(raw.readiness)) clean.readiness = raw.readiness;
+      if (raw.theme === 'dark' || raw.theme === 'light') clean.theme = raw.theme;
+      if (raw.completedSets && typeof raw.completedSets === 'object' && !Array.isArray(raw.completedSets)) clean.completedSets = raw.completedSets;
+      if (raw.dailyNotes && typeof raw.dailyNotes === 'object' && !Array.isArray(raw.dailyNotes)) clean.dailyNotes = raw.dailyNotes;
+      if (typeof raw.weeklyNote === 'string') clean.weeklyNote = raw.weeklyNote;
+      if (raw.noteScope === 'daily' || raw.noteScope === 'weekly') clean.noteScope = raw.noteScope;
+      if (Number.isFinite(Number(raw.streak))) clean.streak = Math.max(0, Math.floor(Number(raw.streak)));
+      if (Array.isArray(raw.history)) clean.history = raw.history.slice(0, 50);
+      if (Array.isArray(raw.tapHistory)) clean.tapHistory = raw.tapHistory.slice(0, 20);
+      if (Array.isArray(raw.holdPrs)) clean.holdPrs = raw.holdPrs.slice(0, 20);
+      if (Array.isArray(raw.fitbitLogs)) clean.fitbitLogs = raw.fitbitLogs.slice(0, 20);
+      if (Number.isFinite(Number(raw.volume))) clean.volume = Math.max(0, Math.min(100, Number(raw.volume)));
+      if (typeof raw.muted === 'boolean') clean.muted = raw.muted;
+      if (typeof raw.restBreathEnabled === 'boolean') clean.restBreathEnabled = raw.restBreathEnabled;
+      if (Number.isFinite(Number(raw.updatedAt))) clean.updatedAt = Number(raw.updatedAt);
+      if (typeof raw.syncWorkerUrl === 'string') clean.syncWorkerUrl = raw.syncWorkerUrl;
+      if (typeof raw.syncCode === 'string') clean.syncCode = raw.syncCode;
+      if (typeof raw.syncToken === 'string') clean.syncToken = raw.syncToken;
+      return clean;
+    }
+
     let state = { ...defaultState };
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (saved) state = { ...defaultState, ...saved };
+      if (saved) state = sanitizeImportedState(saved);
     } catch (e) {}
 
     function saveState() {
+      state.updatedAt = Date.now();
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-      if (state.syncCode) pushCloudSyncDebounced();
+      if (state.syncWorkerUrl && state.syncCode) pushCloudSyncDebounced();
+    }
+
+    // 4-6 Breath Helper
+    function getBreathPhase(elapsedMs) {
+      const t = (elapsedMs % BREATH_CYCLE_MS) / 1000;
+      if (t < 4) return { label: 'Inhale', count: Math.floor(t) + 1, scale: 1 + (t / 4) * 0.16 };
+      return { label: 'Exhale', count: Math.floor(t - 4) + 1, scale: 1.16 - ((t - 4) / 6) * 0.16 };
+    }
+
+    function updateBreathElement(el, elapsedMs, show) {
+      if (!el) return;
+      if (!show) { el.classList.add('hidden'); return; }
+      const phase = getBreathPhase(elapsedMs);
+      el.classList.remove('hidden');
+      el.textContent = `${phase.label} ${phase.count}`;
+      el.style.transform = `scale(${phase.scale.toFixed(2)})`;
+    }
+
+    function toggleRestBreathPref(val) {
+      state.restBreathEnabled = !!val;
+      saveState();
+      updateTimerUI();
     }
 
     let audioCtx = null;
@@ -937,6 +1038,12 @@
 
     function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
     function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
+    function handleBackdropClose(e, id, customCloseFn = null) {
+      if (e.target && e.target.id === id) {
+        if (typeof customCloseFn === 'function') customCloseFn();
+        else closeModal(id);
+      }
+    }
 
     function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
     function applyTheme() {
@@ -946,7 +1053,12 @@
 
     function setMode(m) { state.mode = m; saveState(); renderAll(); }
     function setLevel(l) { state.level = l; updatePresetsForLevel(); saveState(); renderAll(); }
-    function setReadiness(r) { state.readiness = r; saveState(); renderReadiness(); }
+    function setReadiness(r) {
+      state.readiness = r;
+      if (r === 'tight' && state.mode === 'full') state.mode = 'bed';
+      saveState();
+      renderAll();
+    }
     function selectDay(d) { state.activeDay = d; saveState(); renderAll(); }
 
     function getRestDuration() { return state.level === 3 ? 20 : 30; }
@@ -963,6 +1075,10 @@
     function getTargetSec(ex) {
       const base = getVariant(ex).sec[state.level - 1];
       return state.readiness === 'tight' && (ex.bothHands || getVariant(ex).tool === 'pacer') ? Math.max(15, Math.round(base * 0.75)) : base;
+    }
+    function getHandLeadLabel(ex, setIdx) {
+      if (!ex || !ex.unilateral) return '';
+      return setIdx % 2 === 0 ? 'L Hand Lead' : 'R Hand Lead';
     }
 
     function toggleSet(exId, idx, totalSets) {
@@ -985,6 +1101,14 @@
       if (nextIdx !== -1) { state.completedSets[exId][nextIdx] = true; saveState(); renderAll(); }
     }
 
+    function launchExerciseTimerById(exId) {
+      const plan = WEEKLY_PLAN[state.activeDay];
+      const ex = plan?.exercises.find(e => e.id === exId);
+      if (!ex) return;
+      const v = getVariant(ex);
+      launchCardTimer(ex.id, getTargetSec(ex), v.name, v.cadenceSec || 0, !!v.breathCue);
+    }
+
     function renderControls() {
       const activePill = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold';
       const inactivePill = 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 font-medium';
@@ -1000,7 +1124,7 @@
       const map = {
         fresh: ['readinessFreshBtn', 'bg-sage-600 text-white border-sage-600 font-semibold', ''],
         tired: ['readinessTiredBtn', 'bg-amber-600 text-white border-amber-600 font-semibold', 'Low Energy Mode: Target sets trimmed by 1 today so you keep momentum without burning out.'],
-        tight: ['readinessTightBtn', 'bg-sky-600 text-white border-sky-600 font-semibold', 'Wrists Tight Mode: Fast hand intervals trimmed by 25%. Run the 2-Min Wrist Prep before starting.']
+        tight: ['readinessTightBtn', 'bg-sky-600 text-white border-sky-600 font-semibold', 'Wrists Tight Mode: Switched to In-Bed Mode & trimmed fast hand intervals by 25%. Run the 2-Min Prep first.']
       };
       Object.entries(map).forEach(([key, [btnId, activeCls]]) => {
         const isAct = state.readiness === key;
@@ -1057,9 +1181,9 @@
         if (isDone) completedEx++;
 
         const durLabel = targetSec >= 60 ? `${Math.round(targetSec / 60)}m` : `${targetSec}s`;
-        const cadenceTag = v.cadenceSec ? ` • ${v.cadenceSec}s cue` : v.pacerBpm ? ` • ${v.pacerBpm} BPM` : '';
+        const cadenceTag = v.breathCue ? ' • 4-6 breath' : v.cadenceSec ? ` • ${v.cadenceSec}s cue` : v.pacerBpm ? ` • ${v.pacerBpm} BPM` : '';
 
-        let toolBtn = `<button onclick="launchCardTimer('${ex.id}', ${targetSec}, '${v.name.replace(/'/g, "\\'")}', ${v.cadenceSec || 0})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sage-500/15 hover:bg-sage-500/25 text-sage-700 dark:text-sage-300 border border-sage-500/30 transition">⏱️ ${durLabel} Timer</button>`;
+        let toolBtn = `<button onclick="launchExerciseTimerById('${ex.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sage-500/15 hover:bg-sage-500/25 text-sage-700 dark:text-sage-300 border border-sage-500/30 transition">${v.breathCue ? '🌬️' : '⏱️'} ${durLabel} Timer</button>`;
         if (v.tool === 'tapLab') {
           toolBtn = `<button onclick="openTapLabModal('${ex.id}', ${targetSec})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/35 transition">⚡ ${durLabel} Tap Lab</button>`;
         } else if (v.tool === 'pacer') {
@@ -1070,10 +1194,12 @@
           toolBtn += ` <button onclick="openPerfLabModal('fitbit', '${ex.id}', ${targetSec})" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 transition">❤️ Fitbit</button>`;
         }
 
-        const setPills = setsArr.map((checked, idx) => `
-          <button onclick="toggleSet('${ex.id}', ${idx}, ${totalSets})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${checked ? 'bg-sage-600 text-white border-sage-600' : 'bg-stone-100 dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-sage-500/50'}">
-            Set ${idx + 1} ${checked ? '✓' : ''}
-          </button>`).join('');
+        const setPills = setsArr.map((checked, idx) => {
+          const sideTag = ex.unilateral ? ` (${idx % 2 === 0 ? 'L' : 'R'})` : '';
+          return `<button onclick="toggleSet('${ex.id}', ${idx}, ${totalSets})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${checked ? 'bg-sage-600 text-white border-sage-600' : 'bg-stone-100 dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-sage-500/50'}">
+            Set ${idx + 1}${sideTag} ${checked ? '✓' : ''}
+          </button>`;
+        }).join('');
 
         return `<div class="p-3.5 sm:p-4 rounded-xl border transition ${isDone ? 'bg-sage-500/10 border-sage-500/40' : 'bg-stone-50/80 dark:bg-stone-950/70 border-stone-200 dark:border-stone-800'}">
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -1089,7 +1215,7 @@
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               ${setPills}
-              ${ex.bothHands ? `<span class="text-[11px] text-stone-500 dark:text-stone-400 ml-1">Hands: Both Together 🙌</span>` : ''}
+              ${ex.unilateral ? `<span class="text-[11px] text-sky-600 dark:text-sky-400 ml-1">L/R Lead Balance</span>` : ex.bothHands ? `<span class="text-[11px] text-stone-500 dark:text-stone-400 ml-1">Both Hands 🙌</span>` : ''}
             </div>
             <details class="text-[11px] text-stone-500 dark:text-stone-400">
               <summary class="cursor-pointer hover:text-sage-500 select-none font-medium">Form Guide</summary>
@@ -1108,9 +1234,11 @@
       document.getElementById('dayProgressBar').style.width = `${pct}%`;
     }
 
-    // Main Interval Timer
-    let timer = { total: 20, rem: 20, running: false, phase: 'WORK', label: '20s Finger Taps', exId: null, cadenceSec: 0, halfwayDone: false, iv: null };
+    // Main Interval Timer (performance.now drift-free)
+    let timer = { total: 20, rem: 20, running: false, phase: 'WORK', label: '20s Finger Taps', exId: null, cadenceSec: 0, breathCue: false, halfwayDone: false, iv: null };
     const RING_CIRC = 276.46;
+    let timerLastTickMs = 0;
+    let timerAccSec = 0;
 
     function updateTimerUI() {
       document.getElementById('timerDisplay').textContent = formatTime(timer.rem);
@@ -1118,29 +1246,47 @@
       document.getElementById('timerPhaseBadge').textContent = timer.phase;
       document.getElementById('timerToggleBtn').textContent = timer.running ? 'Pause' : 'Start';
       document.getElementById('timerProgressCircle').style.strokeDashoffset = RING_CIRC * (1 - (timer.rem / Math.max(1, timer.total)));
+      const showBreath = (timer.breathCue || (timer.phase === 'REST' && state.restBreathEnabled));
+      const elapsedMs = Math.max(0, (timer.total - timer.rem) * 1000);
+      updateBreathElement(document.getElementById('mainTimerBreathCue'), elapsedMs, showBreath);
     }
-    function setTimerPreset(sec, label, exId = null, cadenceSec = 0) {
+    function setTimerPreset(sec, label, exId = null, cadenceSec = 0, breathCue = false) {
       clearInterval(timer.iv);
-      timer = { total: sec, rem: sec, running: false, phase: 'WORK', label, exId, cadenceSec, halfwayDone: false, iv: null };
+      timer = { total: sec, rem: sec, running: false, phase: 'WORK', label, exId, cadenceSec, breathCue, halfwayDone: false, iv: null };
       updateTimerUI();
     }
-    function launchCardTimer(exId, sec, label, cadenceSec = 0) { setTimerPreset(sec, label, exId, cadenceSec); toggleTimer(); }
+    function launchCardTimer(exId, sec, label, cadenceSec = 0, breathCue = false) { setTimerPreset(sec, label, exId, cadenceSec, breathCue); toggleTimer(); }
     function startPrepTimer(sec, label) { closeModal('prepModal'); setTimerPreset(sec, label); toggleTimer(); }
     function applyCustomTimer() { const val = parseInt(document.getElementById('customSecondsInput').value, 10); if (val >= 5) setTimerPreset(val, `${val}s Custom Timer`); }
 
     function toggleTimer() {
       if (timer.running) { clearInterval(timer.iv); timer.running = false; updateTimerUI(); return; }
       getAudioCtx();
-      timer.running = true; updateTimerUI();
+      timer.running = true;
+      timerLastTickMs = performance.now();
+      timerAccSec = 0;
+      updateTimerUI();
       timer.iv = setInterval(() => {
-        timer.rem--;
+        const now = performance.now();
+        timerAccSec += (now - timerLastTickMs) / 1000;
+        timerLastTickMs = now;
+        const wholeSec = Math.floor(timerAccSec);
+        if (wholeSec < 1) return;
+        timerAccSec -= wholeSec;
+        timer.rem = Math.max(0, timer.rem - wholeSec);
         const elapsed = timer.total - timer.rem;
         if (timer.phase === 'WORK') {
-          if (!timer.halfwayDone && document.getElementById('halfwayChimeToggle').checked && timer.rem === Math.floor(timer.total / 2)) {
+          if (timer.breathCue) {
+            const mod10 = elapsed % 10;
+            if (mod10 === 0 || mod10 === 4) playTone(mod10 === 0 ? 528 : 396, 0.08, 'sine', 0.45);
+          } else if (!timer.halfwayDone && document.getElementById('halfwayChimeToggle').checked && timer.rem <= Math.floor(timer.total / 2)) {
             timer.halfwayDone = true; playPing();
-          } else if (timer.cadenceSec > 0 && elapsed > 0 && timer.rem > 0 && elapsed % timer.cadenceSec === 0) {
+          } else if (timer.cadenceSec > 0 && elapsed > 0 && timer.rem > 0 && Math.floor(elapsed / timer.cadenceSec) > Math.floor((elapsed - wholeSec) / timer.cadenceSec)) {
             playPing();
           }
+        } else if (timer.phase === 'REST' && state.restBreathEnabled) {
+          const mod10 = elapsed % 10;
+          if (mod10 === 0 || mod10 === 4) playTone(mod10 === 0 ? 528 : 396, 0.07, 'sine', 0.35);
         }
         if (timer.rem <= 0) {
           playChime();
@@ -1153,17 +1299,17 @@
           } else { clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total; }
         }
         updateTimerUI();
-      }, 1000);
+      }, 250);
     }
 
-    function resetTimer() { clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total; timer.halfwayDone = false; updateTimerUI(); }
+    function resetTimer() { clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total; timer.halfwayDone = false; timerAccSec = 0; updateTimerUI(); }
 
     function updatePresetsForLevel() {
-      const l = state.level - 1;
-      const tapS = [20, 30, 40][l], glideS = [25, 35, 45][l], hovS = [15, 20, 25][l], plkS = [25, 35, 45][l], trdS = [1080, 1320, 1500][l];
-      const bind = (id, text, sec) => { const b = document.getElementById(id); b.textContent = text; b.onclick = () => setTimerPreset(sec, text); };
+      const idx = state.level - 1;
+      const tapS = [20, 30, 40][idx], gldS = [25, 35, 45][idx], hovS = [15, 20, 25][idx], plkS = [25, 35, 45][idx], trdS = [1080, 1320, 1500][idx];
+      const bind = (id, lbl, s) => { const b = document.getElementById(id); if (b) { b.textContent = lbl; b.onclick = () => setTimerPreset(s, lbl); } };
       bind('presetTapsBtn', `${tapS}s Finger Taps`, tapS);
-      bind('presetWipersBtn', `${glideS}s Surface Glides`, glideS);
+      bind('presetWipersBtn', `${gldS}s Surface Glides`, gldS);
       bind('presetHoverBtn', `${hovS}s Hover Hold`, hovS);
       bind('presetPlankBtn', `${plkS}s Plank Hold`, plkS);
       bind('presetTreadmillBtn', `${Math.round(trdS / 60)}m Treadmill`, trdS);
@@ -1173,11 +1319,45 @@
     function updateVolume(v) { state.volume = Number(v); document.getElementById('volumePercentText').textContent = `${state.volume}%`; saveState(); }
     function toggleMute() { state.muted = !state.muted; document.getElementById('muteToggleText').textContent = state.muted ? '🔇' : '🔊'; saveState(); }
 
+    // Shared Tap Benchmark Recorder
+    function recordTapBenchmark(modeLabel, durSec, count, splits) {
+      const tps = +(count / Math.max(1, durSec)).toFixed(1);
+      const firstSplit = (splits && splits[0]) || 1;
+      const lastSplit = (splits && splits[splits.length - 1]) || 0;
+      const consistency = Math.max(0, Math.min(100, Math.round((lastSplit / firstSplit) * 100)));
+      state.tapHistory.unshift({ date: new Date().toLocaleDateString(), mode: modeLabel, dur: durSec, count, tps, consistency });
+      state.tapHistory = state.tapHistory.slice(0, 12);
+      return { tps, firstSplit, lastSplit, consistency };
+    }
+
     // Guided Hands-Free Full Day Workout Player
     let guided = { queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
     let guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
     let lastBurstTapMs = 0;
     const BURST_SLAM_GUARD_MS = 40;
+    let guidedLastTickMs = 0;
+    let guidedAccSec = 0;
+    let wakeLockSentinel = null;
+
+    async function requestAppWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseAppWakeLock() {
+      try { if (wakeLockSentinel) { wakeLockSentinel.release(); wakeLockSentinel = null; } } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        const guidedOpen = !document.getElementById('guidedModal').classList.contains('hidden');
+        if (guidedOpen && !guided.completed) requestAppWakeLock();
+      }
+    });
 
     function isBurstSlam() {
       const now = performance.now();
@@ -1193,6 +1373,7 @@
 
     function openGuidedWorkout() {
       stopGuidedIntervals();
+      requestAppWakeLock();
       const plan = WEEKLY_PLAN[state.activeDay];
       const queue = [];
       plan.exercises.forEach(ex => {
@@ -1201,7 +1382,13 @@
         const sec = getTargetSec(ex);
         const arr = state.completedSets[ex.id] || [];
         for (let s = 0; s < totalSets; s++) {
-          if (!arr[s]) queue.push({ exId: ex.id, name: v.name, cue: v.cue, setNum: s + 1, totalSets, sec, tool: v.tool, cadenceSec: v.cadenceSec || 0, pacerBpm: v.pacerBpm || 220, pacerRamp: !!v.pacerRamp });
+          if (!arr[s]) {
+            queue.push({
+              exId: ex.id, name: v.name, cue: v.cue, setNum: s + 1, totalSets, sec,
+              tool: v.tool, cadenceSec: v.cadenceSec || 0, breathCue: !!v.breathCue,
+              handLead: getHandLeadLabel(ex, s), pacerBpm: v.pacerBpm || 220, pacerRamp: !!v.pacerRamp
+            });
+          }
         }
       });
       if (!queue.length) {
@@ -1217,13 +1404,16 @@
 
     function renderGuidedCompleteUI() {
       stopGuidedIntervals();
+      releaseAppWakeLock();
+      guided.completed = true;
       document.getElementById('guidedStepBadge').textContent = 'Completed';
       document.getElementById('guidedPhasePill').textContent = 'DONE ✓';
+      document.getElementById('guidedHandBadge').classList.add('hidden');
       document.getElementById('guidedSetLabel').textContent = `${state.activeDay} Session Complete`;
       document.getElementById('guidedExTitle').textContent = 'All Sets Completed! 🎉';
       document.getElementById('guidedExCue').textContent = 'Great work—shake out your forearms and log any notes on the right.';
       document.getElementById('guidedTimerDisplay').textContent = 'DONE';
-      ['guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedFitbitEmbed'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['guidedBreathEmbed', 'guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedFitbitEmbed'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('guidedNextPreview').textContent = 'You can reset the day anytime if you want another round.';
       ['guidedPauseBtn', 'guidedSkipBtn', 'guidedPrevBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
     }
@@ -1258,25 +1448,42 @@
       const step = guided.queue[guided.idx];
       if (!step || guided.paused) return;
       if (guided.phase === 'WORK' && step.tool === 'pacer') startGuidedPacer(step);
+      guidedLastTickMs = performance.now();
+      guidedAccSec = 0;
       guided.iv = setInterval(() => {
         if (guided.paused) return;
-        guided.rem--; guided.elapsed++;
+        const now = performance.now();
+        guidedAccSec += (now - guidedLastTickMs) / 1000;
+        guidedLastTickMs = now;
+        const wholeSec = Math.floor(guidedAccSec);
+        if (wholeSec < 1) return;
+        guidedAccSec -= wholeSec;
+
+        guided.rem = Math.max(0, guided.rem - wholeSec);
+        guided.elapsed += wholeSec;
+
         if (guided.phase === 'READY') {
           if (guided.rem > 0) playTone(520, 0.06, 'sine', 0.5);
           if (guided.rem <= 0) { beginGuidedWorkNow(); return; }
           renderGuidedUI(); return;
         }
-        if (guided.phase === 'WORK' && step.cadenceSec > 0 && guided.elapsed > 0 && guided.rem > 0 && guided.elapsed % step.cadenceSec === 0) playPing();
+        if (guided.phase === 'WORK') {
+          if (step.breathCue) {
+            const mod10 = guided.elapsed % 10;
+            if (mod10 === 0 || mod10 === 4) playTone(mod10 === 0 ? 528 : 396, 0.08, 'sine', 0.45);
+          } else if (step.cadenceSec > 0 && guided.elapsed > 0 && guided.rem > 0 && Math.floor(guided.elapsed / step.cadenceSec) > Math.floor((guided.elapsed - wholeSec) / step.cadenceSec)) {
+            playPing();
+          }
+        } else if (guided.phase === 'REST' && state.restBreathEnabled) {
+          const mod10 = guided.elapsed % 10;
+          if (mod10 === 0 || mod10 === 4) playTone(mod10 === 0 ? 528 : 396, 0.07, 'sine', 0.35);
+        }
+
         if (guided.rem <= 0) {
           playChime();
           if (guided.phase === 'WORK') {
             if (step.tool === 'tapLab' && guided.tapCount > 0) {
-              const tps = +(guided.tapCount / step.sec).toFixed(1);
-              const firstSplit = guided.tapSplits[0] || 1;
-              const lastSplit = guided.tapSplits[guided.tapSplits.length - 1] || 0;
-              const consistency = Math.max(0, Math.min(100, Math.round((lastSplit / firstSplit) * 100)));
-              state.tapHistory.unshift({ date: new Date().toLocaleDateString(), mode: 'Both Hands', dur: step.sec, count: guided.tapCount, tps, consistency });
-              state.tapHistory = state.tapHistory.slice(0, 12);
+              recordTapBenchmark('Both Hands', step.sec, guided.tapCount, guided.tapSplits);
             }
             markNextIncompleteSet(step.exId);
             if (guided.beatIv) { clearInterval(guided.beatIv); guided.beatIv = null; }
@@ -1285,7 +1492,7 @@
           } else { guided.idx++; prepGuidedStep(false); return; }
         }
         renderGuidedUI();
-      }, 1000);
+      }, 250);
     }
 
     function startGuidedPacer(step) {
@@ -1410,9 +1617,18 @@
       const next = guided.queue[guided.idx + 1];
       document.getElementById('guidedStepBadge').textContent = `Step ${guided.idx + 1} of ${guided.queue.length}`;
       document.getElementById('guidedPhasePill').textContent = guided.paused ? 'PAUSED' : guided.phase === 'READY' ? 'GET READY' : guided.phase;
+
+      const handBadge = document.getElementById('guidedHandBadge');
+      if (step.handLead && guided.phase !== 'REST') {
+        handBadge.textContent = step.handLead;
+        handBadge.classList.remove('hidden');
+      } else {
+        handBadge.classList.add('hidden');
+      }
+
       document.getElementById('guidedSetLabel').textContent = guided.phase === 'REST' ? 'Recovery Rest' : guided.phase === 'READY' ? `Get Into Position • Set ${step.setNum} of ${step.totalSets}` : `Set ${step.setNum} of ${step.totalSets}`;
       document.getElementById('guidedExTitle').textContent = guided.phase === 'REST' ? 'Rest & Shake Out Hands' : step.name;
-      document.getElementById('guidedExCue').textContent = guided.phase === 'REST' ? 'Keep shoulders dropped and take slow nasal breaths.' : step.cue;
+      document.getElementById('guidedExCue').textContent = guided.phase === 'REST' ? 'Keep shoulders dropped and follow the 4-6 calm breath cadence.' : step.cue;
       document.getElementById('guidedTimerDisplay').textContent = guided.phase === 'READY' ? `00:0${guided.rem}` : formatTime(guided.rem);
       document.getElementById('guidedPauseBtn').textContent = guided.paused ? 'Resume ▶' : 'Pause ⏸';
       document.getElementById('guidedSkipBtn').textContent = guided.phase === 'REST' ? 'End Rest & Start Next ⏭' : guided.phase === 'READY' ? 'Start Now ⏭' : 'Skip Set ⏭';
@@ -1426,6 +1642,13 @@
       document.getElementById('guidedNextPreview').textContent = guided.phase === 'REST' && next
         ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})${next.tool === 'tapLab' ? ' • Tap Lab' : next.tool === 'pacer' ? ' • High-Speed Pacer' : ''}`
         : next ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})` : 'Final set of today’s workout!';
+
+      // Show 4-6 breath ONLY during Rest or dedicated breath recovery (never crowding Tap Lab or Pacer)
+      const showBreathEmbed = (guided.phase === 'REST' && state.restBreathEnabled) || (guided.phase === 'WORK' && step.breathCue);
+      document.getElementById('guidedBreathEmbed').classList.toggle('hidden', !showBreathEmbed);
+      if (showBreathEmbed) {
+        updateBreathElement(document.getElementById('guidedBreathCircle'), guided.elapsed * 1000, true);
+      }
 
       const showInteractive = guided.phase === 'WORK' || guided.phase === 'READY';
       document.getElementById('guidedTapEmbed').classList.toggle('hidden', !(showInteractive && step.tool === 'tapLab'));
@@ -1467,10 +1690,23 @@
       if (guided.phase === 'WORK' && step) { markNextIncompleteSet(step.exId); guided.idx++; } else guided.idx++;
       prepGuidedStep(false);
     }
-    function closeGuidedWorkout() { stopGuidedIntervals(); closeModal('guidedModal'); }
+    function closeGuidedWorkout() { stopGuidedIntervals(); releaseAppWakeLock(); closeModal('guidedModal'); }
 
-    // Tap Speed Lab
+    // Release any stuck pointer captures if the desktop app window loses focus
+    window.addEventListener('blur', () => {
+      guidedGlide.activePointerId = null;
+      guidedGlide.lastX = null;
+      guidedGlide.dir = 0;
+      glideState.activePointerId = null;
+      glideState.lastX = null;
+      glideState.dir = 0;
+    });
+
+    // Tap Speed Lab (performance.now drift-free)
     let tapLab = { mode: 'four', dur: 20, rem: 20, running: false, paused: false, count: 0, left: 0, right: 0, splits: [], linkedExId: null, iv: null, restIv: null, restRem: 0, restPaused: false };
+    let tapLabLastTickMs = 0;
+    let tapRestLastTickMs = 0;
+    let tapRestAccSec = 0;
 
     function openTapLabModal(exId = null, dur = null) {
       tapLab.linkedExId = exId;
@@ -1510,10 +1746,14 @@
       if (!tapLab.running) {
         if (tapLab.rem <= 0) resetTapLab();
         tapLab.running = true;
+        tapLabLastTickMs = performance.now();
         document.getElementById('tapLabActiveControls').classList.remove('hidden');
         tapLab.iv = setInterval(() => {
-          if (tapLab.paused) return;
-          tapLab.rem = Math.max(0, +(tapLab.rem - 0.1).toFixed(1));
+          const now = performance.now();
+          if (tapLab.paused) { tapLabLastTickMs = now; return; }
+          const dtSec = (now - tapLabLastTickMs) / 1000;
+          tapLabLastTickMs = now;
+          tapLab.rem = Math.max(0, +(tapLab.rem - dtSec).toFixed(1));
           if (tapLab.rem <= 0) finishTapRun();
           updateTapLabUI();
         }, 100);
@@ -1534,6 +1774,7 @@
 
     function toggleTapActivePause() {
       tapLab.paused = !tapLab.paused;
+      tapLabLastTickMs = performance.now();
       document.getElementById('tapActivePauseBtn').textContent = tapLab.paused ? 'Resume Set ▶' : 'Pause Set ⏸';
     }
 
@@ -1541,29 +1782,32 @@
       clearInterval(tapLab.iv); tapLab.running = false;
       document.getElementById('tapLabActiveControls').classList.add('hidden');
       playChime();
-      const tps = +(tapLab.count / tapLab.dur).toFixed(1);
-      const firstSplit = tapLab.splits[0] || 1;
-      const lastSplit = tapLab.splits[tapLab.splits.length - 1] || 0;
-      const consistency = Math.max(0, Math.min(100, Math.round((lastSplit / firstSplit) * 100)));
-      document.getElementById('tapLabConsistencyDisplay').textContent = `${consistency}%`;
-      document.getElementById('tapLabDropoffBadge').textContent = `First 4s: ${firstSplit} taps • Last 4s: ${lastSplit} taps`;
+      const stats = recordTapBenchmark(tapLab.mode === 'four' ? 'Both Hands' : '1-Hand', tapLab.dur, tapLab.count, tapLab.splits);
+      document.getElementById('tapLabConsistencyDisplay').textContent = `${stats.consistency}%`;
+      document.getElementById('tapLabDropoffBadge').textContent = `First 4s: ${stats.firstSplit} taps • Last 4s: ${stats.lastSplit} taps`;
       renderTapChart();
-      state.tapHistory.unshift({ date: new Date().toLocaleDateString(), mode: tapLab.mode === 'four' ? 'Both Hands' : '1-Hand', dur: tapLab.dur, count: tapLab.count, tps, consistency });
-      state.tapHistory = state.tapHistory.slice(0, 12);
       if (tapLab.linkedExId) markNextIncompleteSet(tapLab.linkedExId);
       saveState(); renderTapHistory();
       tapLab.restRem = getRestDuration(); tapLab.restPaused = false;
+      tapRestLastTickMs = performance.now();
+      tapRestAccSec = 0;
       document.getElementById('tapLabAutoRestBanner').classList.remove('hidden');
       document.getElementById('tapRestCountdown').textContent = `${tapLab.restRem}s`;
       tapLab.restIv = setInterval(() => {
-        if (tapLab.restPaused) return;
-        tapLab.restRem--;
+        const now = performance.now();
+        if (tapLab.restPaused) { tapRestLastTickMs = now; return; }
+        tapRestAccSec += (now - tapRestLastTickMs) / 1000;
+        tapRestLastTickMs = now;
+        const wholeSec = Math.floor(tapRestAccSec);
+        if (wholeSec < 1) return;
+        tapRestAccSec -= wholeSec;
+        tapLab.restRem = Math.max(0, tapLab.restRem - wholeSec);
         document.getElementById('tapRestCountdown').textContent = `${tapLab.restRem}s`;
         if (tapLab.restRem <= 0) skipTapRest();
-      }, 1000);
+      }, 250);
     }
 
-    function toggleTapRestPause() { tapLab.restPaused = !tapLab.restPaused; document.getElementById('tapRestPauseBtn').textContent = tapLab.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸'; }
+    function toggleTapRestPause() { tapLab.restPaused = !tapLab.restPaused; tapRestLastTickMs = performance.now(); document.getElementById('tapRestPauseBtn').textContent = tapLab.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸'; }
     function skipTapRest() { clearInterval(tapLab.restIv); playPing(); resetTapLab(); }
 
     function updateTapLabUI() {
@@ -1590,9 +1834,14 @@
     }
     function clearTapHistory() { state.tapHistory = []; saveState(); renderTapHistory(); }
 
-    // Rhythm Pacer, Max Hold PR & Fitbit Logger
+    // Rhythm Pacer, Max Hold PR & Fitbit Logger (performance.now drift-free)
     let pacer = { bpm: 220, baseBpm: 220, dur: 30, rem: 30, elapsed: 0, running: false, left: true, linkedExId: null, iv: null, secIv: null, restIv: null, restRem: 0, restPaused: false };
+    let pacerLastTickMs = 0;
+    let pacerAccSec = 0;
+    let pacerRestLastTickMs = 0;
+    let pacerRestAccSec = 0;
     let holdSw = { sec: 0, running: false, iv: null };
+    let holdLastTickMs = 0;
 
     function openPerfLabModal(tab = 'rhythm', exId = null, dur = 30, bpm = 220, ramp = true) {
       pacer.linkedExId = exId;
@@ -1639,12 +1888,25 @@
       if (pacer.elapsed === 0) pacer.baseBpm = pacer.bpm;
       document.getElementById('rhythmToggleBtn').textContent = 'Pause Pacer';
       restartPacerBeat();
+      pacerLastTickMs = performance.now();
+      pacerAccSec = 0;
       pacer.secIv = setInterval(() => {
-        pacer.rem--; pacer.elapsed++;
+        const now = performance.now();
+        pacerAccSec += (now - pacerLastTickMs) / 1000;
+        pacerLastTickMs = now;
+        const wholeSec = Math.floor(pacerAccSec);
+        if (wholeSec < 1) return;
+        pacerAccSec -= wholeSec;
+
+        const prevBucket = Math.floor(pacer.elapsed / 10);
+        pacer.rem = Math.max(0, pacer.rem - wholeSec);
+        pacer.elapsed += wholeSec;
         document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${pacer.rem}s`;
-        if (document.getElementById('rhythmRampToggle').checked && pacer.elapsed % 10 === 0 && pacer.rem > 0 && pacer.bpm < 320) setRhythmBpm(Math.min(320, pacer.bpm + 10));
+        if (document.getElementById('rhythmRampToggle').checked && Math.floor(pacer.elapsed / 10) > prevBucket && pacer.rem > 0 && pacer.bpm < 320) {
+          setRhythmBpm(Math.min(320, pacer.bpm + 10));
+        }
         if (pacer.rem <= 0) finishRhythmSet();
-      }, 1000);
+      }, 250);
     }
 
     function finishRhythmSet() {
@@ -1652,22 +1914,30 @@
       document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer'; playChime();
       if (pacer.linkedExId) markNextIncompleteSet(pacer.linkedExId);
       pacer.restRem = getRestDuration(); pacer.restPaused = false;
+      pacerRestLastTickMs = performance.now();
+      pacerRestAccSec = 0;
       document.getElementById('rhythmAutoRestBanner').classList.remove('hidden');
       document.getElementById('rhythmRestCountdown').textContent = `${pacer.restRem}s`;
       pacer.restIv = setInterval(() => {
-        if (pacer.restPaused) return;
-        pacer.restRem--;
+        const now = performance.now();
+        if (pacer.restPaused) { pacerRestLastTickMs = now; return; }
+        pacerRestAccSec += (now - pacerRestLastTickMs) / 1000;
+        pacerRestLastTickMs = now;
+        const wholeSec = Math.floor(pacerRestAccSec);
+        if (wholeSec < 1) return;
+        pacerRestAccSec -= wholeSec;
+        pacer.restRem = Math.max(0, pacer.restRem - wholeSec);
         document.getElementById('rhythmRestCountdown').textContent = `${pacer.restRem}s`;
         if (pacer.restRem <= 0) skipRhythmRest();
-      }, 1000);
+      }, 250);
     }
 
-    function toggleRhythmRestPause() { pacer.restPaused = !pacer.restPaused; document.getElementById('rhythmRestPauseBtn').textContent = pacer.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸'; }
+    function toggleRhythmRestPause() { pacer.restPaused = !pacer.restPaused; pacerRestLastTickMs = performance.now(); document.getElementById('rhythmRestPauseBtn').textContent = pacer.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸'; }
     function skipRhythmRest() { clearInterval(pacer.restIv); document.getElementById('rhythmAutoRestBanner').classList.add('hidden'); setRhythmBpm(pacer.baseBpm); resetRhythmPacer(); toggleRhythmPacer(); }
 
     function resetRhythmPacer() {
       clearInterval(pacer.iv); clearInterval(pacer.secIv); clearInterval(pacer.restIv);
-      pacer.running = false; pacer.elapsed = 0;
+      pacer.running = false; pacer.elapsed = 0; pacerAccSec = 0;
       pacer.dur = Number(document.getElementById('rhythmDurationSelect').value) || 30;
       pacer.rem = pacer.dur;
       document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${pacer.rem}s`;
@@ -1725,7 +1995,14 @@
     function toggleHoldStopwatch() {
       if (holdSw.running) { clearInterval(holdSw.iv); holdSw.running = false; document.getElementById('holdToggleBtn').textContent = 'Start Hold'; return; }
       holdSw.running = true; document.getElementById('holdToggleBtn').textContent = 'Pause';
-      holdSw.iv = setInterval(() => { holdSw.sec = +(holdSw.sec + 0.1).toFixed(1); document.getElementById('holdStopwatchDisplay').textContent = `${holdSw.sec.toFixed(1)}s`; }, 100);
+      holdLastTickMs = performance.now();
+      holdSw.iv = setInterval(() => {
+        const now = performance.now();
+        const dtSec = (now - holdLastTickMs) / 1000;
+        holdLastTickMs = now;
+        holdSw.sec = +(holdSw.sec + dtSec).toFixed(1);
+        document.getElementById('holdStopwatchDisplay').textContent = `${holdSw.sec.toFixed(1)}s`;
+      }, 100);
     }
     function resetHoldStopwatch() { clearInterval(holdSw.iv); holdSw = { sec: 0, running: false, iv: null }; document.getElementById('holdStopwatchDisplay').textContent = '00.0s'; document.getElementById('holdToggleBtn').textContent = 'Start Hold'; }
     function saveHoldBenchmark() {
@@ -1755,10 +2032,21 @@
       document.getElementById('noteTabWeekly').className = `px-2.5 py-1 rounded-md text-[11px] transition ${!isDaily ? 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold' : 'text-stone-500 font-medium'}`;
       document.getElementById('trainingNotesTextarea').value = isDaily ? (state.dailyNotes[state.activeDay] || '') : (state.weeklyNote || '');
     }
+    let noteSavedTimer = null;
     function handleNoteInput() {
       const val = document.getElementById('trainingNotesTextarea').value;
       if (state.noteScope === 'daily') state.dailyNotes[state.activeDay] = val; else state.weeklyNote = val;
       saveState();
+      const badge = document.getElementById('noteSavedStatus');
+      if (badge) {
+        badge.textContent = 'Saved ✓';
+        badge.className = 'text-[10px] text-sage-500 font-medium';
+        clearTimeout(noteSavedTimer);
+        noteSavedTimer = setTimeout(() => {
+          badge.textContent = 'Auto-saved';
+          badge.className = 'text-[10px] text-stone-400';
+        }, 1400);
+      }
     }
 
     let pendingResetType = 'day';
@@ -1793,50 +2081,208 @@
       openModal('historyModal');
     }
 
+    function setBackupFeedback(msg, isError = false) {
+      const el = document.getElementById('backupFeedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-[11px] font-medium ${isError ? 'text-rose-500' : 'text-sage-500'}`;
+      el.classList.remove('hidden');
+    }
+
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `stamina-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setBackupFeedback('Exported backup JSON file.');
     }
     function importBackupJSON(e) {
       const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { try { state = { ...defaultState, ...JSON.parse(reader.result) }; saveState(); renderAll(); playChime(); } catch (err) {} };
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = sanitizeImportedState(parsed);
+          saveState(); applyTheme(); updatePresetsForLevel(); renderAll(); playChime();
+          setBackupFeedback('Backup imported successfully!');
+        } catch (err) {
+          setBackupFeedback(`Import failed: ${err.message}`, true);
+        } finally {
+          e.target.value = '';
+        }
+      };
       reader.readAsText(file);
     }
 
+    // Zero-Setup Sync Code + Optional Custom Worker Endpoint
     let syncDebounce = null;
-    function getSyncUrl(code) { return `https://kvdb.io/A6z9kLp2mN8qR4vW7xY1bC/${encodeURIComponent(code.trim().toUpperCase())}`; }
+    function setSyncFeedback(msg, isError = false) {
+      const el = document.getElementById('syncModalFeedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `text-xs font-medium ${isError ? 'text-rose-500' : 'text-sage-500'}`;
+    }
+
+    function encodeSyncSnapshot() {
+      const payload = { v: 1, updatedAt: Date.now(), state };
+      const json = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return 'STAM1:' + btoa(bin);
+    }
+
+    function decodeSyncSnapshot(codeStr) {
+      const raw = (codeStr || '').trim();
+      if (!raw.startsWith('STAM1:')) throw new Error('Code must start with STAM1:');
+      const bin = atob(raw.slice(6));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!parsed || !parsed.state) throw new Error('Invalid snapshot data');
+      return parsed;
+    }
+
+    async function copySyncSnapshotCode() {
+      try {
+        const code = encodeSyncSnapshot();
+        await navigator.clipboard.writeText(code);
+        setSyncFeedback('Copied sync code to clipboard! Paste it on your other device.');
+        playPing();
+      } catch (e) {
+        const box = document.getElementById('snapshotCodeInput');
+        if (box) { box.value = encodeSyncSnapshot(); box.select(); }
+        setSyncFeedback('Code placed in box below—copy and paste it on your other device.');
+      }
+    }
+
+    function applySyncSnapshotCode() {
+      try {
+        const raw = document.getElementById('snapshotCodeInput')?.value || '';
+        const parsed = decodeSyncSnapshot(raw);
+        const clean = sanitizeImportedState(parsed.state);
+        state = {
+          ...clean,
+          syncWorkerUrl: state.syncWorkerUrl,
+          syncCode: state.syncCode,
+          syncToken: state.syncToken,
+          updatedAt: parsed.updatedAt || Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyTheme();
+        updatePresetsForLevel();
+        renderAll();
+        playChime();
+        setSyncFeedback('Applied progress from sync code!');
+      } catch (err) {
+        setSyncFeedback(`Could not apply code: ${err.message}`, true);
+      }
+    }
+
+    function getCustomSyncUrl() {
+      const base = (state.syncWorkerUrl || '').trim().replace(/\/+$/, '');
+      const key = (state.syncCode || '').trim();
+      if (!base || !key) return null;
+      return `${base}/sync/${encodeURIComponent(key)}`;
+    }
+
     function updateSyncBadge() {
       const dot = document.getElementById('syncStatusDot');
       const lbl = document.getElementById('syncStatusLabel');
-      if (state.syncCode) { dot.className = 'w-2 h-2 rounded-full bg-emerald-400'; lbl.textContent = 'Synced'; }
+      if (state.syncWorkerUrl && state.syncCode) { dot.className = 'w-2 h-2 rounded-full bg-emerald-400'; lbl.textContent = 'Synced'; }
       else { dot.className = 'w-2 h-2 rounded-full bg-amber-400'; lbl.textContent = 'Sync'; }
     }
-    function openSyncModal() { document.getElementById('syncCodeInput').value = state.syncCode || ''; document.getElementById('syncModalFeedback').textContent = ''; openModal('syncModal'); }
-    function generateRandomSyncCode() { document.getElementById('syncCodeInput').value = `STAMINA-${Math.random().toString(36).substring(2, 7).toUpperCase()}`; }
-    async function saveAndConnectSync() {
-      const code = document.getElementById('syncCodeInput').value.trim().toUpperCase();
-      if (!code) return;
-      state.syncCode = code; saveState(); updateSyncBadge();
-      await pushCloudSyncNow();
-      document.getElementById('syncModalFeedback').textContent = `Connected & pushed to code: ${code}`;
+
+    function openSyncModal() {
+      document.getElementById('snapshotCodeInput').value = '';
+      document.getElementById('syncWorkerUrlInput').value = state.syncWorkerUrl || '';
+      document.getElementById('syncCodeInput').value = state.syncCode || '';
+      document.getElementById('syncTokenInput').value = state.syncToken || '';
+      setSyncFeedback('');
+      openModal('syncModal');
     }
-    function disconnectCloudSync() { state.syncCode = ''; saveState(); updateSyncBadge(); closeModal('syncModal'); }
+
+    function generateRandomSyncCode() {
+      document.getElementById('syncCodeInput').value = `STAMINA-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    }
+
+    async function saveAndConnectSync() {
+      const url = (document.getElementById('syncWorkerUrlInput').value || '').trim().replace(/\/+$/, '');
+      const code = (document.getElementById('syncCodeInput').value || '').trim().toUpperCase();
+      const token = (document.getElementById('syncTokenInput').value || '').trim();
+      if (!url || !code) {
+        setSyncFeedback('Enter both a Worker URL and Sync Key (or use Instant Sync Code above).', true);
+        return;
+      }
+      state.syncWorkerUrl = url;
+      state.syncCode = code;
+      state.syncToken = token;
+      saveState();
+      updateSyncBadge();
+      await pushCloudSyncNow();
+    }
+
+    function disconnectCloudSync() {
+      state.syncWorkerUrl = ''; state.syncCode = ''; state.syncToken = '';
+      saveState(); updateSyncBadge();
+      setSyncFeedback('Cleared cloud endpoint settings.');
+    }
+
     function pushCloudSyncDebounced() { clearTimeout(syncDebounce); syncDebounce = setTimeout(pushCloudSyncNow, 1200); }
-    async function pushCloudSyncNow() { if (!state.syncCode) return; try { await fetch(getSyncUrl(state.syncCode), { method: 'POST', body: JSON.stringify(state) }); } catch (e) {} }
-    async function pullCloudSyncNow() {
-      const code = (document.getElementById('syncCodeInput').value || state.syncCode || '').trim().toUpperCase();
-      if (!code) return;
+
+    async function pushCloudSyncNow() {
+      const url = getCustomSyncUrl();
+      if (!url) return;
       try {
-        const res = await fetch(getSyncUrl(code));
-        if (res.ok) {
-          const remote = await res.json();
-          state = { ...defaultState, ...remote, syncCode: code };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          updateSyncBadge(); renderAll();
-          document.getElementById('syncModalFeedback').textContent = 'Pulled latest progress from cloud!';
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(state.syncToken ? { Authorization: `Bearer ${state.syncToken}` } : {})
+          },
+          body: JSON.stringify({ version: 1, updatedAt: state.updatedAt || Date.now(), state })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setSyncFeedback(`Pushed to cloud (${new Date().toLocaleTimeString()}).`);
+      } catch (e) {
+        setSyncFeedback(`Push failed: ${e.message}`, true);
+      }
+    }
+
+    async function pullCloudSyncNow() {
+      const url = getCustomSyncUrl();
+      if (!url) {
+        setSyncFeedback('Configure a Worker URL & Sync Key first, or use Instant Sync Code above.', true);
+        return;
+      }
+      try {
+        const res = await fetch(url, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: state.syncToken ? { Authorization: `Bearer ${state.syncToken}` } : {}
+        });
+        if (res.status === 404) { setSyncFeedback('No cloud snapshot found for that key yet.', true); return; }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const remote = await res.json();
+        const remoteState = remote.state || remote;
+        const localTs = Number(state.updatedAt || 0);
+        const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
+        if (localTs && remoteTs && remoteTs < localTs) {
+          setSyncFeedback('Local progress is newer; kept local data.');
+          return;
         }
-      } catch (e) {}
+        const clean = sanitizeImportedState(remoteState);
+        state = {
+          ...clean,
+          syncWorkerUrl: state.syncWorkerUrl,
+          syncCode: state.syncCode,
+          syncToken: state.syncToken,
+          updatedAt: remoteTs || Date.now()
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        applyTheme(); updatePresetsForLevel(); updateSyncBadge(); renderAll();
+        setSyncFeedback(`Pulled latest progress (${new Date().toLocaleTimeString()})!`);
+      } catch (e) {
+        setSyncFeedback(`Pull failed: ${e.message}`, true);
+      }
     }
 
     document.addEventListener('keydown', e => {
@@ -1884,10 +2330,11 @@
     document.getElementById('volumeSlider').value = state.volume;
     document.getElementById('volumePercentText').textContent = `${state.volume}%`;
     document.getElementById('muteToggleText').textContent = state.muted ? '🔇' : '🔊';
+    document.getElementById('restBreathToggle').checked = state.restBreathEnabled !== false;
     updatePresetsForLevel();
     setTimerPreset([20, 30, 40][state.level - 1], `${[20, 30, 40][state.level - 1]}s Finger Taps`);
     renderAll();
-    if (state.syncCode) pullCloudSyncNow();
+    if (state.syncWorkerUrl && state.syncCode) pullCloudSyncNow();
   </script>
 </body>
 </html>
