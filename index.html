@@ -24,6 +24,10 @@
       }
     };
   </script>
+  <style>
+    html, body { overscroll-behavior-x: none; }
+    .glide-pad { touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; }
+  </style>
 </head>
 <body class="bg-stone-100 dark:bg-[#131514] text-stone-900 dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-sage-500/30">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
@@ -353,9 +357,9 @@
               <button onclick="adjustGuidedBpm(10)" class="px-2 py-1 rounded-lg bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-bold">+10</button>
             </div>
           </div>
-          <div id="guidedGlidePad" onpointermove="handleGuidedGlide(event)" onpointerdown="handleGuidedGlide(event)" onpointerleave="guidedGlide.lastX = null" class="relative h-20 rounded-xl bg-white dark:bg-stone-950 border-2 border-dashed border-sky-500/45 flex flex-col items-center justify-center select-none touch-none cursor-ew-resize overflow-hidden">
+          <div id="guidedGlidePad" onpointerdown="captureGlidePointer(event, 'guided')" onpointermove="handleGuidedGlide(event)" onpointerup="releaseGlidePointer(event, 'guided')" onpointercancel="releaseGlidePointer(event, 'guided')" class="glide-pad relative h-20 rounded-xl bg-white dark:bg-stone-950 border-2 border-dashed border-sky-500/45 flex flex-col items-center justify-center cursor-ew-resize overflow-hidden">
             <div id="guidedGlideLine" class="absolute top-0 bottom-0 w-1 bg-sky-500/70 pointer-events-none" style="left: 50%;"></div>
-            <div id="guidedGlideStatus" class="text-xs font-semibold text-stone-700 dark:text-stone-200 pointer-events-none">Glide left ↔ right here to track live speed &amp; 1–2 in width</div>
+            <div id="guidedGlideStatus" class="text-xs font-semibold text-stone-700 dark:text-stone-200 pointer-events-none">Hold &amp; glide 1 finger left ↔ right (captured inside pad)</div>
             <div id="guidedGlideMetrics" class="text-[11px] font-bold text-sky-500 pointer-events-none mt-0.5 tabular-nums">0 BPM • Width: — • 0 glides</div>
           </div>
         </div>
@@ -523,9 +527,9 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">🖐️ Live Trackpad / Touch Glide Sensor</span>
                 <button onclick="resetGlideSensor()" class="text-[11px] text-stone-400 hover:text-stone-200">Reset Sensor</button>
               </div>
-              <div id="glideSensorPad" onpointermove="handleGlidePointer(event)" onpointerdown="handleGlidePointer(event)" onpointerleave="glideState.lastX = null" class="relative h-24 rounded-xl bg-white dark:bg-stone-950 border-2 border-dashed border-sky-500/45 flex flex-col items-center justify-center select-none touch-none cursor-ew-resize overflow-hidden">
+              <div id="glideSensorPad" onpointerdown="captureGlidePointer(event, 'perf')" onpointermove="handleGlidePointer(event)" onpointerup="releaseGlidePointer(event, 'perf')" onpointercancel="releaseGlidePointer(event, 'perf')" class="glide-pad relative h-24 rounded-xl bg-white dark:bg-stone-950 border-2 border-dashed border-sky-500/45 flex flex-col items-center justify-center cursor-ew-resize overflow-hidden">
                 <div id="glideCursorLine" class="absolute top-0 bottom-0 w-1 bg-sky-500/70 transition-none pointer-events-none" style="left: 50%;"></div>
-                <div id="glideSensorStatus" class="text-xs font-semibold text-stone-700 dark:text-stone-200 pointer-events-none">Glide your finger left ↔ right across this pad (or trackpad)</div>
+                <div id="glideSensorStatus" class="text-xs font-semibold text-stone-700 dark:text-stone-200 pointer-events-none">Hold &amp; glide 1 finger left ↔ right (captured inside pad)</div>
                 <div id="glideSensorSub" class="text-[10px] text-stone-400 pointer-events-none mt-0.5">Measures real-time strokes/min (BPM) &amp; stroke compactness</div>
               </div>
               <div class="grid grid-cols-3 gap-2 text-center">
@@ -639,7 +643,6 @@
     const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const STORAGE_KEY = 'stamina_stability_tracker_v3';
 
-    // Concise SVG form diagrams
     const DIAGRAMS = {
       pushup: `<svg viewBox="0 0 180 70" class="w-36 h-14 mx-auto text-sage-500"><line x1="10" y1="62" x2="170" y2="62" stroke="currentColor" stroke-width="2" opacity="0.3"/><rect x="135" y="34" width="26" height="28" rx="3" fill="currentColor" opacity="0.2"/><circle cx="128" cy="24" r="6" fill="currentColor"/><line x1="122" y1="28" x2="48" y2="56" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="122" y1="28" x2="138" y2="36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
       plank: `<svg viewBox="0 0 180 70" class="w-36 h-14 mx-auto text-sage-500"><line x1="10" y1="60" x2="170" y2="60" stroke="currentColor" stroke-width="2" opacity="0.3"/><circle cx="136" cy="36" r="6" fill="currentColor"/><line x1="128" y1="40" x2="42" y2="54" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><polyline points="128,40 128,57 146,57" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`,
@@ -891,7 +894,6 @@
       }
     };
 
-    // State initialization
     const defaultState = {
       mode: 'full', level: 1, activeDay: 'Mon', readiness: 'fresh', theme: 'dark',
       completedSets: {}, dailyNotes: {}, weeklyNote: '', noteScope: 'daily',
@@ -909,7 +911,6 @@
       if (state.syncCode) pushCloudSyncDebounced();
     }
 
-    // Web Audio Synthesizer
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -934,14 +935,10 @@
     function playChime() { playTone(587.33, 0.12); setTimeout(() => playTone(880, 0.22), 110); }
     function playPing() { playTone(740, 0.08, 'triangle', 0.7); }
 
-    // UI Helpers
     function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
     function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
 
-    function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme(); saveState();
-    }
+    function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState(); }
     function applyTheme() {
       document.documentElement.classList.toggle('dark', state.theme === 'dark');
       document.getElementById('themeLabel').textContent = state.theme === 'dark' ? 'Light' : 'Dark';
@@ -985,20 +982,15 @@
         state.completedSets[exId] = Array(total).fill(false);
       }
       const nextIdx = state.completedSets[exId].findIndex(v => !v);
-      if (nextIdx !== -1) {
-        state.completedSets[exId][nextIdx] = true;
-        saveState(); renderAll();
-      }
+      if (nextIdx !== -1) { state.completedSets[exId][nextIdx] = true; saveState(); renderAll(); }
     }
 
-    // Render Controls & Exercises
     function renderControls() {
       const activePill = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold';
       const inactivePill = 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 font-medium';
       document.getElementById('btnFullMode').className = `flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs transition ${state.mode === 'full' ? activePill : inactivePill}`;
       document.getElementById('btnBedMode').className = `flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs transition ${state.mode === 'bed' ? activePill : inactivePill}`;
       document.getElementById('modeBadge').textContent = state.mode === 'full' ? 'Active: Home + Treadmill' : 'Active: In-Bed Only';
-
       [1, 2, 3].forEach(l => {
         document.getElementById(`btnLevel${l}`).className = `flex-1 px-2.5 py-2 rounded-lg text-xs transition ${state.level === l ? activePill : inactivePill}`;
       });
@@ -1125,33 +1117,19 @@
       document.getElementById('timerActiveLabel').textContent = timer.label;
       document.getElementById('timerPhaseBadge').textContent = timer.phase;
       document.getElementById('timerToggleBtn').textContent = timer.running ? 'Pause' : 'Start';
-      const offset = RING_CIRC * (1 - (timer.rem / Math.max(1, timer.total)));
-      document.getElementById('timerProgressCircle').style.strokeDashoffset = offset;
+      document.getElementById('timerProgressCircle').style.strokeDashoffset = RING_CIRC * (1 - (timer.rem / Math.max(1, timer.total)));
     }
-
     function setTimerPreset(sec, label, exId = null, cadenceSec = 0) {
       clearInterval(timer.iv);
       timer = { total: sec, rem: sec, running: false, phase: 'WORK', label, exId, cadenceSec, halfwayDone: false, iv: null };
       updateTimerUI();
     }
-    function launchCardTimer(exId, sec, label, cadenceSec = 0) {
-      setTimerPreset(sec, label, exId, cadenceSec);
-      toggleTimer();
-    }
-    function startPrepTimer(sec, label) {
-      closeModal('prepModal');
-      setTimerPreset(sec, label);
-      toggleTimer();
-    }
-    function applyCustomTimer() {
-      const val = parseInt(document.getElementById('customSecondsInput').value, 10);
-      if (val >= 5) setTimerPreset(val, `${val}s Custom Timer`);
-    }
+    function launchCardTimer(exId, sec, label, cadenceSec = 0) { setTimerPreset(sec, label, exId, cadenceSec); toggleTimer(); }
+    function startPrepTimer(sec, label) { closeModal('prepModal'); setTimerPreset(sec, label); toggleTimer(); }
+    function applyCustomTimer() { const val = parseInt(document.getElementById('customSecondsInput').value, 10); if (val >= 5) setTimerPreset(val, `${val}s Custom Timer`); }
 
     function toggleTimer() {
-      if (timer.running) {
-        clearInterval(timer.iv); timer.running = false; updateTimerUI(); return;
-      }
+      if (timer.running) { clearInterval(timer.iv); timer.running = false; updateTimerUI(); return; }
       getAudioCtx();
       timer.running = true; updateTimerUI();
       timer.iv = setInterval(() => {
@@ -1171,20 +1149,14 @@
             if (document.getElementById('autoRestToggle').checked) {
               const r = getRestDuration();
               timer.phase = 'REST'; timer.total = r; timer.rem = r; timer.label = `${r}s Auto-Rest`;
-            } else {
-              clearInterval(timer.iv); timer.running = false; timer.rem = timer.total;
-            }
-          } else {
-            clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total;
-          }
+            } else { clearInterval(timer.iv); timer.running = false; timer.rem = timer.total; }
+          } else { clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total; }
         }
         updateTimerUI();
       }, 1000);
     }
 
-    function resetTimer() {
-      clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total; timer.halfwayDone = false; updateTimerUI();
-    }
+    function resetTimer() { clearInterval(timer.iv); timer.running = false; timer.phase = 'WORK'; timer.rem = timer.total; timer.halfwayDone = false; updateTimerUI(); }
 
     function updatePresetsForLevel() {
       const l = state.level - 1;
@@ -1201,9 +1173,9 @@
     function updateVolume(v) { state.volume = Number(v); document.getElementById('volumePercentText').textContent = `${state.volume}%`; saveState(); }
     function toggleMute() { state.muted = !state.muted; document.getElementById('muteToggleText').textContent = state.muted ? '🔇' : '🔊'; saveState(); }
 
-    // Guided Hands-Free Full Day Workout Player (with 3s Get-Ready buffer & all tool embeds)
+    // Guided Hands-Free Full Day Workout Player
     let guided = { queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
-    let guidedGlide = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+    let guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
     let lastBurstTapMs = 0;
     const BURST_SLAM_GUARD_MS = 40;
 
@@ -1234,16 +1206,13 @@
       });
       if (!queue.length) {
         guided = { queue: [], idx: 0, phase: 'DONE', rem: 0, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: true, tapCount: 0, tapSplits: [] };
-        openModal('guidedModal');
-        renderGuidedCompleteUI();
-        return;
+        openModal('guidedModal'); renderGuidedCompleteUI(); return;
       }
       guided = { queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
       document.getElementById('guidedPauseBtn').classList.remove('hidden');
       document.getElementById('guidedSkipBtn').classList.remove('hidden');
       document.getElementById('guidedPrevBtn').classList.remove('hidden');
-      openModal('guidedModal');
-      prepGuidedStep(true);
+      openModal('guidedModal'); prepGuidedStep(true);
     }
 
     function renderGuidedCompleteUI() {
@@ -1256,77 +1225,48 @@
       document.getElementById('guidedTimerDisplay').textContent = 'DONE';
       ['guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedFitbitEmbed'].forEach(id => document.getElementById(id).classList.add('hidden'));
       document.getElementById('guidedNextPreview').textContent = 'You can reset the day anytime if you want another round.';
-      document.getElementById('guidedPauseBtn').classList.add('hidden');
-      document.getElementById('guidedSkipBtn').classList.add('hidden');
-      document.getElementById('guidedPrevBtn').classList.add('hidden');
+      ['guidedPauseBtn', 'guidedSkipBtn', 'guidedPrevBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
     }
 
     function prepGuidedStep(withReadyBuffer = true) {
       stopGuidedIntervals();
       const step = guided.queue[guided.idx];
       if (!step) { playChime(); renderGuidedCompleteUI(); return; }
-      guided.paused = false;
-      guided.bpm = step.pacerBpm;
-      guided.tapCount = 0;
+      guided.paused = false; guided.bpm = step.pacerBpm; guided.tapCount = 0;
       guided.tapSplits = Array(Math.ceil(step.sec / 4)).fill(0);
-      guidedGlide = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+      guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
       document.getElementById('guidedGlideMetrics').textContent = '0 BPM • Width: — • 0 glides';
       const holdBtn = document.getElementById('guidedSaveHoldBtn');
       if (holdBtn) { holdBtn.textContent = '🏆 Save Hold PR'; holdBtn.disabled = false; }
       const fbBtn = document.getElementById('guidedFbSaveBtn');
       if (fbBtn) { fbBtn.textContent = 'Save HR'; fbBtn.disabled = false; }
-
-      if (withReadyBuffer) {
-        guided.phase = 'READY';
-        guided.rem = 3;
-        guided.elapsed = 0;
-      } else {
-        guided.phase = 'WORK';
-        guided.rem = step.sec;
-        guided.elapsed = 0;
-      }
-      renderGuidedUI();
-      resumeGuidedTimers();
+      guided.phase = withReadyBuffer ? 'READY' : 'WORK';
+      guided.rem = withReadyBuffer ? 3 : step.sec;
+      guided.elapsed = 0;
+      renderGuidedUI(); resumeGuidedTimers();
     }
 
     function beginGuidedWorkNow() {
       const step = guided.queue[guided.idx];
       if (!step) return;
-      playPing();
-      guided.phase = 'WORK';
-      guided.rem = step.sec;
-      guided.elapsed = 0;
-      renderGuidedUI();
-      resumeGuidedTimers();
+      playPing(); guided.phase = 'WORK'; guided.rem = step.sec; guided.elapsed = 0;
+      renderGuidedUI(); resumeGuidedTimers();
     }
 
     function resumeGuidedTimers() {
       stopGuidedIntervals();
       const step = guided.queue[guided.idx];
       if (!step || guided.paused) return;
-
-      if (guided.phase === 'WORK' && step.tool === 'pacer') {
-        startGuidedPacer(step);
-      }
-
+      if (guided.phase === 'WORK' && step.tool === 'pacer') startGuidedPacer(step);
       guided.iv = setInterval(() => {
         if (guided.paused) return;
-        guided.rem--;
-        guided.elapsed++;
-
+        guided.rem--; guided.elapsed++;
         if (guided.phase === 'READY') {
           if (guided.rem > 0) playTone(520, 0.06, 'sine', 0.5);
-          if (guided.rem <= 0) {
-            beginGuidedWorkNow();
-            return;
-          }
-          renderGuidedUI();
-          return;
+          if (guided.rem <= 0) { beginGuidedWorkNow(); return; }
+          renderGuidedUI(); return;
         }
-
-        if (guided.phase === 'WORK' && step.cadenceSec > 0 && guided.elapsed > 0 && guided.rem > 0 && guided.elapsed % step.cadenceSec === 0) {
-          playPing();
-        }
+        if (guided.phase === 'WORK' && step.cadenceSec > 0 && guided.elapsed > 0 && guided.rem > 0 && guided.elapsed % step.cadenceSec === 0) playPing();
         if (guided.rem <= 0) {
           playChime();
           if (guided.phase === 'WORK') {
@@ -1340,18 +1280,9 @@
             }
             markNextIncompleteSet(step.exId);
             if (guided.beatIv) { clearInterval(guided.beatIv); guided.beatIv = null; }
-            if (guided.idx >= guided.queue.length - 1) {
-              renderGuidedCompleteUI();
-              return;
-            }
-            guided.phase = 'REST';
-            guided.rem = getRestDuration();
-            guided.elapsed = 0;
-          } else {
-            guided.idx++;
-            prepGuidedStep(false);
-            return;
-          }
+            if (guided.idx >= guided.queue.length - 1) { renderGuidedCompleteUI(); return; }
+            guided.phase = 'REST'; guided.rem = getRestDuration(); guided.elapsed = 0;
+          } else { guided.idx++; prepGuidedStep(false); return; }
         }
         renderGuidedUI();
       }, 1000);
@@ -1369,10 +1300,8 @@
         if (dot) dot.style.transform = guided.beatLeft ? 'scale(1.3)' : 'scale(0.9)';
         tickCount++;
         if (step.pacerRamp && tickCount >= beatsPer10s() && guided.bpm < 320) {
-          tickCount = 0;
-          guided.bpm = Math.min(320, guided.bpm + 10);
-          renderGuidedUI();
-          startGuidedPacer(step);
+          tickCount = 0; guided.bpm = Math.min(320, guided.bpm + 10);
+          renderGuidedUI(); startGuidedPacer(step);
         }
       }, Math.round(60000 / guided.bpm));
     }
@@ -1381,9 +1310,7 @@
       const step = guided.queue[guided.idx];
       guided.bpm = Math.max(80, Math.min(320, guided.bpm + delta));
       renderGuidedUI();
-      if (!guided.paused && guided.phase === 'WORK' && step && step.tool === 'pacer') {
-        startGuidedPacer(step);
-      }
+      if (!guided.paused && guided.phase === 'WORK' && step && step.tool === 'pacer') startGuidedPacer(step);
     }
 
     function registerGuidedTap(code) {
@@ -1392,12 +1319,10 @@
       if (guided.phase === 'READY') beginGuidedWorkNow();
       if (guided.phase !== 'WORK') return;
       const mapped = code === 'Space' ? 'KeyF' : code;
-      if (!['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(mapped)) return;
-      if (isBurstSlam()) return;
+      if (!['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(mapped) || isBurstSlam()) return;
       guided.tapCount++;
       const splitIdx = Math.min(guided.tapSplits.length - 1, Math.floor(guided.elapsed / 4));
       if (guided.tapSplits[splitIdx] !== undefined) guided.tapSplits[splitIdx]++;
-
       const padEl = document.getElementById(`guidedPad${mapped}`);
       if (padEl) {
         padEl.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/20');
@@ -1410,46 +1335,60 @@
       const step = guided.queue[guided.idx];
       if (!step) return;
       state.holdPrs.unshift({ date: new Date().toLocaleDateString(), name: step.name, sec: step.sec });
-      state.holdPrs = state.holdPrs.slice(0, 12);
-      saveState();
+      state.holdPrs = state.holdPrs.slice(0, 12); saveState();
       const btn = document.getElementById('guidedSaveHoldBtn');
-      btn.textContent = '✓ Saved PR';
-      btn.disabled = true;
-      playPing();
+      btn.textContent = '✓ Saved PR'; btn.disabled = true; playPing();
     }
 
     function saveGuidedFitbit() {
       const step = guided.queue[guided.idx];
       if (!step) return;
-      state.fitbitLogs.unshift({
-        date: new Date().toLocaleDateString(),
-        min: Math.round(step.sec / 60),
-        avgHr: document.getElementById('guidedFbAvg').value || '—',
-        peakHr: document.getElementById('guidedFbPeak').value || '—',
-        azm: '—'
-      });
-      state.fitbitLogs = state.fitbitLogs.slice(0, 12);
-      saveState();
+      state.fitbitLogs.unshift({ date: new Date().toLocaleDateString(), min: Math.round(step.sec / 60), avgHr: document.getElementById('guidedFbAvg').value || '—', peakHr: document.getElementById('guidedFbPeak').value || '—', azm: '—' });
+      state.fitbitLogs = state.fitbitLogs.slice(0, 12); saveState();
       const btn = document.getElementById('guidedFbSaveBtn');
-      btn.textContent = 'Saved ✓';
-      btn.disabled = true;
-      playPing();
+      btn.textContent = 'Saved ✓'; btn.disabled = true; playPing();
+    }
+
+    function captureGlidePointer(e, target) {
+      e.preventDefault();
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+      if (target === 'guided') {
+        guidedGlide.activePointerId = e.pointerId;
+        guidedGlide.lastX = null;
+        guidedGlide.dir = 0;
+        handleGuidedGlide(e);
+      } else {
+        glideState.activePointerId = e.pointerId;
+        glideState.lastX = null;
+        glideState.dir = 0;
+        handleGlidePointer(e);
+      }
+    }
+
+    function releaseGlidePointer(e, target) {
+      try { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (target === 'guided' && guidedGlide.activePointerId === e.pointerId) {
+        guidedGlide.activePointerId = null; guidedGlide.lastX = null; guidedGlide.dir = 0;
+      } else if (target === 'perf' && glideState.activePointerId === e.pointerId) {
+        glideState.activePointerId = null; glideState.lastX = null; glideState.dir = 0;
+      }
     }
 
     function handleGuidedGlide(e) {
+      if (guidedGlide.activePointerId !== e.pointerId) return;
       const pad = document.getElementById('guidedGlidePad');
       if (!pad || guided.paused || guided.phase !== 'WORK') return;
+      e.preventDefault();
       const rect = pad.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      document.getElementById('guidedGlideLine').style.left = `${Math.max(0, Math.min(100, (x / rect.width) * 100))}%`;
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      document.getElementById('guidedGlideLine').style.left = `${(x / rect.width) * 100}%`;
       if (guidedGlide.lastX === null) { guidedGlide.lastX = x; guidedGlide.peakX = x; return; }
       const dx = x - guidedGlide.lastX;
       if (Math.abs(dx) < 4) return;
       const newDir = dx > 0 ? 1 : -1;
       if (guidedGlide.dir !== 0 && newDir !== guidedGlide.dir) {
         const spanPx = Math.abs(guidedGlide.lastX - guidedGlide.peakX);
-        guidedGlide.peakX = guidedGlide.lastX;
-        guidedGlide.count++;
+        guidedGlide.peakX = guidedGlide.lastX; guidedGlide.count++;
         const now = performance.now();
         guidedGlide.reversals.push(now);
         guidedGlide.reversals = guidedGlide.reversals.filter(t => now - t <= 3000);
@@ -1462,8 +1401,7 @@
         const formNote = spanPx < 35 ? 'Tiny' : spanPx <= 210 ? 'Ideal 1–2 in ✓' : 'Too wide';
         document.getElementById('guidedGlideMetrics').textContent = `${liveBpm} BPM • Width: ~${approxInches}" (${formNote}) • ${guidedGlide.count} glides`;
       }
-      guidedGlide.dir = newDir;
-      guidedGlide.lastX = x;
+      guidedGlide.dir = newDir; guidedGlide.lastX = x;
     }
 
     function renderGuidedUI() {
@@ -1497,8 +1435,7 @@
 
       if (showInteractive && step.tool === 'tapLab') {
         document.getElementById('guidedTapCount').textContent = guided.tapCount;
-        const elapsed = Math.max(1, guided.elapsed);
-        document.getElementById('guidedTapTps').textContent = guided.tapCount ? (guided.tapCount / elapsed).toFixed(1) : '0.0';
+        document.getElementById('guidedTapTps').textContent = guided.tapCount ? (guided.tapCount / Math.max(1, guided.elapsed)).toFixed(1) : '0.0';
       }
       if (guided.phase === 'WORK' && step.tool === 'pacer') {
         document.getElementById('guidedPacerText').textContent = `Pacer: ${guided.bpm} BPM${step.pacerRamp ? ' (+10 / 10s)' : ''}`;
@@ -1507,57 +1444,39 @@
 
     function toggleGuidedPause() {
       guided.paused = !guided.paused;
-      if (guided.paused) {
-        stopGuidedIntervals();
-      } else {
-        getAudioCtx();
-        resumeGuidedTimers();
-      }
+      if (guided.paused) stopGuidedIntervals(); else { getAudioCtx(); resumeGuidedTimers(); }
       renderGuidedUI();
     }
     function rewindGuidedStep() {
       stopGuidedIntervals();
-      if (guided.phase === 'WORK' && guided.elapsed >= 4) {
-        prepGuidedStep(false);
-        return;
-      }
+      if (guided.phase === 'WORK' && guided.elapsed >= 4) { prepGuidedStep(false); return; }
       if (guided.idx > 0) {
         guided.idx--;
         const prevStep = guided.queue[guided.idx];
         if (prevStep && Array.isArray(state.completedSets[prevStep.exId])) {
           const setIdx = prevStep.setNum - 1;
-          if (state.completedSets[prevStep.exId][setIdx]) {
-            state.completedSets[prevStep.exId][setIdx] = false;
-            saveState();
-            renderExercises();
-          }
+          if (state.completedSets[prevStep.exId][setIdx]) { state.completedSets[prevStep.exId][setIdx] = false; saveState(); renderExercises(); }
         }
-      } else {
-        guided.idx = 0;
-      }
+      } else guided.idx = 0;
       prepGuidedStep(false);
     }
     function skipGuidedStep() {
       stopGuidedIntervals();
       const step = guided.queue[guided.idx];
       if (guided.phase === 'READY') { beginGuidedWorkNow(); return; }
-      if (guided.phase === 'WORK' && step) { markNextIncompleteSet(step.exId); guided.idx++; }
-      else { guided.idx++; }
+      if (guided.phase === 'WORK' && step) { markNextIncompleteSet(step.exId); guided.idx++; } else guided.idx++;
       prepGuidedStep(false);
     }
     function closeGuidedWorkout() { stopGuidedIntervals(); closeModal('guidedModal'); }
 
-    // Tap Speed Lab (Defaults to 4-key Both Hands + Auto-Rest & Next Set)
+    // Tap Speed Lab
     let tapLab = { mode: 'four', dur: 20, rem: 20, running: false, paused: false, count: 0, left: 0, right: 0, splits: [], linkedExId: null, iv: null, restIv: null, restRem: 0, restPaused: false };
 
     function openTapLabModal(exId = null, dur = null) {
       tapLab.linkedExId = exId;
       if (dur) tapLab.dur = [20, 30, 40].includes(dur) ? dur : (dur > 35 ? 40 : dur > 25 ? 30 : 20);
       document.getElementById('tapLabLinkedBadge').textContent = exId ? 'Linked: Auto-logs set & starts rest on completion' : '';
-      setTapLabMode(tapLab.mode);
-      resetTapLab();
-      renderTapHistory();
-      openModal('tapLabModal');
+      setTapLabMode(tapLab.mode); resetTapLab(); renderTapHistory(); openModal('tapLabModal');
     }
     function closeTapLabModal() { clearInterval(tapLab.iv); clearInterval(tapLab.restIv); closeModal('tapLabModal'); }
 
@@ -1588,7 +1507,6 @@
       if (tapLab.mode === 'space' && code !== 'Space') return;
       if (tapLab.mode === 'four' && !['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(code)) return;
       if (isBurstSlam()) return;
-
       if (!tapLab.running) {
         if (tapLab.rem <= 0) resetTapLab();
         tapLab.running = true;
@@ -1600,20 +1518,16 @@
           updateTapLabUI();
         }, 100);
       }
-
       tapLab.count++;
       if (code === 'KeyD' || code === 'KeyF') tapLab.left++;
       if (code === 'KeyJ' || code === 'KeyK') tapLab.right++;
-
       const padMap = { Space: 'padKeySpace', KeyD: 'padKeyD', KeyF: 'padKeyF', KeyJ: 'padKeyJ', KeyK: 'padKeyK' };
       const padEl = document.getElementById(padMap[code]);
       if (padEl) {
         padEl.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/20');
         setTimeout(() => padEl.classList.remove('scale-95', 'border-sage-500', 'bg-sage-500/20'), 90);
       }
-
-      const elapsed = tapLab.dur - tapLab.rem;
-      const splitIdx = Math.min(tapLab.splits.length - 1, Math.floor(elapsed / 4));
+      const splitIdx = Math.min(tapLab.splits.length - 1, Math.floor((tapLab.dur - tapLab.rem) / 4));
       tapLab.splits[splitIdx]++;
       updateTapLabUI();
     }
@@ -1634,15 +1548,12 @@
       document.getElementById('tapLabConsistencyDisplay').textContent = `${consistency}%`;
       document.getElementById('tapLabDropoffBadge').textContent = `First 4s: ${firstSplit} taps • Last 4s: ${lastSplit} taps`;
       renderTapChart();
-
       state.tapHistory.unshift({ date: new Date().toLocaleDateString(), mode: tapLab.mode === 'four' ? 'Both Hands' : '1-Hand', dur: tapLab.dur, count: tapLab.count, tps, consistency });
       state.tapHistory = state.tapHistory.slice(0, 12);
       if (tapLab.linkedExId) markNextIncompleteSet(tapLab.linkedExId);
       saveState(); renderTapHistory();
-
       tapLab.restRem = getRestDuration(); tapLab.restPaused = false;
-      const banner = document.getElementById('tapLabAutoRestBanner');
-      banner.classList.remove('hidden');
+      document.getElementById('tapLabAutoRestBanner').classList.remove('hidden');
       document.getElementById('tapRestCountdown').textContent = `${tapLab.restRem}s`;
       tapLab.restIv = setInterval(() => {
         if (tapLab.restPaused) return;
@@ -1652,15 +1563,8 @@
       }, 1000);
     }
 
-    function toggleTapRestPause() {
-      tapLab.restPaused = !tapLab.restPaused;
-      document.getElementById('tapRestPauseBtn').textContent = tapLab.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸';
-    }
-    function skipTapRest() {
-      clearInterval(tapLab.restIv);
-      playPing();
-      resetTapLab();
-    }
+    function toggleTapRestPause() { tapLab.restPaused = !tapLab.restPaused; document.getElementById('tapRestPauseBtn').textContent = tapLab.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸'; }
+    function skipTapRest() { clearInterval(tapLab.restIv); playPing(); resetTapLab(); }
 
     function updateTapLabUI() {
       document.getElementById('tapLabTimeDisplay').textContent = `${tapLab.rem.toFixed(1)}s`;
@@ -1686,7 +1590,7 @@
     }
     function clearTapHistory() { state.tapHistory = []; saveState(); renderTapHistory(); }
 
-    // Rhythm Pacer (with Auto-Rest -> Next Set), Max Hold PR & Fitbit Logger
+    // Rhythm Pacer, Max Hold PR & Fitbit Logger
     let pacer = { bpm: 220, baseBpm: 220, dur: 30, rem: 30, elapsed: 0, running: false, left: true, linkedExId: null, iv: null, secIv: null, restIv: null, restRem: 0, restPaused: false };
     let holdSw = { sec: 0, running: false, iv: null };
 
@@ -1696,12 +1600,9 @@
       if (tab === 'rhythm') {
         document.getElementById('rhythmDurationSelect').value = String([20, 30, 40, 45, 60].includes(dur) ? dur : 30);
         document.getElementById('rhythmRampToggle').checked = ramp;
-        setRhythmBpm(bpm);
-        resetRhythmPacer();
+        setRhythmBpm(bpm); resetRhythmPacer();
       }
-      switchPerfTab(tab);
-      renderHoldPrs(); renderFitbitLogs();
-      openModal('perfLabModal');
+      switchPerfTab(tab); renderHoldPrs(); renderFitbitLogs(); openModal('perfLabModal');
     }
     function closePerfLabModal() { clearInterval(pacer.iv); clearInterval(pacer.secIv); clearInterval(pacer.restIv); clearInterval(holdSw.iv); closeModal('perfLabModal'); }
 
@@ -1733,31 +1634,23 @@
     }
 
     function toggleRhythmPacer() {
-      if (pacer.running) {
-        clearInterval(pacer.iv); clearInterval(pacer.secIv); pacer.running = false;
-        document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer'; return;
-      }
-      getAudioCtx();
-      pacer.running = true;
+      if (pacer.running) { clearInterval(pacer.iv); clearInterval(pacer.secIv); pacer.running = false; document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer'; return; }
+      getAudioCtx(); pacer.running = true;
       if (pacer.elapsed === 0) pacer.baseBpm = pacer.bpm;
       document.getElementById('rhythmToggleBtn').textContent = 'Pause Pacer';
       restartPacerBeat();
       pacer.secIv = setInterval(() => {
         pacer.rem--; pacer.elapsed++;
         document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${pacer.rem}s`;
-        if (document.getElementById('rhythmRampToggle').checked && pacer.elapsed % 10 === 0 && pacer.rem > 0 && pacer.bpm < 320) {
-          setRhythmBpm(Math.min(320, pacer.bpm + 10));
-        }
+        if (document.getElementById('rhythmRampToggle').checked && pacer.elapsed % 10 === 0 && pacer.rem > 0 && pacer.bpm < 320) setRhythmBpm(Math.min(320, pacer.bpm + 10));
         if (pacer.rem <= 0) finishRhythmSet();
       }, 1000);
     }
 
     function finishRhythmSet() {
       clearInterval(pacer.iv); clearInterval(pacer.secIv); pacer.running = false;
-      document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
-      playChime();
+      document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer'; playChime();
       if (pacer.linkedExId) markNextIncompleteSet(pacer.linkedExId);
-
       pacer.restRem = getRestDuration(); pacer.restPaused = false;
       document.getElementById('rhythmAutoRestBanner').classList.remove('hidden');
       document.getElementById('rhythmRestCountdown').textContent = `${pacer.restRem}s`;
@@ -1769,22 +1662,12 @@
       }, 1000);
     }
 
-    function toggleRhythmRestPause() {
-      pacer.restPaused = !pacer.restPaused;
-      document.getElementById('rhythmRestPauseBtn').textContent = pacer.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸';
-    }
-    function skipRhythmRest() {
-      clearInterval(pacer.restIv);
-      document.getElementById('rhythmAutoRestBanner').classList.add('hidden');
-      setRhythmBpm(pacer.baseBpm);
-      resetRhythmPacer();
-      toggleRhythmPacer();
-    }
+    function toggleRhythmRestPause() { pacer.restPaused = !pacer.restPaused; document.getElementById('rhythmRestPauseBtn').textContent = pacer.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸'; }
+    function skipRhythmRest() { clearInterval(pacer.restIv); document.getElementById('rhythmAutoRestBanner').classList.add('hidden'); setRhythmBpm(pacer.baseBpm); resetRhythmPacer(); toggleRhythmPacer(); }
 
     function resetRhythmPacer() {
       clearInterval(pacer.iv); clearInterval(pacer.secIv); clearInterval(pacer.restIv);
-      pacer.running = false;
-      pacer.elapsed = 0;
+      pacer.running = false; pacer.elapsed = 0;
       pacer.dur = Number(document.getElementById('rhythmDurationSelect').value) || 30;
       pacer.rem = pacer.dur;
       document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${pacer.rem}s`;
@@ -1793,70 +1676,52 @@
       resetGlideSensor();
     }
 
-    // Live Trackpad / Touch Surface Glide Sensor
-    let glideState = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
+    let glideState = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
 
     function resetGlideSensor() {
-      glideState = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
+      glideState = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
       const bpmEl = document.getElementById('glideLiveBpm');
       if (bpmEl) {
         bpmEl.textContent = '0 BPM';
         document.getElementById('glideStrokeWidth').textContent = '—';
         document.getElementById('glideTotalCount').textContent = '0';
-        document.getElementById('glideSensorStatus').textContent = 'Glide your finger left ↔ right across this pad (or trackpad)';
+        document.getElementById('glideSensorStatus').textContent = 'Hold & glide 1 finger left ↔ right (captured inside pad)';
       }
     }
 
     function handleGlidePointer(e) {
+      if (glideState.activePointerId !== e.pointerId) return;
       const pad = document.getElementById('glideSensorPad');
       if (!pad) return;
+      e.preventDefault();
       const rect = pad.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const pct = Math.max(0, Math.min(100, (x / rect.width) * 100));
-      document.getElementById('glideCursorLine').style.left = `${pct}%`;
-
-      if (glideState.lastX === null) {
-        glideState.lastX = x;
-        glideState.peakX = x;
-        return;
-      }
-
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      document.getElementById('glideCursorLine').style.left = `${(x / rect.width) * 100}%`;
+      if (glideState.lastX === null) { glideState.lastX = x; glideState.peakX = x; return; }
       const dx = x - glideState.lastX;
       if (Math.abs(dx) < 4) return;
-
       const newDir = dx > 0 ? 1 : -1;
       if (glideState.dir !== 0 && newDir !== glideState.dir) {
         const spanPx = Math.abs(glideState.lastX - glideState.peakX);
-        glideState.peakX = glideState.lastX;
-        glideState.lastSpanPx = spanPx;
-        glideState.count++;
-
+        glideState.peakX = glideState.lastX; glideState.lastSpanPx = spanPx; glideState.count++;
         const now = performance.now();
         glideState.reversals.push(now);
         glideState.reversals = glideState.reversals.filter(t => now - t <= 3000);
-
         let liveBpm = 0;
         if (glideState.reversals.length >= 2) {
           const spanSec = (now - glideState.reversals[0]) / 1000;
-          if (spanSec > 0.15) {
-            liveBpm = Math.round(((glideState.reversals.length - 1) / spanSec) * 60);
-          }
+          if (spanSec > 0.15) liveBpm = Math.round(((glideState.reversals.length - 1) / spanSec) * 60);
         }
-
         const approxInches = (spanPx / 96).toFixed(1);
         const formNote = spanPx < 35 ? 'Too tiny' : spanPx <= 210 ? 'Ideal (1–2 in) ✓' : 'Too wide';
-
         document.getElementById('glideLiveBpm').textContent = `${liveBpm} BPM`;
         document.getElementById('glideStrokeWidth').textContent = `~${approxInches}" (${formNote})`;
         document.getElementById('glideTotalCount').textContent = glideState.count;
         document.getElementById('glideSensorStatus').textContent = `${liveBpm >= pacer.bpm - 15 ? '🔥 On Target Pace!' : '⚡ Keep Gliding Smoothly'} • ${liveBpm} BPM`;
       }
-
-      glideState.dir = newDir;
-      glideState.lastX = x;
+      glideState.dir = newDir; glideState.lastX = x;
     }
 
-    // Hold Stopwatch & Fitbit Logger
     function toggleHoldStopwatch() {
       if (holdSw.running) { clearInterval(holdSw.iv); holdSw.running = false; document.getElementById('holdToggleBtn').textContent = 'Start Hold'; return; }
       holdSw.running = true; document.getElementById('holdToggleBtn').textContent = 'Pause';
@@ -1874,13 +1739,7 @@
         : '<div class="text-[11px] text-stone-400">No saved PR holds yet.</div>';
     }
     function saveFitbitLog() {
-      state.fitbitLogs.unshift({
-        date: new Date().toLocaleDateString(),
-        min: document.getElementById('fbDurationInput').value || 20,
-        avgHr: document.getElementById('fbAvgHrInput').value || '—',
-        peakHr: document.getElementById('fbPeakHrInput').value || '—',
-        azm: document.getElementById('fbAzmInput').value || '—'
-      });
+      state.fitbitLogs.unshift({ date: new Date().toLocaleDateString(), min: document.getElementById('fbDurationInput').value || 20, avgHr: document.getElementById('fbAvgHrInput').value || '—', peakHr: document.getElementById('fbPeakHrInput').value || '—', azm: document.getElementById('fbAzmInput').value || '—' });
       state.fitbitLogs = state.fitbitLogs.slice(0, 12); saveState(); renderFitbitLogs(); playChime();
     }
     function renderFitbitLogs() {
@@ -1889,7 +1748,6 @@
         : '<div class="text-[11px] text-stone-400">No Fitbit sessions logged yet.</div>';
     }
 
-    // Notes, Reset, Archive & History
     function setNoteScope(scope) { state.noteScope = scope; saveState(); renderNotes(); }
     function renderNotes() {
       const isDaily = state.noteScope === 'daily';
@@ -1899,8 +1757,7 @@
     }
     function handleNoteInput() {
       const val = document.getElementById('trainingNotesTextarea').value;
-      if (state.noteScope === 'daily') state.dailyNotes[state.activeDay] = val;
-      else state.weeklyNote = val;
+      if (state.noteScope === 'daily') state.dailyNotes[state.activeDay] = val; else state.weeklyNote = val;
       saveState();
     }
 
@@ -1936,7 +1793,6 @@
       openModal('historyModal');
     }
 
-    // JSON Backup & Cross-Device Cloud Sync
     function exportBackupJSON() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `stamina-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -1967,10 +1823,7 @@
     }
     function disconnectCloudSync() { state.syncCode = ''; saveState(); updateSyncBadge(); closeModal('syncModal'); }
     function pushCloudSyncDebounced() { clearTimeout(syncDebounce); syncDebounce = setTimeout(pushCloudSyncNow, 1200); }
-    async function pushCloudSyncNow() {
-      if (!state.syncCode) return;
-      try { await fetch(getSyncUrl(state.syncCode), { method: 'POST', body: JSON.stringify(state) }); } catch (e) {}
-    }
+    async function pushCloudSyncNow() { if (!state.syncCode) return; try { await fetch(getSyncUrl(state.syncCode), { method: 'POST', body: JSON.stringify(state) }); } catch (e) {} }
     async function pullCloudSyncNow() {
       const code = (document.getElementById('syncCodeInput').value || state.syncCode || '').trim().toUpperCase();
       if (!code) return;
@@ -1986,7 +1839,6 @@
       } catch (e) {}
     }
 
-    // Keyboard Shortcuts
     document.addEventListener('keydown', e => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       const guidedOpen = !document.getElementById('guidedModal').classList.contains('hidden');
@@ -1994,22 +1846,14 @@
         if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
           if (e.repeat) { e.preventDefault(); return; }
           const step = guided.queue[guided.idx];
-          if (step && step.tool === 'tapLab' && (guided.phase === 'WORK' || guided.phase === 'READY')) {
-            e.preventDefault();
-            registerGuidedTap(e.code);
-            return;
-          }
+          if (step && step.tool === 'tapLab' && (guided.phase === 'WORK' || guided.phase === 'READY')) { e.preventDefault(); registerGuidedTap(e.code); return; }
         }
         if (e.code === 'Escape') closeGuidedWorkout();
         return;
       }
       const tapOpen = !document.getElementById('tapLabModal').classList.contains('hidden');
       if (tapOpen) {
-        if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
-          if (e.repeat) { e.preventDefault(); return; }
-          e.preventDefault();
-          registerTapInput(e.code);
-        }
+        if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) { if (e.repeat) { e.preventDefault(); return; } e.preventDefault(); registerTapInput(e.code); }
         if (e.code === 'Escape') closeTapLabModal();
         return;
       }
@@ -2022,39 +1866,21 @@
       else if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) selectDay(DAYS[Number(e.key) - 1]);
     });
 
-    function renderAll() {
-      renderControls();
-      renderReadiness();
-      renderDayTabs();
-      renderExercises();
-      renderNotes();
-      updateSyncBadge();
-    }
+    function renderAll() { renderControls(); renderReadiness(); renderDayTabs(); renderExercises(); renderNotes(); updateSyncBadge(); }
 
-    // Initialize PWA App Icon & Manifest
     function initPWA() {
       try {
         const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#131514"/><path d="M276 88L128 288h116l-28 136 168-200H268z" fill="#6f8e76"/></svg>`;
         const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
         const appleIcon = document.getElementById('dynamicAppleIcon');
         if (appleIcon) appleIcon.href = iconUrl;
-        const manifest = {
-          name: 'Stamina & Stability Tracker',
-          short_name: 'Stamina',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#131514',
-          theme_color: '#131514',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
-        };
+        const manifest = { name: 'Stamina & Stability Tracker', short_name: 'Stamina', start_url: '.', display: 'standalone', background_color: '#131514', theme_color: '#131514', icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }] };
         const manifestLink = document.getElementById('dynamicManifestLink');
         if (manifestLink) manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
       } catch (e) {}
     }
 
-    // Boot
-    initPWA();
-    applyTheme();
+    initPWA(); applyTheme();
     document.getElementById('volumeSlider').value = state.volume;
     document.getElementById('volumePercentText').textContent = `${state.volume}%`;
     document.getElementById('muteToggleText').textContent = state.muted ? '🔇' : '🔊';
