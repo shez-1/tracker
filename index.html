@@ -1688,24 +1688,63 @@
               ]
             },
             bed: {
-              name: 'Fast Finger Taps + Wrist Wipers Combo',
+              name: 'In-Bed Fast Finger Taps',
               sets: { 1: 3, 2: 3, 3: 4 },
-              targets: { 1: '20s taps + 20s wipers', 2: '30s taps + 30s wipers', 3: '30s taps + 30s wipers' },
+              targets: { 1: '20s fast / 30s rest', 2: '30s fast / 30s rest', 3: '40s fast / 20s rest' },
               presetsByLevel: {
-                1: { work: 40, rest: 30, label: '40s Taps+Wipers' },
-                2: { work: 60, rest: 30, label: '60s Taps+Wipers' },
-                3: { work: 60, rest: 20, label: '60s Taps+Wipers' }
+                1: { work: 20, rest: 30, label: '20s Finger Taps' },
+                2: { work: 30, rest: 30, label: '30s Finger Taps' },
+                3: { work: 40, rest: 20, label: '40s Finger Taps' }
+              },
+              diagram: 'fingerTaps',
+              toolType: 'tapLab',
+              steps: [
+                'Rest your forearm flat on the mattress, your thigh, or your laptop.',
+                'Tap rapidly and lightly for the full interval without tensing your shoulder.'
+              ]
+            },
+            carryover: 'Practices finger speed and endurance while your heart rate is still slightly elevated.',
+            cue: 'Keep your wrist loose and focus on light, rapid finger motion.',
+            query: 'finger tapping speed endurance drill'
+          },
+          {
+            id: 'fri-3',
+            unilateral: true,
+            full: {
+              name: 'Side-to-Side Wrist Wipers (Finisher)',
+              sets: { 1: 2, 2: 3, 3: 3 },
+              targets: { 1: '30s / hand', 2: '40s / hand', 3: '50s / hand' },
+              presetsByLevel: {
+                1: { work: 30, rest: 0, label: '30s Wrist Wipers' },
+                2: { work: 40, rest: 0, label: '40s Wrist Wipers' },
+                3: { work: 50, rest: 0, label: '50s Wrist Wipers' }
               },
               diagram: 'wristWipers',
               toolType: 'rhythm',
               steps: [
-                'Start with fast finger taps for the first half of the timer.',
-                'When you hear the 50% halfway ping, immediately transition into side-to-side wrist wipers for the second half.'
+                'Tuck your elbow at 90° against your ribs.',
+                'Wave your wrist side-to-side smoothly to the Rhythm Pacer without rushing.'
               ]
             },
-            carryover: 'Practices finger and wrist precision when slightly out of breath.',
-            cue: 'Keep your wrist loose during the transition at the halfway ping.',
-            query: 'finger and wrist endurance exercises'
+            bed: {
+              name: 'In-Bed Side-to-Side Wrist Wipers',
+              sets: { 1: 2, 2: 3, 3: 3 },
+              targets: { 1: '30s / hand', 2: '40s / hand', 3: '50s / hand' },
+              presetsByLevel: {
+                1: { work: 30, rest: 0, label: '30s Wrist Wipers' },
+                2: { work: 40, rest: 0, label: '40s Wrist Wipers' },
+                3: { work: 50, rest: 0, label: '50s Wrist Wipers' }
+              },
+              diagram: 'wristWipers',
+              toolType: 'rhythm',
+              steps: [
+                'Prop yourself up comfortably with your elbow bent at 90° at your side.',
+                'Wave your wrist side-to-side continuously with the Rhythm Pacer.'
+              ]
+            },
+            carryover: 'Builds sustained lateral wrist endurance separately after your finger tap sets.',
+            cue: 'Generate the motion from your wrist and forearm—not by shaking your shoulder.',
+            query: 'wrist pronation supination radial deviation exercise'
           }
         ]
       },
@@ -1742,39 +1781,79 @@
             id: 'sat-2',
             unilateral: true,
             full: {
-              name: 'Side-to-Side Wrist Wipers + Fast Taps',
+              name: 'Side-to-Side Wrist Wipers',
               sets: { 1: 3, 2: 3, 3: 4 },
-              targets: { 1: '20s wipers + 20s taps', 2: '30s wipers + 30s taps', 3: '30s wipers + 30s taps' },
+              targets: { 1: '30s / hand', 2: '45s / hand', 3: '60s / hand' },
               presetsByLevel: {
-                1: { work: 40, rest: 30, label: '40s Wipers+Taps' },
-                2: { work: 60, rest: 30, label: '60s Wipers+Taps' },
-                3: { work: 60, rest: 20, label: '60s Wipers+Taps' }
+                1: { work: 30, rest: 0, label: '30s Wrist Wipers' },
+                2: { work: 45, rest: 0, label: '45s Wrist Wipers' },
+                3: { work: 60, rest: 0, label: '60s Wrist Wipers' }
               },
               diagram: 'wristWipers',
               toolType: 'rhythm',
               steps: [
-                'Do side-to-side wrist wipers for the first half of the interval.',
-                'At the 50% halfway ping, switch straight into fast finger taps.'
+                'Tuck your elbow at 90° against your ribs.',
+                'Move your wrist briskly side-to-side with the Rhythm Pacer for the full set.'
               ]
             },
             bed: {
-              name: 'In-Bed Wrist Wipers + Fast Taps',
+              name: 'In-Bed Side-to-Side Wrist Wipers',
               sets: { 1: 3, 2: 3, 3: 4 },
-              targets: { 1: '20s wipers + 20s taps', 2: '30s wipers + 30s taps', 3: '30s wipers + 30s taps' },
+              targets: { 1: '30s / hand', 2: '45s / hand', 3: '60s / hand' },
               presetsByLevel: {
-                1: { work: 40, rest: 30, label: '40s Wipers+Taps' },
-                2: { work: 60, rest: 30, label: '60s Wipers+Taps' },
-                3: { work: 60, rest: 20, label: '60s Wipers+Taps' }
+                1: { work: 30, rest: 0, label: '30s Wrist Wipers' },
+                2: { work: 45, rest: 0, label: '45s Wrist Wipers' },
+                3: { work: 60, rest: 0, label: '60s Wrist Wipers' }
               },
               diagram: 'wristWipers',
               toolType: 'rhythm',
               steps: [
-                'Do side-to-side wrist wipers for the first half, then fast finger taps after the 50% halfway ping.'
+                'Prop yourself up with your elbow bent at 90° at your side.',
+                'Wave your wrist side-to-side continuously for the full timer.'
               ]
             },
-            carryover: 'Builds seamless transitions between wrist motion and rapid finger movement.',
+            carryover: 'Builds high-rep side-to-side wrist endurance without needing to touch your keyboard.',
             cue: 'Keep a steady, repeatable tempo rather than burning out in the first 5 seconds.',
-            query: 'wrist mobility and finger speed'
+            query: 'wrist mobility and endurance'
+          },
+          {
+            id: 'sat-3',
+            unilateral: true,
+            full: {
+              name: 'Fast Finger Taps',
+              sets: { 1: 3, 2: 3, 3: 4 },
+              targets: { 1: '20s fast / 30s rest', 2: '30s fast / 30s rest', 3: '40s fast / 20s rest' },
+              presetsByLevel: {
+                1: { work: 20, rest: 30, label: '20s Finger Taps' },
+                2: { work: 30, rest: 30, label: '30s Finger Taps' },
+                3: { work: 40, rest: 20, label: '40s Finger Taps' }
+              },
+              diagram: 'fingerTaps',
+              toolType: 'tapLab',
+              steps: [
+                'Rest your forearm comfortably on your desk or laptop.',
+                'Launch the Tap Speed Lab and maintain a fast, steady tapping rhythm for the full set.'
+              ]
+            },
+            bed: {
+              name: 'In-Bed Fast Finger Taps',
+              sets: { 1: 3, 2: 3, 3: 4 },
+              targets: { 1: '20s fast / 30s rest', 2: '30s fast / 30s rest', 3: '40s fast / 20s rest' },
+              presetsByLevel: {
+                1: { work: 20, rest: 30, label: '20s Finger Taps' },
+                2: { work: 30, rest: 30, label: '30s Finger Taps' },
+                3: { work: 40, rest: 20, label: '40s Finger Taps' }
+              },
+              diagram: 'fingerTaps',
+              toolType: 'tapLab',
+              steps: [
+                'Rest your forearm flat on the mattress or laptop.',
+                'Tap rapidly and lightly for the full set in the Tap Speed Lab.'
+              ]
+            },
+            carryover: 'Trains focused finger speed endurance cleanly on its own.',
+            cue: 'Stay loose—speed comes from relaxing opposing muscles, not tensing your arm.',
+            query: 'finger tapping speed endurance drill'
           }
         ]
       },
@@ -2270,7 +2349,7 @@
                   </span>
                 </div>
 
-                <!-- Per-Set Pills + L/R Hand Toggle -->
+                <!-- Per-Set Pills + Both Hands Badge -->
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${setsArr.map((sDone, idx) => `
                     <button onclick="toggleSet('${ex.id}', ${idx}, ${totalSets})"
@@ -2282,9 +2361,9 @@
                   `).join('')}
 
                   ${ex.unilateral ? `
-                    <button onclick="toggleHandFocus('${ex.id}')" class="ml-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-200 border border-stone-300/70 dark:border-stone-700 transition" title="Track which hand goes first">
-                      Hand: ${hand === 'L' ? 'Left First' : 'Right First'} ⇄
-                    </button>
+                    <span class="ml-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-sage-500/15 text-sage-700 dark:text-sage-300 border border-sage-500/30 select-none">
+                      Hands: Both Together 🙌
+                    </span>
                   ` : ''}
                 </div>
 
@@ -2768,7 +2847,7 @@
     // FINGER TAP SPEED & CONSISTENCY LAB
     const tapLab = {
       open: false,
-      mode: 'space', // 'space' | 'four'
+      mode: 'four', // 'four' (Both Hands D/F + J/K) | 'space' (1-Hand / Touch)
       duration: 20,
       running: false,
       finished: false,
@@ -2786,6 +2865,7 @@
       pauseTimer();
       tapLab.open = true;
       tapLab.linkedExerciseId = exerciseId;
+      setTapLabMode(tapLab.mode);
       if (duration) setTapLabDuration(duration);
       else resetTapLab();
       renderTapBenchmarks();
@@ -2793,818 +2873,24 @@
     }
 
     function closeTapLabModal() {
-      tapLab.open = false;
-      tapLab.running = false;
-      tapLab.heldKeys.clear();
-      if (tapLab.rafId) cancelAnimationFrame(tapLab.rafId);
-      if (tapLab.restIntervalId) clearInterval(tapLab.restIntervalId);
-      closeModal('tapLabModal');
-    }
-
-    function setTapLabMode(mode) {
-      tapLab.mode = mode;
-      const spaceBtn = document.getElementById('tapModeSpaceBtn');
-      const fourBtn = document.getElementById('tapModeFourBtn');
-      const spacePad = document.getElementById('spacePadContainer');
-      const fourPad = document.getElementById('fourPadContainer');
-
-      const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm';
-      const inactiveCls = 'px-2.5 py-1 rounded-lg text-[11px] font-medium transition text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200';
-
-      if (spaceBtn && fourBtn) {
-        spaceBtn.className = mode === 'space' ? activeCls : inactiveCls;
-        fourBtn.className = mode === 'four' ? activeCls : inactiveCls;
-      }
-      if (spacePad && fourPad) {
-        spacePad.classList.toggle('hidden', mode !== 'space');
-        spacePad.classList.toggle('flex', mode === 'space');
-        fourPad.classList.toggle('hidden', mode !== 'four');
-        fourPad.classList.toggle('grid', mode === 'four');
-      }
-      resetTapLab();
-    }
-
-    function setTapLabDuration(sec) {
-      tapLab.duration = sec;
-      [20, 30, 40].forEach(d => {
-        const btn = document.getElementById(`tapDurBtn${d}`);
-        if (btn) {
-          btn.className = d === sec
-            ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition bg-sage-600 text-white border-sage-600'
-            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800';
-        }
-      });
-      resetTapLab();
-    }
-
+// ... existing code ... -->
     function updateTapLabPrompt() {
       const promptEl = document.getElementById('tapLabPrompt');
       if (!promptEl) return;
-      const handTag = tapLab.linkedExerciseId
-        ? `<span class="ml-2 px-2 py-0.5 rounded bg-sage-500/15 text-sage-700 dark:text-sage-300 font-semibold">Active Hand: ${(state.handFocus[tapLab.linkedExerciseId] || 'L') === 'L' ? 'Left' : 'Right'}</span>`
-        : '';
+      const modeTag = `<span class="ml-2 px-2 py-0.5 rounded bg-sage-500/15 text-sage-700 dark:text-sage-300 font-semibold">Both Hands Together</span>`;
       if (tapLab.mode === 'space') {
-        promptEl.innerHTML = `Press <kbd class="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono font-bold">Spacebar</kbd> repeatedly to begin! ${handTag}`;
+        promptEl.innerHTML = `Press <kbd class="px-2 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono font-bold">Spacebar</kbd> or tap the pad to begin! ${modeTag}`;
       } else {
-        promptEl.innerHTML = `Alternate <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono font-bold">D F</kbd> (Left) &amp; <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono font-bold">J K</kbd> (Right) to begin! ${handTag}`;
+        promptEl.innerHTML = `Tap <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono font-bold">D F</kbd> (Left) &amp; <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 font-mono font-bold">J K</kbd> (Right) together to begin! ${modeTag}`;
       }
     }
 
     function resetTapLab() {
-      tapLab.running = false;
-      tapLab.finished = false;
-      tapLab.taps = [];
-      tapLab.leftTaps = 0;
-      tapLab.rightTaps = 0;
-      if (tapLab.rafId) cancelAnimationFrame(tapLab.rafId);
-      if (tapLab.restIntervalId) clearInterval(tapLab.restIntervalId);
-
-      document.getElementById('tapLabTimeDisplay').textContent = `${tapLab.duration.toFixed(1)}s`;
-      document.getElementById('tapLabCountDisplay').textContent = '0';
-      document.getElementById('tapLabCurrentTps').textContent = '0.0/s';
-      document.getElementById('tapLabConsistencyDisplay').textContent = '—';
-      document.getElementById('tapLeftCount').textContent = '0 taps';
-      document.getElementById('tapRightCount').textContent = '0 taps';
-      document.getElementById('tapDropoffBadge').textContent = 'Complete a run to see speed drop-off';
-
-      const numBuckets = Math.floor(tapLab.duration / 4);
-      const chart = document.getElementById('tapSplitsChart');
-      if (chart) {
-        chart.className = `grid gap-2 items-end h-28 pt-4 px-1`;
-        chart.style.gridTemplateColumns = `repeat(${numBuckets}, minmax(0, 1fr))`;
-        chart.innerHTML = Array.from({ length: numBuckets }, (_, i) => `
-          <div class="flex flex-col items-center justify-end h-full gap-1">
-            <span class="text-[10px] text-stone-400">0.0</span>
-            <div class="w-full bg-stone-200 dark:bg-stone-800 rounded-t-md h-1"></div>
-            <span class="text-[9px] text-stone-400">${i * 4}-${(i + 1) * 4}s</span>
-          </div>
-        `).join('');
-      }
-      updateTapLabPrompt();
-    }
-
-    function registerTapInput(code) {
-      if (!tapLab.open || tapLab.finished) return;
-      if (tapLab.mode === 'space' && code !== 'Space') return;
-      if (tapLab.mode === 'four' && !['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(code)) return;
-
-      const now = performance.now();
-      if (!tapLab.running) {
-        tapLab.running = true;
-        tapLab.startTime = now;
-        tapLab.rafId = requestAnimationFrame(tickTapLab);
-      }
-
-      const elapsed = now - tapLab.startTime;
-      if (elapsed > tapLab.duration * 1000) return;
-
-      const lastTap = tapLab.taps.length ? tapLab.taps[tapLab.taps.length - 1] : -100;
-      if (elapsed - lastTap < 25) return; // 25ms anti-bounce guard
-
-      tapLab.taps.push(elapsed);
-      if (code === 'KeyD' || code === 'KeyF') {
-        tapLab.leftTaps++;
-        document.getElementById('tapLeftCount').textContent = `${tapLab.leftTaps} taps`;
-      } else if (code === 'KeyJ' || code === 'KeyK') {
-        tapLab.rightTaps++;
-        document.getElementById('tapRightCount').textContent = `${tapLab.rightTaps} taps`;
-      }
-
-      document.getElementById('tapLabCountDisplay').textContent = String(tapLab.taps.length);
-      flashPadVisual(code);
-    }
-
-    function flashPadVisual(code) {
-      const idMap = {
-        Space: 'padKeySpace',
-        KeyD: 'padKeyD',
-        KeyF: 'padKeyF',
-        KeyJ: 'padKeyJ',
-        KeyK: 'padKeyK'
-      };
-      const el = document.getElementById(idMap[code]);
-      if (!el) return;
-      el.classList.add('border-sage-500', 'bg-sage-500/15', 'scale-95');
-      setTimeout(() => {
-        el.classList.remove('border-sage-500', 'bg-sage-500/15', 'scale-95');
-      }, 75);
-    }
-
-    function tickTapLab(now) {
-      if (!tapLab.running) return;
-      const elapsedSec = (now - tapLab.startTime) / 1000;
-      const remaining = Math.max(0, tapLab.duration - elapsedSec);
-      document.getElementById('tapLabTimeDisplay').textContent = `${remaining.toFixed(1)}s`;
-
-      const currentTps = elapsedSec > 0.2 ? (tapLab.taps.length / Math.min(elapsedSec, tapLab.duration)) : 0;
-      document.getElementById('tapLabCurrentTps').textContent = `${currentTps.toFixed(1)}/s`;
-
-      if (remaining <= 0) {
-        finishTapLab();
-      } else {
-        tapLab.rafId = requestAnimationFrame(tickTapLab);
-      }
-    }
-
-    function finishTapLab() {
-      tapLab.running = false;
-      tapLab.finished = true;
-      playChime();
-
-      const totalTaps = tapLab.taps.length;
-      const avgTps = totalTaps / tapLab.duration;
-      document.getElementById('tapLabCurrentTps').textContent = `${avgTps.toFixed(1)}/s`;
-
-      // Compute 4-second split windows
-      const numBuckets = Math.floor(tapLab.duration / 4);
-      const counts = Array(numBuckets).fill(0);
-      tapLab.taps.forEach(ms => {
-        const idx = Math.min(numBuckets - 1, Math.floor(ms / 4000));
-        counts[idx]++;
-      });
-      const rates = counts.map(c => c / 4);
-      const maxRate = Math.max(1, ...rates);
-
-      const firstRate = rates[0] || 0;
-      const lastRate = rates[rates.length - 1] || 0;
-      const dropPct = firstRate > 0 ? Math.round(((firstRate - lastRate) / firstRate) * 100) : 0;
-      const consistencyScore = Math.max(0, Math.min(100, 100 - Math.max(0, dropPct)));
-
-      document.getElementById('tapLabConsistencyDisplay').textContent = `${consistencyScore}%`;
-      document.getElementById('tapDropoffBadge').textContent =
-        dropPct > 0 ? `First 4s: ${firstRate.toFixed(1)}/s → Last 4s: ${lastRate.toFixed(1)}/s (-${dropPct}% drop)` : `Steady pace! ${avgTps.toFixed(1)} taps/sec`;
-
-      const chart = document.getElementById('tapSplitsChart');
-      if (chart) {
-        chart.innerHTML = rates.map((r, i) => {
-          const hPct = Math.max(8, Math.round((r / maxRate) * 100));
-          return `
-            <div class="flex flex-col items-center justify-end h-full gap-1">
-              <span class="text-[10px] font-bold text-stone-700 dark:text-stone-200 tabular-nums">${r.toFixed(1)}</span>
-              <div class="w-full bg-sage-500 rounded-t-md transition-all duration-300" style="height: ${hPct}%"></div>
-              <span class="text-[9px] text-stone-400">${i * 4}-${(i + 1) * 4}s</span>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Save benchmark
-      state.tapHistory.unshift({
-        date: new Date().toLocaleDateString(),
-        mode: tapLab.mode === 'space' ? '1-Hand Space' : '4-Key L/R',
-        duration: tapLab.duration,
-        totalTaps,
-        avgTps: Number(avgTps.toFixed(1)),
-        consistency: consistencyScore
-      });
-      if (state.tapHistory.length > 25) state.tapHistory.pop();
-
+// ... existing code ... -->
       if (tapLab.linkedExerciseId) {
         advanceExerciseSet(tapLab.linkedExerciseId);
-        toggleHandFocus(tapLab.linkedExerciseId);
-        showToast('Tap set logged & switched active hand ✓');
+        showToast('Tap set logged ✓');
 
         // Start built-in rest countdown inside prompt
         let restLeft = state.level === 3 ? 20 : 30;
-        const promptEl = document.getElementById('tapLabPrompt');
-        if (promptEl) {
-          promptEl.innerHTML = `
-            <span class="text-sage-600 dark:text-sage-400 font-bold">Set Logged ✓</span> • Rest: <span id="tapLabRestVal" class="font-bold tabular-nums">${restLeft}s</span>
-            <button onclick="resetTapLab()" class="ml-2 px-2.5 py-0.5 rounded-lg bg-sage-600 text-white text-[11px] font-semibold hover:bg-sage-500 transition">Ready for Next Set ↻</button>
-          `;
-          tapLab.restIntervalId = setInterval(() => {
-            restLeft--;
-            const rv = document.getElementById('tapLabRestVal');
-            if (rv) rv.textContent = `${Math.max(0, restLeft)}s`;
-            if (restLeft <= 0) {
-              clearInterval(tapLab.restIntervalId);
-              playChime();
-              resetTapLab();
-            }
-          }, 1000);
-        }
-      }
-
-      saveState();
-      renderTapBenchmarks();
-    }
-
-    function renderTapBenchmarks() {
-      const list = document.getElementById('tapBenchmarkList');
-      if (!list) return;
-      if (!state.tapHistory.length) {
-        list.innerHTML = `<div class="text-[11px] text-stone-400 text-center py-2">No tap benchmarks saved yet.</div>`;
-        return;
-      }
-      list.innerHTML = state.tapHistory.map(b => `
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[11px]">
-          <span class="font-semibold text-stone-800 dark:text-stone-100">${b.duration}s (${b.mode}) • ${b.totalTaps} taps</span>
-          <span class="text-amber-600 dark:text-amber-400 font-bold">${b.avgTps}/s • ${b.consistency}% steady <span class="text-stone-400 font-normal">• ${b.date}</span></span>
-        </div>
-      `).join('');
-    }
-
-    function clearTapHistory() {
-      state.tapHistory = [];
-      saveState();
-      renderTapBenchmarks();
-      showToast('Tap benchmarks cleared');
-    }
-
-    // PACER, MAX HOLD PR & FITBIT TREADMILL LAB
-    const perfLab = {
-      open: false,
-      activeTab: 'rhythm',
-      linkedExerciseId: null,
-      pacerBpm: 110,
-      pacerRunning: false,
-      pacerSide: 'L',
-      pacerIntervalId: null,
-      pacerCountdownId: null,
-      pacerTargetSec: 0,
-      pacerRemainingSec: 0,
-      pacerLastBuildupTime: 0,
-      holdRunning: false,
-      holdStartTime: 0,
-      holdElapsedSec: 0,
-      holdRafId: null
-    };
-
-    function openPerfLabModal(tab = 'rhythm', exerciseId = null, durationSec = 0, autoStart = false, holdExerciseName = null) {
-      pauseTimer();
-      perfLab.open = true;
-      perfLab.linkedExerciseId = exerciseId;
-      perfLab.pacerTargetSec = durationSec;
-      perfLab.pacerRemainingSec = durationSec;
-
-      if (holdExerciseName) {
-        const sel = document.getElementById('holdExerciseSelect');
-        if (sel) sel.value = holdExerciseName;
-      }
-
-      switchPerfTab(tab);
-      renderHoldRecords();
-      renderFitbitLogs();
-      openModal('perfLabModal');
-
-      if (tab === 'rhythm' && autoStart) {
-        startPacer();
-      }
-    }
-
-    function closePerfLabModal() {
-      perfLab.open = false;
-      perfLab.pacerTargetSec = 0;
-      stopPacer();
-      stopHoldStopwatch();
-      const badge = document.getElementById('pacerSetCountdownBadge');
-      if (badge) badge.classList.add('hidden');
-      closeModal('perfLabModal');
-    }
-
-    function switchPerfTab(tab) {
-      stopPacer();
-      stopHoldStopwatch();
-      perfLab.activeTab = tab;
-
-      const tabs = {
-        rhythm: [document.getElementById('perfTabRhythm'), document.getElementById('perfPanelRhythm')],
-        hold: [document.getElementById('perfTabHold'), document.getElementById('perfPanelHold')],
-        fitbit: [document.getElementById('perfTabFitbit'), document.getElementById('perfPanelFitbit')]
-      };
-      const activeCls = 'py-2 px-2 rounded-lg text-xs font-semibold transition bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm';
-      const inactiveCls = 'py-2 px-2 rounded-lg text-xs font-medium transition text-stone-500 dark:text-stone-400';
-
-      Object.entries(tabs).forEach(([k, [btn, panel]]) => {
-        if (btn) btn.className = k === tab ? activeCls : inactiveCls;
-        if (panel) panel.classList.toggle('hidden', k !== tab);
-      });
-    }
-
-    function setPacerBpm(bpm) {
-      perfLab.pacerBpm = Math.max(60, Math.min(220, Number(bpm)));
-      const display = document.getElementById('pacerBpmDisplay');
-      const slider = document.getElementById('pacerBpmSlider');
-      if (display) display.textContent = String(perfLab.pacerBpm);
-      if (slider) slider.value = String(perfLab.pacerBpm);
-
-      if (perfLab.pacerRunning) {
-        clearInterval(perfLab.pacerIntervalId);
-        const ms = Math.round(60000 / perfLab.pacerBpm);
-        perfLab.pacerIntervalId = setInterval(tickPacerBeat, ms);
-      }
-    }
-
-    function togglePacer() {
-      if (perfLab.pacerRunning) stopPacer();
-      else startPacer();
-    }
-
-    function startPacer() {
-      if (perfLab.pacerRunning) return;
-      ensureAudio();
-      perfLab.pacerRunning = true;
-      perfLab.pacerLastBuildupTime = performance.now();
-      document.getElementById('pacerToggleBtn').textContent = 'Stop Pacer';
-
-      tickPacerBeat();
-      const ms = Math.round(60000 / perfLab.pacerBpm);
-      perfLab.pacerIntervalId = setInterval(tickPacerBeat, ms);
-
-      const badge = document.getElementById('pacerSetCountdownBadge');
-      if (perfLab.pacerTargetSec > 0) {
-        perfLab.pacerRemainingSec = perfLab.pacerTargetSec;
-        if (badge) {
-          badge.classList.remove('hidden');
-          badge.textContent = `Set Left: ${perfLab.pacerRemainingSec}s`;
-        }
-        perfLab.pacerCountdownId = setInterval(() => {
-          perfLab.pacerRemainingSec--;
-          if (perfLab.pacerTargetSec >= 20 && perfLab.pacerRemainingSec === Math.floor(perfLab.pacerTargetSec / 2)) {
-            playHalfwayPing();
-            if (badge) badge.textContent = `Switch Motion! (${perfLab.pacerRemainingSec}s)`;
-            return;
-          }
-          if (perfLab.pacerRemainingSec <= 0) {
-            stopPacer();
-            playChime();
-            perfLab.pacerTargetSec = 0;
-            if (badge) badge.classList.add('hidden');
-            if (perfLab.linkedExerciseId) {
-              advanceExerciseSet(perfLab.linkedExerciseId);
-              showToast('Rhythm set completed & checked off ✓');
-            }
-          } else if (badge) {
-            badge.textContent = `Set Left: ${perfLab.pacerRemainingSec}s`;
-          }
-        }, 1000);
-      }
-    }
-
-    function stopPacer() {
-      perfLab.pacerRunning = false;
-      if (perfLab.pacerIntervalId) clearInterval(perfLab.pacerIntervalId);
-      if (perfLab.pacerCountdownId) clearInterval(perfLab.pacerCountdownId);
-      perfLab.pacerIntervalId = null;
-      perfLab.pacerCountdownId = null;
-      const btn = document.getElementById('pacerToggleBtn');
-      if (btn) btn.textContent = 'Start Pacer';
-    }
-
-    function tickPacerBeat() {
-      const now = performance.now();
-      const buildup = document.getElementById('pacerBuildupToggle');
-      if (buildup && buildup.checked && now - perfLab.pacerLastBuildupTime >= 10000) {
-        perfLab.pacerLastBuildupTime = now;
-        setPacerBpm(perfLab.pacerBpm + 5);
-      }
-
-      const leftEl = document.getElementById('pacerSideLeft');
-      const rightEl = document.getElementById('pacerSideRight');
-      const activeSideCls = 'py-4 rounded-xl border-2 border-sky-500 bg-sky-500/20 font-bold text-sm text-sky-600 dark:text-sky-300 scale-[1.02] transition-all duration-75';
-      const idleSideCls = 'py-4 rounded-xl border-2 border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 font-bold text-sm text-stone-500 transition-all duration-75';
-
-      if (perfLab.pacerSide === 'L') {
-        if (leftEl) leftEl.className = activeSideCls;
-        if (rightEl) rightEl.className = idleSideCls;
-        playTone(440, 0.08, 'triangle', 0.9);
-        perfLab.pacerSide = 'R';
-      } else {
-        if (rightEl) rightEl.className = activeSideCls;
-        if (leftEl) leftEl.className = idleSideCls;
-        playTone(587.33, 0.08, 'triangle', 0.9);
-        perfLab.pacerSide = 'L';
-      }
-    }
-
-    // Max Hold Stopwatch
-    function toggleHoldStopwatch() {
-      if (perfLab.holdRunning) stopHoldStopwatch();
-      else startHoldStopwatch();
-    }
-
-    function startHoldStopwatch() {
-      if (perfLab.holdRunning) return;
-      perfLab.holdRunning = true;
-      perfLab.holdStartTime = performance.now() - perfLab.holdElapsedSec * 1000;
-      document.getElementById('holdToggleBtn').textContent = 'Stop Hold (Space)';
-      perfLab.holdRafId = requestAnimationFrame(tickHoldStopwatch);
-    }
-
-    function stopHoldStopwatch() {
-      perfLab.holdRunning = false;
-      if (perfLab.holdRafId) cancelAnimationFrame(perfLab.holdRafId);
-      const btn = document.getElementById('holdToggleBtn');
-      if (btn) btn.textContent = 'Start Hold (Space)';
-    }
-
-    function resetHoldStopwatch() {
-      stopHoldStopwatch();
-      perfLab.holdElapsedSec = 0;
-      document.getElementById('holdStopwatchDisplay').textContent = '0.0s';
-    }
-
-    function tickHoldStopwatch(now) {
-      if (!perfLab.holdRunning) return;
-      perfLab.holdElapsedSec = (now - perfLab.holdStartTime) / 1000;
-      document.getElementById('holdStopwatchDisplay').textContent = `${perfLab.holdElapsedSec.toFixed(1)}s`;
-      perfLab.holdRafId = requestAnimationFrame(tickHoldStopwatch);
-    }
-
-    function saveHoldRecord() {
-      stopHoldStopwatch();
-      if (perfLab.holdElapsedSec < 1) {
-        showToast('Time a hold of at least 1 second first');
-        return;
-      }
-      const exercise = document.getElementById('holdExerciseSelect').value;
-      const secs = Number(perfLab.holdElapsedSec.toFixed(1));
-      state.holdRecords.unshift({
-        date: new Date().toLocaleDateString(),
-        exercise,
-        seconds: secs
-      });
-      if (state.holdRecords.length > 25) state.holdRecords.pop();
-      if (perfLab.linkedExerciseId) {
-        advanceExerciseSet(perfLab.linkedExerciseId);
-      }
-      saveState();
-      renderHoldRecords();
-      showToast(`Saved ${secs}s hold PR & logged set ✓`);
-    }
-
-    function renderHoldRecords() {
-      const sel = document.getElementById('holdExerciseSelect');
-      const currentEx = sel ? sel.value : 'Mattress Hover Hold';
-      const matching = state.holdRecords.filter(r => r.exercise === currentEx);
-      const best = matching.length ? Math.max(...matching.map(r => r.seconds)) : null;
-
-      const badge = document.getElementById('holdPrBestBadge');
-      if (badge) {
-        badge.textContent = best ? `Current PR (${currentEx}): ${best.toFixed(1)}s` : `Current PR (${currentEx}): None yet`;
-      }
-
-      const list = document.getElementById('holdRecordsList');
-      if (!list) return;
-      if (!state.holdRecords.length) {
-        list.innerHTML = `<div class="text-[11px] text-stone-400 text-center py-2">No hold PRs saved yet.</div>`;
-        return;
-      }
-      list.innerHTML = state.holdRecords.map(r => `
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[11px]">
-          <span class="font-semibold text-stone-800 dark:text-stone-100">${r.exercise}</span>
-          <span class="text-sage-600 dark:text-sage-400 font-bold">${r.seconds.toFixed(1)}s <span class="text-stone-400 font-normal">• ${r.date}</span></span>
-        </div>
-      `).join('');
-    }
-
-    function clearHoldRecords() {
-      state.holdRecords = [];
-      saveState();
-      renderHoldRecords();
-      showToast('Hold records cleared');
-    }
-
-    // Fitbit & Treadmill Logger
-    function logFitbitSession() {
-      const mins = Number(document.getElementById('fbDurationInput').value) || 20;
-      const speed = Number(document.getElementById('fbSpeedInput').value) || 3.0;
-      const incline = Number(document.getElementById('fbInclineInput').value) || 0;
-      const avgHr = Number(document.getElementById('fbAvgHrInput').value) || null;
-      const zoneMins = Number(document.getElementById('fbZoneMinsInput').value) || 0;
-      const workScore = Math.round(mins * speed * (1 + incline * 0.12));
-
-      state.fitbitLogs.unshift({
-        date: new Date().toLocaleDateString(),
-        mins,
-        speed,
-        incline,
-        avgHr,
-        zoneMins,
-        workScore
-      });
-      if (state.fitbitLogs.length > 25) state.fitbitLogs.pop();
-
-      const tip = document.getElementById('fitbitCoachingTip');
-      if (tip && avgHr) {
-        tip.textContent = avgHr < 135
-          ? `Avg HR ${avgHr} bpm is steady aerobic! Try +0.5% incline or +0.2 mph next session.`
-          : `Strong effort at ${avgHr} bpm (${zoneMins} Zone Mins)! Keep this pace until HR drops.`;
-      }
-
-      if (perfLab.linkedExerciseId) {
-        advanceExerciseSet(perfLab.linkedExerciseId);
-      }
-      saveState();
-      renderFitbitLogs();
-      showToast('Treadmill & Fitbit session logged ✓');
-    }
-
-    function importFitbitFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const text = String(e.target.result || '');
-        const tip = document.getElementById('fitbitCoachingTip');
-        try {
-          if (file.name.toLowerCase().endsWith('.json')) {
-            const data = JSON.parse(text);
-            const item = Array.isArray(data) ? data[0] : data;
-            if (item.activeDuration) document.getElementById('fbDurationInput').value = Math.round(item.activeDuration / 60000);
-            if (item.averageHeartRate) document.getElementById('fbAvgHrInput').value = item.averageHeartRate;
-            if (item.speed) document.getElementById('fbSpeedInput').value = Number(item.speed).toFixed(1);
-            if (tip) tip.textContent = 'Fitbit JSON loaded! Review fields above and click Log Session.';
-            showToast('Fitbit JSON data imported ✓');
-          } else {
-            // Basic CSV fallback
-            const lines = text.trim().split(/\r?\n/);
-            if (lines.length >= 2) {
-              const headers = lines[0].toLowerCase().split(',');
-              const vals = lines[1].split(',');
-              headers.forEach((h, idx) => {
-                const v = parseFloat(vals[idx]);
-                if (isNaN(v)) return;
-                if (h.includes('duration') || h.includes('min')) document.getElementById('fbDurationInput').value = Math.round(v > 300 ? v / 60 : v);
-                if (h.includes('hr') || h.includes('heart')) document.getElementById('fbAvgHrInput').value = Math.round(v);
-                if (h.includes('speed')) document.getElementById('fbSpeedInput').value = v.toFixed(1);
-                if (h.includes('incline')) document.getElementById('fbInclineInput').value = v.toFixed(1);
-              });
-              if (tip) tip.textContent = 'Fitbit CSV loaded! Review fields above and click Log Session.';
-              showToast('Fitbit CSV data imported ✓');
-            } else {
-              if (tip) tip.textContent = 'CSV file had no data rows—enter values manually above.';
-              showToast('No data rows found in CSV');
-            }
-          }
-        } catch (err) {
-          if (tip) tip.textContent = 'Could not parse Fitbit file—enter values manually above.';
-          showToast('Could not parse Fitbit file');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function renderFitbitLogs() {
-      const list = document.getElementById('fitbitLogsList');
-      if (!list) return;
-      if (!state.fitbitLogs.length) {
-        list.innerHTML = `<div class="text-[11px] text-stone-400 text-center py-2">No treadmill sessions logged yet.</div>`;
-        return;
-      }
-      list.innerHTML = state.fitbitLogs.map(l => `
-        <div class="flex flex-wrap items-center justify-between px-3 py-1.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-[11px] gap-1">
-          <span class="font-semibold text-stone-800 dark:text-stone-100">${l.mins}m @ ${l.speed} mph (${l.incline}% inc)</span>
-          <span class="text-sky-600 dark:text-sky-400 font-semibold">
-            ${l.avgHr ? `Avg ${l.avgHr} bpm • ` : ''}${l.zoneMins ? `${l.zoneMins} Zone Mins • ` : ''}Score ${l.workScore} • ${l.date}
-          </span>
-        </div>
-      `).join('');
-    }
-
-    function clearFitbitLogs() {
-      state.fitbitLogs = [];
-      saveState();
-      renderFitbitLogs();
-      showToast('Treadmill logs cleared');
-    }
-
-    // GLOBAL KEYBOARD SHORTCUTS, BACKDROP CLOSE & FOCUS BLUR
-    document.addEventListener('click', e => {
-      if (e.target && e.target.id) {
-        const simpleModals = ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'shortcutsModal', 'syncModal'];
-        if (simpleModals.includes(e.target.id)) {
-          closeModal(e.target.id);
-          return;
-        }
-        if (e.target.id === 'tapLabModal') {
-          closeTapLabModal();
-          return;
-        }
-        if (e.target.id === 'perfLabModal') {
-          closePerfLabModal();
-          return;
-        }
-      }
-
-      if (e.target && e.target.closest('button')) {
-        setTimeout(() => {
-          if (document.activeElement && document.activeElement.tagName === 'BUTTON') {
-            document.activeElement.blur();
-          }
-        }, 0);
-      }
-    });
-
-    function isAnyModalOpen() {
-      const ids = ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'tapLabModal', 'perfLabModal', 'shortcutsModal', 'syncModal'];
-      return ids.some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-      });
-    }
-
-    document.addEventListener('keydown', e => {
-      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
-      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
-
-      // Escape closes any open modal
-      if (e.key === 'Escape') {
-        if (tapLab.open) { closeTapLabModal(); return; }
-        if (perfLab.open) { closePerfLabModal(); return; }
-        ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'shortcutsModal', 'syncModal'].forEach(closeModal);
-        return;
-      }
-
-      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
-
-      // "?" toggles the Keyboard Shortcuts modal
-      if (e.key === '?') {
-        e.preventDefault();
-        const scModal = document.getElementById('shortcutsModal');
-        if (scModal && !scModal.classList.contains('hidden')) {
-          closeModal('shortcutsModal');
-        } else if (!isAnyModalOpen()) {
-          openModal('shortcutsModal');
-        }
-        return;
-      }
-
-      // Route keys inside Tap Speed Lab
-      if (tapLab.open) {
-        if (e.code === 'Space' || ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
-          e.preventDefault();
-          if (!e.repeat && !tapLab.heldKeys.has(e.code)) {
-            tapLab.heldKeys.add(e.code);
-            registerTapInput(e.code);
-          }
-        }
-        return;
-      }
-
-      // Route Spacebar inside Pacer & Hold Lab
-      if (perfLab.open) {
-        if (e.code === 'Space' && perfLab.activeTab === 'hold') {
-          e.preventDefault();
-          toggleHoldStopwatch();
-        }
-        return;
-      }
-
-      // Ignore global shortcuts if any other modal is open
-      if (isAnyModalOpen()) return;
-
-      // Number keys 1-7 switch Monday - Sunday
-      if (e.key >= '1' && e.key <= '7') {
-        const dayIdx = Number(e.key) - 1;
-        if (DAYS[dayIdx]) selectDay(DAYS[dayIdx]);
-        return;
-      }
-
-      if (e.key === 't' || e.key === 'T') {
-        openTapLabModal();
-      } else if (e.key === 'p' || e.key === 'P') {
-        openPerfLabModal('rhythm');
-      } else if (e.code === 'Space') {
-        e.preventDefault();
-        toggleTimer();
-      } else if (e.key === 'r' || e.key === 'R') {
-        resetTimer();
-      }
-    });
-
-    document.addEventListener('keyup', e => {
-      if (tapLab.heldKeys.has(e.code)) {
-        tapLab.heldKeys.delete(e.code);
-      }
-    });
-
-    window.addEventListener('blur', () => {
-      tapLab.heldKeys.clear();
-    });
-
-    // INITIALIZE APPLICATION ON LOAD
-    function initUI() {
-      applyTheme();
-      updateVolumeUI();
-      updateModeUI();
-      updateLevelUI();
-      updateReadinessUI();
-      syncPresetsToLevel();
-      renderDayTabs();
-      renderExercises();
-      setNoteScope(state.noteScope || 'daily');
-      updateTimerUI();
-    }
-
-    window.addEventListener('DOMContentLoaded', initUI);
-
-    // GENERATE PWA MANIFEST & PNG ICONS FOR GOOGLE PIXEL & WINDOWS INSTALL
-    (function setupPWAManifest() {
-      try {
-        function makePngIcon(size) {
-          const canvas = document.createElement('canvas');
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-
-          // Rounded dark background
-          const r = size * 0.22;
-          ctx.fillStyle = '#1b1e1c';
-          ctx.beginPath();
-          ctx.moveTo(r, 0);
-          ctx.lineTo(size - r, 0);
-          ctx.quadraticCurveTo(size, 0, size, r);
-          ctx.lineTo(size, size - r);
-          ctx.quadraticCurveTo(size, size, size - r, size);
-          ctx.lineTo(r, size);
-          ctx.quadraticCurveTo(0, size, 0, size - r);
-          ctx.lineTo(0, r);
-          ctx.quadraticCurveTo(0, 0, r, 0);
-          ctx.closePath();
-          ctx.fill();
-
-          // Sage green lightning bolt
-          ctx.fillStyle = '#8da893';
-          ctx.beginPath();
-          ctx.moveTo(size * 0.54, size * 0.16);
-          ctx.lineTo(size * 0.24, size * 0.56);
-          ctx.lineTo(size * 0.48, size * 0.56);
-          ctx.lineTo(size * 0.44, size * 0.84);
-          ctx.lineTo(size * 0.76, size * 0.44);
-          ctx.lineTo(size * 0.52, size * 0.44);
-          ctx.closePath();
-          ctx.fill();
-
-          return canvas.toDataURL('image/png');
-        }
-
-        const icon192 = makePngIcon(192);
-        const icon512 = makePngIcon(512);
-
-        const manifest = {
-          name: 'Stamina & Stability Tracker',
-          short_name: 'Stamina Tracker',
-          description: 'Build forearm speed, close-range shoulder endurance & aerobic stamina.',
-          start_url: window.location.href,
-          scope: window.location.origin + window.location.pathname.replace(/[^/]*$/, ''),
-          display: 'standalone',
-          background_color: '#131514',
-          theme_color: '#131514',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' }
-          ]
-        };
-
-        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-        const link = document.getElementById('dynamicManifestLink');
-        if (link) link.href = manifestDataUrl;
-        const appleIcon = document.getElementById('dynamicAppleIcon');
-        if (appleIcon) appleIcon.href = icon192;
-      } catch (e) {}
-    })();
-  </script>
-</body>
-</html>
+// ... existing code ... -->
