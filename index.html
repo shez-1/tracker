@@ -1204,6 +1204,15 @@
     // Guided Hands-Free Full Day Workout Player (with 3s Get-Ready buffer & all tool embeds)
     let guided = { queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false, iv: null, beatIv: null, bpm: 220, beatLeft: true, completed: false, tapCount: 0, tapSplits: [] };
     let guidedGlide = { lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+    let lastBurstTapMs = 0;
+    const BURST_SLAM_GUARD_MS = 40;
+
+    function isBurstSlam() {
+      const now = performance.now();
+      if (now - lastBurstTapMs < BURST_SLAM_GUARD_MS) return true;
+      lastBurstTapMs = now;
+      return false;
+    }
 
     function stopGuidedIntervals() {
       if (guided.iv) { clearInterval(guided.iv); guided.iv = null; }
@@ -1384,6 +1393,7 @@
       if (guided.phase !== 'WORK') return;
       const mapped = code === 'Space' ? 'KeyF' : code;
       if (!['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(mapped)) return;
+      if (isBurstSlam()) return;
       guided.tapCount++;
       const splitIdx = Math.min(guided.tapSplits.length - 1, Math.floor(guided.elapsed / 4));
       if (guided.tapSplits[splitIdx] !== undefined) guided.tapSplits[splitIdx]++;
@@ -1577,6 +1587,7 @@
       if (tapLab.restRem > 0 || tapLab.paused) return;
       if (tapLab.mode === 'space' && code !== 'Space') return;
       if (tapLab.mode === 'four' && !['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(code)) return;
+      if (isBurstSlam()) return;
 
       if (!tapLab.running) {
         if (tapLab.rem <= 0) resetTapLab();
