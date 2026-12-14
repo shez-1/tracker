@@ -579,7 +579,7 @@
         <div id="perfViewHold" class="hidden space-y-3">
           <div class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center space-y-3">
             <select id="holdExerciseSelect" class="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-800 border text-xs font-medium">
-              <option value="Push-Up Hover Hold">Push-Up Hover Hold</option>
+              <option value="High-Incline / Knee Plank Hold">High-Incline / Knee Plank Hold</option>
               <option value="Forearm Plank / Hollow Hold">Forearm Plank / Hollow Hold</option>
               <option value="Pillow Isometric Squeeze">Pillow Isometric Squeeze</option>
             </select>
@@ -702,12 +702,12 @@
         exercises: [
           {
             id: 'mon-1',
-            full: { name: 'Incline Slow Push-Ups + Hover Hold', sets: [3, 3, 4], sec: [35, 45, 55], unit: 'timed slow reps', tool: 'timer', cadenceSec: 4, diagram: 'pushup',
-              cue: 'Lower for 3s, pause 2s just above the edge, exhale as you press up smoothly.',
-              steps: ['Hands shoulder-width on a sturdy counter or couch.', 'Take 3s to lower chest close to surface, hover 2s, press back up on each chime.'] },
-            bed: { name: 'Mattress Hover Push-Up Holds', sets: [3, 3, 4], sec: [30, 40, 50], unit: 'timed slow reps', tool: 'timer', cadenceSec: 4, diagram: 'pushup',
-              cue: 'Lower chest 2 inches above mattress, hover on the chime, exhale as you press up.',
-              steps: ['Kneel or plank on your bed with hands slightly wider than shoulders.', 'Lower slowly until chest hovers 2 inches off mattress, hold, then press up.'] }
+            full: { name: 'Wall Push-Ups (Slow 3s Lower)', sets: [3, 3, 4], sec: [30, 40, 50], unit: 'timed slow reps', tool: 'timer', cadenceSec: 4, diagram: 'pushup',
+              cue: 'Hands on wall at shoulder height; lower for 3s, pause 1s, exhale as you press back.',
+              steps: ['Step back an arm’s length from a wall with core gently braced.', 'Keep elbows slightly tucked and press smoothly without shrugging.'] },
+            bed: { name: 'Seated Pillow Press-Outs + Knee Plank', sets: [3, 3, 4], sec: [30, 40, 50], unit: 'timed endurance', tool: 'timer', cadenceSec: 4, diagram: 'plank',
+              cue: 'Press a pillow out from your chest for 3s, or hold a gentle knee/forearm plank.',
+              steps: ['Sit tall or drop to a supported knee plank on the mattress.', 'Focus on steady breathing rather than locking your shoulders.'] }
           },
           {
             id: 'mon-2',
@@ -823,12 +823,12 @@
           },
           {
             id: 'thu-3',
-            full: { name: 'Close-Range Push-Up Hover Hold', sets: [3, 3, 4], sec: [15, 20, 25], unit: 'isometric hold', tool: 'hold', diagram: 'pushup',
-              cue: 'Hold 2 inches above the floor/couch with elbows tucked at 45° and steady nasal breaths.',
-              steps: ['Lower into the bottom 2 inches of a push-up and freeze.', 'Keep neck long and breathe steadily through the hold.'] },
-            bed: { name: 'In-Bed Close-Range Hover Hold', sets: [3, 3, 4], sec: [15, 20, 25], unit: 'isometric hold', tool: 'hold', diagram: 'pushup',
-              cue: 'Hover chest 2 inches above mattress with steady, quiet breathing.',
-              steps: ['Set hands on mattress, lower chest just above surface, and hold still.', 'Focus on shoulder and chest endurance without shrugging.'] }
+            full: { name: 'High-Incline Plank Hold (Counter/Couch)', sets: [3, 3, 4], sec: [15, 20, 25], unit: 'isometric hold', tool: 'hold', diagram: 'plank',
+              cue: 'Hold a high-incline plank with ribs tucked and steady nasal breaths.',
+              steps: ['Place hands or forearms on a sturdy high surface.', 'Stop a rep early if your shoulders creep up toward your ears.'] },
+            bed: { name: 'In-Bed Supported Knee Plank Hold', sets: [3, 3, 4], sec: [15, 20, 25], unit: 'isometric hold', tool: 'hold', diagram: 'plank',
+              cue: 'Hold a short knee/forearm plank on the mattress with quiet, steady breathing.',
+              steps: ['Keep hips in line with knees and shoulders.', 'Reset whenever form breaks—short clean holds beat shaky long ones.'] }
           },
           {
             id: 'thu-4',
@@ -1310,7 +1310,7 @@
       const bind = (id, lbl, s) => { const b = document.getElementById(id); if (b) { b.textContent = lbl; b.onclick = () => setTimerPreset(s, lbl); } };
       bind('presetTapsBtn', `${tapS}s Finger Taps`, tapS);
       bind('presetWipersBtn', `${gldS}s Surface Glides`, gldS);
-      bind('presetHoverBtn', `${hovS}s Hover Hold`, hovS);
+      bind('presetHoverBtn', `${hovS}s Incline Plank`, hovS);
       bind('presetPlankBtn', `${plkS}s Plank Hold`, plkS);
       bind('presetTreadmillBtn', `${Math.round(trdS / 60)}m Treadmill`, trdS);
       document.getElementById('autoRestLabel').textContent = `+${getRestDuration()}s Rest`;
