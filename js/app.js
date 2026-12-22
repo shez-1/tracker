@@ -1269,7 +1269,8 @@ App.initPWA = function () {
     const manifestLink = document.getElementById('dynamicManifestLink');
     if (manifestLink) manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
 
-    if ((!App.isNativeAndroid || !App.isNativeAndroid()) && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    const isRemoteOrWeb = !App.isNativeAndroid || !App.isNativeAndroid() || location.hostname !== 'localhost';
+    if (isRemoteOrWeb && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   } catch (e) {}

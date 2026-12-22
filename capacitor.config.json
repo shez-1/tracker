@@ -3,7 +3,8 @@
   "appName": "Home Fitness",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://shez-1.github.io/tracker/",
+    "cleartext": false
   },
   "android": {
     "adjustMarginsForEdgeToEdge": "force",
