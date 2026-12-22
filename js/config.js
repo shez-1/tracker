@@ -42,6 +42,18 @@ App.DEFAULT_TREADMILL = {
 
 App.DEFAULT_KB_KG = 6;
 
+App.WARMUP_STEPS = [
+  { id: 'wu-1', name: 'Warmup: Arm Swings & Shoulder Circles', sec: 30, cue: 'Loosen upper back and shoulders smoothly before training.', gearTag: 'Warmup' },
+  { id: 'wu-2', name: 'Warmup: Wrist Circles & Tendon Glides', sec: 30, cue: 'Gentle palm-up/down stretches and smooth finger opens.', gearTag: 'Warmup' },
+  { id: 'wu-3', name: 'Warmup: Hip Circles & Light March', sec: 60, cue: 'Wake up ankles, knees, and hips for strength or cardio.', gearTag: 'Warmup' }
+];
+
+App.BOXING_PRESETS = [
+  { id: 'box-3x2', label: '🥊 3 × 2m (45s rest)', rounds: 3, workSec: 120, restSec: 45 },
+  { id: 'box-4x3', label: '🥊 4 × 3m (60s rest)', rounds: 4, workSec: 180, restSec: 60 },
+  { id: 'box-5x2', label: '🥊 5 × 2m (30s rest)', rounds: 5, workSec: 120, restSec: 30 }
+];
+
 App.FOCUSES = {
   upper: {
     id: 'upper',

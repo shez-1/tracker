@@ -1,4 +1,4 @@
-// Performance Labs: Reflex Tap Lab (private), Rhythm Pacer + Glide Sensor, Max Hold PRs, Cardio Logger & Personal Bests
+// Performance Labs: Reflex Tap Lab (private), Cardio/Boxing Logger, Max Hold PRs, Rhythm Pacer & Visual Progress (Heatmap + Sparklines)
 window.App = window.App || {};
 
 App._lastBurstTapMs = 0;
@@ -95,6 +95,11 @@ App.resetTapLab = function () {
   });
   document.getElementById('tapLabAutoRestBanner').classList.add('hidden');
   document.getElementById('tapLabActiveControls').classList.add('hidden');
+  const tapPBtn = document.getElementById('tapActivePauseBtn');
+  if (tapPBtn) tapPBtn.textContent = 'Pause Set ⏸';
+  const tapRBtn = document.getElementById('tapRestPauseBtn');
+  if (tapRBtn) tapRBtn.textContent = 'Pause Rest ⏸';
+  App._tapElapsedMs = 0;
   App.updateTapLabUI();
 };
 
@@ -108,13 +113,14 @@ App.registerTapInput = function (code) {
     if (App.tapLab.rem <= 0) App.resetTapLab();
     App.tapLab.running = true;
     App._tapLabLastTickMs = performance.now();
+    App._tapElapsedMs = (App.tapLab.dur - App.tapLab.rem) * 1000;
     document.getElementById('tapLabActiveControls').classList.remove('hidden');
     App.tapLab.iv = setInterval(() => {
       const now = performance.now();
       if (App.tapLab.paused) { App._tapLabLastTickMs = now; return; }
-      const dtSec = (now - App._tapLabLastTickMs) / 1000;
+      App._tapElapsedMs += (now - App._tapLabLastTickMs);
       App._tapLabLastTickMs = now;
-      App.tapLab.rem = Math.max(0, +(App.tapLab.rem - dtSec).toFixed(1));
+      App.tapLab.rem = Math.max(0, App.tapLab.dur - App._tapElapsedMs / 1000);
       if (App.tapLab.rem <= 0) App.finishTapRun();
       App.updateTapLabUI();
     }, 100);
@@ -149,9 +155,11 @@ App.finishTapRun = function () {
   document.getElementById('tapLabConsistencyDisplay').textContent = `${stats.consistency}%`;
   document.getElementById('tapLabDropoffBadge').textContent = `First 4s: ${stats.firstSplit} taps • Last 4s: ${stats.lastSplit} taps`;
   App.renderTapChart();
-  if (App.tapLab.linkedExId && App.markNextIncompleteSet) {
-    App.markNextIncompleteSet(App.tapLab.linkedExId, App.tapLab.linkedDay);
+  if (App.tapLab.linkedExId) {
+    App.recordLastPerformance(App.tapLab.linkedExId, `${App.tapLab.count} taps (${stats.tps}/s)`);
+    if (App.markNextIncompleteSet) App.markNextIncompleteSet(App.tapLab.linkedExId, App.tapLab.linkedDay);
   }
+  App.recordActivityToday(1);
   App.saveState();
   App.renderTapHistory();
 
@@ -161,6 +169,8 @@ App.finishTapRun = function () {
   App._tapRestLastTickMs = performance.now();
   App._tapRestAccSec = 0;
   document.getElementById('tapLabAutoRestBanner').classList.remove('hidden');
+  const tapRBtn = document.getElementById('tapRestPauseBtn');
+  if (tapRBtn) tapRBtn.textContent = 'Pause Rest ⏸';
   document.getElementById('tapRestCountdown').textContent = `${App.tapLab.restRem}s`;
   App.updateBreathElement(document.getElementById('tapRestBreathBadge'), 0, App.state.restBreathEnabled);
 
@@ -227,7 +237,7 @@ App.clearTapHistory = function () {
   App.renderTapHistory();
 };
 
-// ---------------- RHYTHM PACER, MAX HOLD PR, CARDIO LOGGER & PERSONAL BESTS ----------------
+// ---------------- RHYTHM PACER, MAX HOLD PR, CARDIO LOGGER & VISUAL PROGRESS ----------------
 App.pacer = {
   bpm: 120, baseBpm: 120, dur: 30, rem: 30, elapsed: 0,
   running: false, left: true, linkedExId: null, linkedDay: null,
@@ -246,8 +256,7 @@ App.renderPersonalBestsStrip = function () {
   if (!el) return;
   const pb = App.getPersonalBests();
   const tmLabel = pb.topTreadmill
-    ? `${pb.topTreadmill.speed || '—'} / Inc ${pb.topTreadmill.incline || '—'}`
-    : '—';
+    ? `${pb.topTreadmill.speed || '—'} / Inc ${pb.topTreadmill.incline || '—'}` : '—';
   el.innerHTML = `
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
       <div class="text-[10px] uppercase text-stone-400">Cardio Total</div>
@@ -267,9 +276,107 @@ App.renderPersonalBestsStrip = function () {
     </div>`;
 };
 
+// Build a clean inline SVG sparkline for trend metrics
+App.buildSparklineSvg = function (values, strokeColor = '#6f8e76', unit = '') {
+  if (!values || values.length < 2) {
+    return `<div class="h-14 flex items-center justify-center text-[11px] text-stone-400">Log 2+ sessions to see trend</div>`;
+  }
+  const w = 220, h = 52, pad = 6;
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = Math.max(1, max - min);
+  const pts = values.map((v, i) => {
+    const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const lastVal = values[values.length - 1];
+  const lastPt = pts[pts.length - 1].split(',');
+  return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-14 overflow-visible">
+    <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
+    <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3.5" fill="${strokeColor}" />
+  </svg>
+  <div class="flex justify-between text-[10px] text-stone-400 mt-0.5 tabular-nums">
+    <span>Min ${min}${unit}</span>
+    <span class="font-semibold text-stone-600 dark:text-stone-300">Latest ${lastVal}${unit}</span>
+    <span>Peak ${max}${unit}</span>
+  </div>`;
+};
+
+// Render 28-Day Activity Heatmap & Trend Sparklines
+App.renderProgressCharts = function () {
+  const hmEl = document.getElementById('progressHeatmapGrid');
+  if (hmEl) {
+    const today = new Date();
+    const cells = [];
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const iso = App.getIsoDate(d);
+      const pts = (App.state.activityDates && App.state.activityDates[iso]) || 0;
+      const cls = pts === 0
+        ? 'bg-stone-200/70 dark:bg-stone-800/80'
+        : pts <= 3
+          ? 'bg-sage-400/50 dark:bg-sage-600/50'
+          : pts <= 7
+            ? 'bg-sage-500/80 dark:bg-sage-500/80'
+            : 'bg-sage-600 dark:bg-sage-400';
+      const todayRing = i === 0 ? 'ring-2 ring-sage-500 ring-offset-1 dark:ring-offset-stone-900' : '';
+      const label = `${iso}${i === 0 ? ' (Today)' : ''}: ${pts ? `${pts} activity pts` : 'Rest / No logs'}`;
+      cells.push(`<div class="aspect-square rounded-md ${cls} ${todayRing} border border-black/5 dark:border-white/5 transition" title="${App.escapeHtml(label)}"></div>`);
+    }
+    hmEl.innerHTML = cells.join('');
+    const activeLast28 = Object.keys(App.state.activityDates || {}).filter(iso => {
+      const diffDays = (new Date(App.getIsoDate()) - new Date(iso)) / 86400000;
+      return diffDays >= 0 && diffDays < 28 && App.state.activityDates[iso] > 0;
+    }).length;
+    const sumEl = document.getElementById('progressHeatmapSummary');
+    if (sumEl) sumEl.textContent = `${activeLast28} active day${activeLast28 === 1 ? '' : 's'} in last 28 days`;
+  }
+
+  // Trend sparklines (oldest -> newest)
+  const boxingVals = (App.state.cardioLogs || [])
+    .filter(l => l.type === 'boxing' && Number.isFinite(parseInt(l.hits, 10)))
+    .map(l => parseInt(l.hits, 10))
+    .reverse();
+  const cardioMinVals = (App.state.cardioLogs || [])
+    .map(l => Number(l.min) || 0)
+    .filter(n => n > 0)
+    .reverse();
+  const holdVals = (App.state.holdPrs || [])
+    .map(h => Number(h.sec) || 0)
+    .filter(n => n > 0)
+    .reverse();
+
+  const bEl = document.getElementById('sparklineBoxing');
+  if (bEl) bEl.innerHTML = App.buildSparklineSvg(boxingVals, '#f59e0b', ' hits');
+  const cEl = document.getElementById('sparklineCardio');
+  if (cEl) cEl.innerHTML = App.buildSparklineSvg(cardioMinVals, '#f43f5e', 'm');
+  const hEl = document.getElementById('sparklineHold');
+  if (hEl) hEl.innerHTML = App.buildSparklineSvg(holdVals, '#6f8e76', 's');
+
+  // Recent RPE session checkouts (mask private module labels while locked)
+  const rpeEl = document.getElementById('recentRpeList');
+  if (rpeEl) {
+    const rpeLabels = { easy: '😌 Easy', right: '👍 Just Right', tough: '🔥 Tough' };
+    const priv = App.isPrivateVisible();
+    const logs = (App.state.sessionLogs || []).slice(0, 6);
+    rpeEl.innerHTML = logs.length
+      ? logs.map(s => {
+          const isPrivFocus = s.focusId === 'dexterity' || /grip|dexterity/i.test(String(s.focus || ''));
+          const focusLabel = (!priv && isPrivFocus) ? 'Training' : (s.focus || 'Session');
+          return `<div class="p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex justify-between text-[11px]">
+            <span>${App.escapeHtml(s.date)} • ${App.escapeHtml(s.day)} (${App.escapeHtml(focusLabel)})</span>
+            <span class="font-semibold text-sage-500">${rpeLabels[s.rpe] || App.escapeHtml(s.rpe)}</span>
+          </div>`;
+        }).join('')
+      : '<div class="text-[11px] text-stone-400">Complete a workout and tap Easy / Just Right / Tough to track effort trends.</div>';
+  }
+};
+
 App.openPerfLabModal = function (tab = 'cardio', exId = null, dur = 30, bpm = null, ramp = false, cardioType = null, day = null) {
   App.pacer.linkedExId = exId;
   App.pacer.linkedDay = exId ? (day || App.state.activeDay) : null;
+  App.pacer.linkedTab = exId ? tab : null;
   const badge = document.getElementById('perfLabLinkedBadge');
   if (badge) badge.textContent = exId ? 'Linked: Logs set & starts auto-rest when complete' : '';
 
@@ -282,7 +389,6 @@ App.openPerfLabModal = function (tab = 'cardio', exId = null, dur = 30, bpm = nu
     privPresets.classList.toggle('inline-flex', priv);
   }
 
-  // Update dynamic KB weight option inside Hold PR selector
   const kbHoldOpt = document.getElementById('holdKbOption');
   if (kbHoldOpt) {
     const label = `${App.state.kettlebellKg || 6} kg Kettlebell Grip Hold`;
@@ -310,6 +416,7 @@ App.openPerfLabModal = function (tab = 'cardio', exId = null, dur = 30, bpm = nu
 
   App.switchPerfTab(tab);
   App.renderPersonalBestsStrip();
+  App.renderProgressCharts();
   App.renderHoldPrs();
   App.renderCardioLogs();
   App.openModal('perfLabModal');
@@ -321,6 +428,9 @@ App.closePerfLabModal = function () {
   clearInterval(App.pacer.restIv);
   clearInterval(App.holdSw.iv);
   App.pacer.running = false;
+  App.pacer.linkedExId = null;
+  App.pacer.linkedDay = null;
+  App.pacer.linkedTab = null;
   App.holdSw.running = false;
   const rBtn = document.getElementById('rhythmToggleBtn');
   if (rBtn) rBtn.textContent = 'Start Pacer';
@@ -330,7 +440,7 @@ App.closePerfLabModal = function () {
 };
 
 App.switchPerfTab = function (tab) {
-  ['cardio', 'hold', 'rhythm'].forEach(t => {
+  ['cardio', 'progress', 'hold', 'rhythm'].forEach(t => {
     const isAct = t === tab;
     const cap = t[0].toUpperCase() + t.slice(1);
     document.getElementById(`perfView${cap}`)?.classList.toggle('hidden', !isAct);
@@ -342,6 +452,7 @@ App.switchPerfTab = function (tab) {
       }`;
     }
   });
+  if (tab === 'progress') App.renderProgressCharts();
 };
 
 App.setRhythmBpm = function (v) {
@@ -406,9 +517,12 @@ App.finishRhythmSet = function () {
   App.pacer.running = false;
   document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
   App.playChime();
-  if (App.pacer.linkedExId && App.markNextIncompleteSet) {
-    App.markNextIncompleteSet(App.pacer.linkedExId, App.pacer.linkedDay);
+  if (App.pacer.linkedExId && App.pacer.linkedTab === 'rhythm') {
+    App.recordLastPerformance(App.pacer.linkedExId, `${App.pacer.bpm} BPM (${App.pacer.dur}s)`);
+    if (App.markNextIncompleteSet) App.markNextIncompleteSet(App.pacer.linkedExId, App.pacer.linkedDay);
   }
+  App.recordActivityToday(1);
+  App.saveState();
 
   const totalRest = App.getRestDuration();
   App.pacer.restRem = totalRest;
@@ -416,6 +530,8 @@ App.finishRhythmSet = function () {
   App._pacerRestLastTickMs = performance.now();
   App._pacerRestAccSec = 0;
   document.getElementById('rhythmAutoRestBanner').classList.remove('hidden');
+  const rRestBtn = document.getElementById('rhythmRestPauseBtn');
+  if (rRestBtn) rRestBtn.textContent = 'Pause Rest ⏸';
   document.getElementById('rhythmRestCountdown').textContent = `${App.pacer.restRem}s`;
   App.updateBreathElement(document.getElementById('rhythmRestBreathBadge'), 0, App.state.restBreathEnabled);
 
@@ -464,6 +580,8 @@ App.resetRhythmPacer = function () {
   App.pacer.rem = App.pacer.dur;
   document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${App.pacer.rem}s`;
   document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
+  const rRestBtn = document.getElementById('rhythmRestPauseBtn');
+  if (rRestBtn) rRestBtn.textContent = 'Pause Rest ⏸';
   document.getElementById('rhythmAutoRestBanner').classList.add('hidden');
   App.resetGlideSensor();
 };
@@ -526,11 +644,12 @@ App.toggleHoldStopwatch = function () {
   App.holdSw.running = true;
   document.getElementById('holdToggleBtn').textContent = 'Pause';
   App._holdLastTickMs = performance.now();
+  App._holdElapsedMs = App.holdSw.sec * 1000;
   App.holdSw.iv = setInterval(() => {
     const now = performance.now();
-    const dtSec = (now - App._holdLastTickMs) / 1000;
+    App._holdElapsedMs += (now - App._holdLastTickMs);
     App._holdLastTickMs = now;
-    App.holdSw.sec = +(App.holdSw.sec + dtSec).toFixed(1);
+    App.holdSw.sec = App._holdElapsedMs / 1000;
     document.getElementById('holdStopwatchDisplay').textContent = `${App.holdSw.sec.toFixed(1)}s`;
   }, 100);
 };
@@ -538,21 +657,26 @@ App.toggleHoldStopwatch = function () {
 App.resetHoldStopwatch = function () {
   clearInterval(App.holdSw.iv);
   App.holdSw = { sec: 0, running: false, iv: null };
+  App._holdElapsedMs = 0;
   document.getElementById('holdStopwatchDisplay').textContent = '00.0s';
   document.getElementById('holdToggleBtn').textContent = 'Start Hold';
 };
 
 App.saveHoldBenchmark = function () {
   if (App.holdSw.sec < 1) return;
-  App.state.holdPrs.unshift({
-    date: new Date().toLocaleDateString(),
-    name: document.getElementById('holdExerciseSelect').value,
-    sec: App.holdSw.sec
-  });
-  App.state.holdPrs = App.state.holdPrs.slice(0, 15);
+  const roundedSec = +App.holdSw.sec.toFixed(1);
+  const exName = document.getElementById('holdExerciseSelect').value;
+  App.state.holdPrs.unshift({ date: new Date().toLocaleDateString(), name: exName, sec: roundedSec });
+  App.state.holdPrs = App.state.holdPrs.slice(0, 20);
+  if (App.pacer.linkedExId && App.pacer.linkedTab === 'hold') {
+    App.recordLastPerformance(App.pacer.linkedExId, `${roundedSec.toFixed(1)}s Hold PR`);
+  }
+  App.recordActivityToday(1);
   App.saveState();
   App.renderPersonalBestsStrip();
+  App.renderProgressCharts();
   App.renderHoldPrs();
+  App.renderExercises();
   App.playChime();
 };
 
@@ -583,24 +707,32 @@ App.saveCardioLog = function () {
     peakHr: document.getElementById('cardioPeakHrInput').value || '—',
     azm: document.getElementById('cardioAzmInput').value || '—'
   };
+  let summary = `${entry.min}m`;
   if (type === 'treadmill') {
     entry.speed = document.getElementById('cardioSpeedInput').value || App.state.treadmill.inclineWalkSpeed;
     entry.incline = document.getElementById('cardioInclineInput').value || App.state.treadmill.inclineLevel;
+    summary = `Spd ${entry.speed} • Inc ${entry.incline} (${entry.min}m)`;
   } else if (type === 'boxing') {
     entry.level = document.getElementById('cardioBoxLevelInput').value || '—';
     entry.hits = document.getElementById('cardioBoxHitsInput').value || '—';
+    summary = [entry.level !== '—' ? entry.level : '', entry.hits !== '—' ? `${entry.hits} hits` : ''].filter(Boolean).join(' • ') || `${entry.min}m Boxing`;
   } else if (type === 'cycle-legs' || type === 'cycle-arms') {
-    entry.resistance = document.getElementById('cardioCycleResInput').value || 'Light';
+    entry.resistance = document.getElementById('cardioCycleResInput').value || 'Moderate';
+    summary = `${entry.min}m (${entry.resistance})`;
   }
 
   App.state.cardioLogs.unshift(entry);
-  App.state.cardioLogs = App.state.cardioLogs.slice(0, 20);
-  if (App.pacer.linkedExId && App.markNextIncompleteSet) {
-    App.markNextIncompleteSet(App.pacer.linkedExId, App.pacer.linkedDay);
+  App.state.cardioLogs = App.state.cardioLogs.slice(0, 30);
+  if (App.pacer.linkedExId && App.pacer.linkedTab === 'cardio') {
+    App.recordLastPerformance(App.pacer.linkedExId, summary);
+    if (App.markNextIncompleteSet) App.markNextIncompleteSet(App.pacer.linkedExId, App.pacer.linkedDay);
   }
+  App.recordActivityToday(2);
   App.saveState();
   App.renderPersonalBestsStrip();
+  App.renderProgressCharts();
   App.renderCardioLogs();
+  App.renderExercises();
   App.playChime();
   const saveBtn = document.getElementById('cardioSaveBtn');
   if (saveBtn) {
@@ -626,7 +758,7 @@ App.renderCardioLogs = function () {
     ? App.state.cardioLogs.map(f => {
       let detail = '';
       if (f.type === 'treadmill' && (f.speed || f.incline)) detail = `Spd ${esc(f.speed || '—')} • Inc ${esc(f.incline || '—')}`;
-      else if (f.type === 'boxing') detail = `Lv.${esc(f.level || '—')} • ${esc(f.hits || '—')} hits`;
+      else if (f.type === 'boxing') detail = `${f.level && f.level !== '—' ? `${esc(f.level)} • ` : ''}${esc(f.hits || '—')} hits`;
       else if (f.resistance) detail = `Tension: ${esc(f.resistance)}`;
       const hrPart = (f.avgHr && f.avgHr !== '—') || (f.peakHr && f.peakHr !== '—')
         ? `HR ${esc(f.avgHr)}/${esc(f.peakHr)}` : '';
@@ -643,5 +775,6 @@ App.clearCardioLogs = function () {
   App.state.cardioLogs = [];
   App.saveState();
   App.renderPersonalBestsStrip();
+  App.renderProgressCharts();
   App.renderCardioLogs();
 };

@@ -1,5 +1,5 @@
 // Offline-ready Service Worker: network-first for local app files (fresh edits immediately), cache-first for CDNs
-const CACHE_NAME = 'home-fitness-tracker-v4';
+const CACHE_NAME = 'home-fitness-tracker-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  if (req.url.includes('/sync/')) return;
+  if (req.url.includes('/sync/') || req.url.includes('api.github.com')) return;
 
   const isSameOrigin = new URL(req.url).origin === self.location.origin;
 

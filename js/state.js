@@ -1,4 +1,4 @@
-// State management, v3 -> v4 migration, privacy lock, HTML escaping, duration estimator, and weekly balance analyzer
+// State management, migration, privacy lock, week rollover, Express mode, custom exercises, RPE & progression engine
 window.App = window.App || {};
 
 // Session-only unlock flag (never persisted to localStorage — auto-locks on reload)
@@ -7,6 +7,22 @@ App.privateUnlocked = false;
 App.getTodayDayName = function () {
   const map = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   return map[new Date().getDay()] || 'Mon';
+};
+
+App.getIsoDate = function (d = new Date()) {
+  const yr = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, '0');
+  const da = String(d.getDate()).padStart(2, '0');
+  return `${yr}-${mo}-${da}`;
+};
+
+// Returns ISO YYYY-MM-DD for Monday of the given date's week
+App.getCurrentWeekStartIso = function (d = new Date()) {
+  const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const day = copy.getDay(); // 0=Sun, 1=Mon
+  const diff = day === 0 ? -6 : 1 - day;
+  copy.setDate(copy.getDate() + diff);
+  return App.getIsoDate(copy);
 };
 
 App.escapeHtml = function (str) {
@@ -19,17 +35,25 @@ App.escapeHtml = function (str) {
 };
 
 App.DEFAULT_STATE = {
-  version: 4,
+  version: 5,
   mode: 'full',            // 'full' | 'bed'
   level: 1,                // 1 | 2 | 3
   strengthStyle: 'reps',   // 'reps' | 'timed'
+  expressMode: false,      // 10-Min Quick Win mode
+  includeWarmup: false,    // Prepend 2-min warmup in Guided Player
+  voiceEnabled: true,      // Web Speech API spoken timing cues
+  setupExpanded: false,    // Collapsible Setup & Balance bar
   activeDay: App.getTodayDayName(),
+  weekStartDate: App.getCurrentWeekStartIso(),
   readiness: 'fresh',      // 'fresh' | 'tired' | 'tight'
   theme: 'dark',
   weeklyPreset: 'balanced',
   dayOverrides: {},        // { [day]: focusId }
   dayFinishers: {},        // { [day]: finisherId }
   dayVariantSwaps: {},     // { "Tue:cardio-1": 1 }
+  exerciseOverrides: {},   // { [exId]: { sets, sec, reps, note } }
+  hiddenExercises: [],     // ['upper-4', ...]
+  customExercises: {},     // { [focusId]: [ { id, name, sets, reps, sec, gearTag, cue } ] }
   equipment: {
     treadmill: true,
     boxing: true,
@@ -49,23 +73,32 @@ App.DEFAULT_STATE = {
   tapHistory: [],
   holdPrs: [],
   cardioLogs: [],
+  activityDates: {},       // { "2026-12-22": 4 } (set/session activity count for heatmap)
+  sessionLogs: [],         // [ { date, day, focus, rpe: 'easy'|'right'|'tough', min } ]
+  lastPerformance: {},     // { [exId]: "Mode 3 • 245 hits" }
+  dismissedLevelNudge: 0,  // level number dismissed
   passcodeHash: App.DEFAULT_PASSCODE_HASH,
   volume: 70,
   muted: false,
   restBreathEnabled: true,
   updatedAt: 0,
-  syncWorkerUrl: '',
-  syncCode: '',
-  syncToken: ''
+  lastBackupAt: 0,
+  backupReminderDismissedAt: 0,
+  gistToken: '',
+  gistId: ''
 };
 
 App.cloneDefaultState = function () {
   return {
     ...App.DEFAULT_STATE,
     activeDay: App.getTodayDayName(),
+    weekStartDate: App.getCurrentWeekStartIso(),
     dayOverrides: {},
     dayFinishers: {},
     dayVariantSwaps: {},
+    exerciseOverrides: {},
+    hiddenExercises: [],
+    customExercises: {},
     equipment: { ...App.DEFAULT_STATE.equipment },
     treadmill: { ...App.DEFAULT_TREADMILL },
     completedSets: {},
@@ -73,7 +106,10 @@ App.cloneDefaultState = function () {
     history: [],
     tapHistory: [],
     holdPrs: [],
-    cardioLogs: []
+    cardioLogs: [],
+    activityDates: {},
+    sessionLogs: [],
+    lastPerformance: {}
   };
 };
 
@@ -85,7 +121,14 @@ App.sanitizeImportedState = function (raw) {
   if (raw.mode === 'full' || raw.mode === 'bed') clean.mode = raw.mode;
   if ([1, 2, 3].includes(Number(raw.level))) clean.level = Number(raw.level);
   if (raw.strengthStyle === 'reps' || raw.strengthStyle === 'timed') clean.strengthStyle = raw.strengthStyle;
+  if (typeof raw.expressMode === 'boolean') clean.expressMode = raw.expressMode;
+  if (typeof raw.includeWarmup === 'boolean') clean.includeWarmup = raw.includeWarmup;
+  if (typeof raw.voiceEnabled === 'boolean') clean.voiceEnabled = raw.voiceEnabled;
+  if (typeof raw.setupExpanded === 'boolean') clean.setupExpanded = raw.setupExpanded;
   if (App.DAYS.includes(raw.activeDay)) clean.activeDay = raw.activeDay;
+  if (typeof raw.weekStartDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.weekStartDate)) {
+    clean.weekStartDate = raw.weekStartDate;
+  }
   if (['fresh', 'tired', 'tight'].includes(raw.readiness)) clean.readiness = raw.readiness;
   if (raw.theme === 'dark' || raw.theme === 'light') clean.theme = raw.theme;
   if (raw.weeklyPreset && App.WEEKLY_PRESETS[raw.weeklyPreset]) clean.weeklyPreset = raw.weeklyPreset;
@@ -105,6 +148,42 @@ App.sanitizeImportedState = function (raw) {
   if (raw.dayVariantSwaps && typeof raw.dayVariantSwaps === 'object' && !Array.isArray(raw.dayVariantSwaps)) {
     Object.entries(raw.dayVariantSwaps).forEach(([k, v]) => {
       if (Number.isInteger(Number(v)) && Number(v) >= 0) clean.dayVariantSwaps[k] = Number(v);
+    });
+  }
+  if (raw.exerciseOverrides && typeof raw.exerciseOverrides === 'object' && !Array.isArray(raw.exerciseOverrides)) {
+    Object.entries(raw.exerciseOverrides).forEach(([id, ov]) => {
+      if (ov && typeof ov === 'object') {
+        clean.exerciseOverrides[id] = {
+          sets: Number.isFinite(Number(ov.sets)) && Number(ov.sets) > 0 ? Math.min(10, Math.floor(Number(ov.sets))) : null,
+          sec: Number.isFinite(Number(ov.sec)) && Number(ov.sec) >= 10 ? Math.min(3600, Math.floor(Number(ov.sec))) : null,
+          reps: typeof ov.reps === 'string' ? ov.reps.slice(0, 40) : '',
+          note: typeof ov.note === 'string' ? ov.note.slice(0, 80) : ''
+        };
+      }
+    });
+  }
+  if (Array.isArray(raw.hiddenExercises)) {
+    clean.hiddenExercises = raw.hiddenExercises.filter(x => typeof x === 'string').slice(0, 50);
+  }
+  if (raw.customExercises && typeof raw.customExercises === 'object' && !Array.isArray(raw.customExercises)) {
+    Object.entries(raw.customExercises).forEach(([fid, list]) => {
+      if (App.FOCUSES[fid] && Array.isArray(list)) {
+        clean.customExercises[fid] = list.slice(0, 10)
+          .filter(c => c && typeof c === 'object' && typeof c.name === 'string' && c.name.trim())
+          .map((c, idx) => {
+            const rawId = typeof c.id === 'string' ? c.id.trim() : '';
+            const safeId = /^[a-zA-Z0-9_-]{1,48}$/.test(rawId) ? rawId : `custom-${fid}-${idx}`;
+            return {
+              id: safeId,
+              name: c.name.trim().slice(0, 80),
+              gearTag: typeof c.gearTag === 'string' && c.gearTag.trim() ? c.gearTag.trim().slice(0, 30) : 'Custom',
+              sets: Number.isFinite(Number(c.sets)) ? Math.max(1, Math.min(10, Math.floor(Number(c.sets)))) : 3,
+              reps: typeof c.reps === 'string' ? c.reps.trim().slice(0, 40) : '',
+              sec: Number.isFinite(Number(c.sec)) ? Math.max(10, Math.min(3600, Math.floor(Number(c.sec)))) : 40,
+              cue: typeof c.cue === 'string' && c.cue.trim() ? c.cue.trim().slice(0, 200) : 'Move smoothly with steady breathing.'
+            };
+          });
+      }
     });
   }
   if (raw.equipment && typeof raw.equipment === 'object' && !Array.isArray(raw.equipment)) {
@@ -138,14 +217,15 @@ App.sanitizeImportedState = function (raw) {
   if (typeof raw.weeklyNote === 'string') clean.weeklyNote = raw.weeklyNote;
   if (raw.noteScope === 'daily' || raw.noteScope === 'weekly') clean.noteScope = raw.noteScope;
   if (Number.isFinite(Number(raw.streak))) clean.streak = Math.max(0, Math.floor(Number(raw.streak)));
-  if (Array.isArray(raw.history)) clean.history = raw.history.slice(0, 50);
-  if (Array.isArray(raw.tapHistory)) clean.tapHistory = raw.tapHistory.slice(0, 20);
-  if (Array.isArray(raw.holdPrs)) clean.holdPrs = raw.holdPrs.slice(0, 20);
+  const validObj = x => x && typeof x === 'object' && !Array.isArray(x);
+  if (Array.isArray(raw.history)) clean.history = raw.history.filter(validObj).slice(0, 50);
+  if (Array.isArray(raw.tapHistory)) clean.tapHistory = raw.tapHistory.filter(validObj).slice(0, 20);
+  if (Array.isArray(raw.holdPrs)) clean.holdPrs = raw.holdPrs.filter(validObj).slice(0, 20);
 
   if (Array.isArray(raw.cardioLogs)) {
-    clean.cardioLogs = raw.cardioLogs.slice(0, 25);
+    clean.cardioLogs = raw.cardioLogs.filter(validObj).slice(0, 30);
   } else if (Array.isArray(raw.fitbitLogs)) {
-    clean.cardioLogs = raw.fitbitLogs.slice(0, 25).map(f => ({
+    clean.cardioLogs = raw.fitbitLogs.filter(validObj).slice(0, 30).map(f => ({
       date: f.date || '',
       type: 'treadmill',
       min: f.min || 20,
@@ -155,6 +235,21 @@ App.sanitizeImportedState = function (raw) {
     }));
   }
 
+  if (raw.activityDates && typeof raw.activityDates === 'object' && !Array.isArray(raw.activityDates)) {
+    Object.entries(raw.activityDates).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) {
+        clean.activityDates[k] = Math.max(0, Math.floor(Number(v)));
+      }
+    });
+  }
+  if (Array.isArray(raw.sessionLogs)) clean.sessionLogs = raw.sessionLogs.filter(validObj).slice(0, 40);
+  if (raw.lastPerformance && typeof raw.lastPerformance === 'object' && !Array.isArray(raw.lastPerformance)) {
+    Object.entries(raw.lastPerformance).forEach(([k, v]) => {
+      if (typeof v === 'string') clean.lastPerformance[k] = v.slice(0, 80);
+    });
+  }
+  if (Number.isFinite(Number(raw.dismissedLevelNudge))) clean.dismissedLevelNudge = Number(raw.dismissedLevelNudge);
+
   if (typeof raw.passcodeHash === 'string' && raw.passcodeHash.length > 0) {
     clean.passcodeHash = raw.passcodeHash;
   }
@@ -162,9 +257,10 @@ App.sanitizeImportedState = function (raw) {
   if (typeof raw.muted === 'boolean') clean.muted = raw.muted;
   if (typeof raw.restBreathEnabled === 'boolean') clean.restBreathEnabled = raw.restBreathEnabled;
   if (Number.isFinite(Number(raw.updatedAt))) clean.updatedAt = Number(raw.updatedAt);
-  if (typeof raw.syncWorkerUrl === 'string') clean.syncWorkerUrl = raw.syncWorkerUrl;
-  if (typeof raw.syncCode === 'string') clean.syncCode = raw.syncCode;
-  if (typeof raw.syncToken === 'string') clean.syncToken = raw.syncToken;
+  if (Number.isFinite(Number(raw.lastBackupAt))) clean.lastBackupAt = Number(raw.lastBackupAt);
+  if (Number.isFinite(Number(raw.backupReminderDismissedAt))) clean.backupReminderDismissedAt = Number(raw.backupReminderDismissedAt);
+  if (typeof raw.gistToken === 'string') clean.gistToken = raw.gistToken;
+  if (typeof raw.gistId === 'string') clean.gistId = raw.gistId;
   return clean;
 };
 
@@ -178,6 +274,7 @@ App.loadInitialState = function () {
       const migrated = App.sanitizeImportedState(savedV3);
       migrated.completedSets = {};
       migrated.activeDay = App.getTodayDayName();
+      migrated.weekStartDate = App.getCurrentWeekStartIso();
       localStorage.setItem(App.STORAGE_KEY, JSON.stringify(migrated));
       return migrated;
     }
@@ -190,31 +287,25 @@ App.state = App.loadInitialState();
 App.saveState = function () {
   App.state.updatedAt = Date.now();
   try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state)); } catch (e) {}
-  if (App.state.syncWorkerUrl && App.state.syncCode && App.pushCloudSyncDebounced) {
-    App.pushCloudSyncDebounced();
-  }
+  if (App.pushCloudSyncDebounced) App.pushCloudSyncDebounced();
+};
+
+App.recordActivityToday = function (points = 1) {
+  const iso = App.getIsoDate();
+  App.state.activityDates[iso] = (App.state.activityDates[iso] || 0) + points;
+};
+
+App.recordLastPerformance = function (exId, summary) {
+  if (!exId || !summary) return;
+  App.state.lastPerformance[exId] = String(summary).slice(0, 80);
 };
 
 // Privacy / passcode helpers
-App.isPrivateVisible = function () {
-  return !!App.privateUnlocked;
-};
-
-App.getVisibleFocusIds = function () {
-  return App.FOCUS_ORDER.filter(id => !App.FOCUSES[id].privateModule || App.isPrivateVisible());
-};
-
-App.getVisiblePresets = function () {
-  return Object.values(App.WEEKLY_PRESETS).filter(p => !p.privateModule || App.isPrivateVisible());
-};
-
-App.getVisibleFinishers = function () {
-  return Object.values(App.FINISHERS).filter(f => !f.privateModule || App.isPrivateVisible());
-};
-
-App.getVisiblePillars = function () {
-  return App.BALANCE_PILLARS.filter(p => !p.privateModule || App.isPrivateVisible());
-};
+App.isPrivateVisible = function () { return !!App.privateUnlocked; };
+App.getVisibleFocusIds = function () { return App.FOCUS_ORDER.filter(id => !App.FOCUSES[id].privateModule || App.isPrivateVisible()); };
+App.getVisiblePresets = function () { return Object.values(App.WEEKLY_PRESETS).filter(p => !p.privateModule || App.isPrivateVisible()); };
+App.getVisibleFinishers = function () { return Object.values(App.FINISHERS).filter(f => !f.privateModule || App.isPrivateVisible()); };
+App.getVisiblePillars = function () { return App.BALANCE_PILLARS.filter(p => !p.privateModule || App.isPrivateVisible()); };
 
 App.unlockPrivateModule = function (codeInput) {
   const candidateHash = App.hashPasscode((codeInput || '').trim());
@@ -223,11 +314,7 @@ App.unlockPrivateModule = function (codeInput) {
   App.privateUnlocked = true;
   return true;
 };
-
-App.lockPrivateModule = function () {
-  App.privateUnlocked = false;
-};
-
+App.lockPrivateModule = function () { App.privateUnlocked = false; };
 App.updatePasscode = function (newCode) {
   const trimmed = (newCode || '').trim();
   if (trimmed.length < 3) return false;
@@ -236,12 +323,10 @@ App.updatePasscode = function (newCode) {
   return true;
 };
 
-// Day plan & exercise helpers (automatically masks private module while locked)
+// Day plan & exercise helpers
 App.getEffectivePreset = function () {
   const rawPreset = App.WEEKLY_PRESETS[App.state.weeklyPreset] || App.WEEKLY_PRESETS.balanced;
-  if (rawPreset.privateModule && !App.isPrivateVisible()) {
-    return App.WEEKLY_PRESETS.balanced;
-  }
+  if (rawPreset.privateModule && !App.isPrivateVisible()) return App.WEEKLY_PRESETS.balanced;
   return rawPreset;
 };
 
@@ -253,11 +338,9 @@ App.getDayConfig = function (day) {
   const presetFinisherId = unlockedDay ? (unlockedDay.finisher || 'none') : (basePresetDay.finisher || 'none');
 
   let focusId = App.state.dayOverrides[day] && App.FOCUSES[App.state.dayOverrides[day]]
-    ? App.state.dayOverrides[day]
-    : presetFocusId;
+    ? App.state.dayOverrides[day] : presetFocusId;
   let finisherId = App.state.dayFinishers[day] && App.FINISHERS[App.state.dayFinishers[day]]
-    ? App.state.dayFinishers[day]
-    : presetFinisherId;
+    ? App.state.dayFinishers[day] : presetFinisherId;
 
   if (!App.isPrivateVisible()) {
     if (App.FOCUSES[focusId] && App.FOCUSES[focusId].privateModule) focusId = presetFocusId;
@@ -265,50 +348,96 @@ App.getDayConfig = function (day) {
   }
 
   return {
-    day,
-    focusId,
-    focus: App.FOCUSES[focusId] || App.FOCUSES.recovery,
-    finisherId,
-    finisher: App.FINISHERS[finisherId] || App.FINISHERS.none,
-    presetFocusId,
-    presetFinisherId,
+    day, focusId, focus: App.FOCUSES[focusId] || App.FOCUSES.recovery,
+    finisherId, finisher: App.FINISHERS[finisherId] || App.FINISHERS.none,
+    presetFocusId, presetFinisherId,
     isFocusOverridden: focusId !== presetFocusId,
     isFinisherOverridden: finisherId !== presetFinisherId
   };
 };
 
-App.getDayExercises = function (day) {
+// Convert user-added custom exercise into standard exercise shape
+App.wrapCustomExercise = function (c) {
+  const sets = Math.max(1, Math.min(10, Number(c.sets) || 3));
+  const sec = Math.max(10, Math.min(3600, Number(c.sec) || 40));
+  const repsArr = c.reps ? [c.reps, c.reps, c.reps] : null;
+  return {
+    id: c.id,
+    isCustom: true,
+    isStrength: !!repsArr,
+    variants: [
+      {
+        mode: 'full', requires: [], gearTag: c.gearTag || 'Custom',
+        name: c.name, sets: [sets, sets, sets], reps: repsArr, sec: [sec, sec, sec],
+        estRepSec: Math.min(60, sec), tool: 'timer', diagram: 'core',
+        cue: c.cue || 'Move smoothly with steady breathing.',
+        steps: [c.cue || 'Perform with clean control and steady breathing.']
+      },
+      {
+        mode: 'bed', requires: [], gearTag: 'Custom',
+        name: c.name, sets: [sets, sets, sets], reps: repsArr, sec: [sec, sec, sec],
+        estRepSec: Math.min(60, sec), tool: 'timer', diagram: 'core',
+        cue: c.cue || 'Move smoothly with steady breathing.',
+        steps: [c.cue || 'Perform with clean control and steady breathing.']
+      }
+    ]
+  };
+};
+
+App.getDayExercises = function (day, includeHidden = false) {
   const cfg = App.getDayConfig(day);
-  const base = (App.FOCUS_EXERCISES[cfg.focusId] || []).slice();
-  if (cfg.finisherId && cfg.finisherId !== 'none' && App.FINISHER_EXERCISES[cfg.finisherId]) {
-    base.push(App.FINISHER_EXERCISES[cfg.finisherId]);
+  const builtIn = (App.FOCUS_EXERCISES[cfg.focusId] || []).slice();
+  const customs = ((App.state.customExercises && App.state.customExercises[cfg.focusId]) || []).map(App.wrapCustomExercise);
+  let list = [...builtIn, ...customs];
+
+  if (!includeHidden && Array.isArray(App.state.hiddenExercises) && App.state.hiddenExercises.length) {
+    const visible = list.filter(ex => !App.state.hiddenExercises.includes(ex.id));
+    if (visible.length) list = visible;
   }
-  return base;
+
+  // Express 10-Min Quick Win Mode: top 2 core moves, no finisher (bypassed when includeHidden=true for editing/restore)
+  if (App.state.expressMode && !includeHidden) {
+    return list.slice(0, Math.min(2, list.length));
+  }
+
+  if (cfg.finisherId && cfg.finisherId !== 'none' && App.FINISHER_EXERCISES[cfg.finisherId]) {
+    const finEx = App.FINISHER_EXERCISES[cfg.finisherId];
+    if (includeHidden || !App.state.hiddenExercises.includes(finEx.id)) {
+      list.push(finEx);
+    }
+  }
+  return list;
 };
 
-App.getSetKey = function (day, exId) {
-  return `${day}:${exId}`;
+App.getHiddenCountForDay = function (day) {
+  const all = App.getDayExercises(day, true);
+  return all.filter(ex => App.state.hiddenExercises.includes(ex.id)).length;
 };
 
-// Non-destructive set array reader (preserves completed checkmarks when Level/Readiness resizes target sets)
+App.getSetKey = function (day, exId) { return `${day}:${exId}`; };
+
 App.getSetArray = function (day, exId, totalSets) {
   const existing = App.state.completedSets[App.getSetKey(day, exId)];
   return Array.from({ length: totalSets }, (_, i) => !!(Array.isArray(existing) && existing[i]));
 };
 
 App.getRestDuration = function () {
+  if (App.state.expressMode) return 20;
   return App.state.level === 3 ? 20 : 30;
 };
 
 App.getTargetSets = function (ex, day = null) {
   const v = App.resolveVariant(ex, day);
-  const base = (v.sets && v.sets[App.state.level - 1]) || 3;
-  return App.state.readiness === 'tired' ? Math.max(1, base - 1) : base;
+  let base = (v.sets && v.sets[App.state.level - 1]) || 3;
+  if (App.state.expressMode) base = Math.min(2, base);
+  if (App.state.readiness === 'tired') base = Math.max(1, base - 1);
+  return base;
 };
 
 App.getTargetSec = function (ex, day = null) {
   const v = App.resolveVariant(ex, day);
-  const base = (v.sec && v.sec[App.state.level - 1]) || 30;
+  let base = (v.sec && v.sec[App.state.level - 1]) || 30;
+  if (App.state.expressMode && base > 360) base = 360;
   if (App.state.readiness === 'tight' && (ex.bothHands || v.tool === 'pacer' || v.tool === 'tapLab')) {
     return Math.max(15, Math.round(base * 0.75));
   }
@@ -348,7 +477,7 @@ App.formatShortDur = function (sec) {
 App.estimateDayMinutes = function (day) {
   const exercises = App.getDayExercises(day);
   const restSec = App.getRestDuration();
-  let totalSec = 0;
+  let totalSec = App.state.includeWarmup ? 120 : 0;
   let totalSets = 0;
 
   exercises.forEach(ex => {
@@ -360,28 +489,90 @@ App.estimateDayMinutes = function (day) {
   });
 
   if (totalSets > 1) totalSec += (totalSets - 1) * restSec;
-  if (exercises.length > 1) totalSec += exercises.length * 20;
+  if (exercises.length > 1) totalSec += exercises.length * 15;
   return Math.max(5, Math.round(totalSec / 60));
 };
 
 App.getDayCompletion = function (day) {
   const exercises = App.getDayExercises(day);
   let completedEx = 0;
+  let completedSetsCount = 0;
+  let totalSetsCount = 0;
   let anySetDone = false;
 
   exercises.forEach(ex => {
     const target = App.getTargetSets(ex, day);
     const arr = App.getSetArray(day, ex.id, target);
-    if (arr.some(Boolean)) anySetDone = true;
+    const doneInEx = arr.filter(Boolean).length;
+    completedSetsCount += doneInEx;
+    totalSetsCount += target;
+    if (doneInEx > 0) anySetDone = true;
     if (arr.length >= target && arr.every(Boolean)) completedEx++;
   });
 
   return {
     totalEx: exercises.length,
     completedEx,
+    completedSetsCount,
+    totalSetsCount,
     anySetDone,
     allDone: exercises.length > 0 && completedEx === exercises.length
   };
+};
+
+App.isExercisePrivate = function (exId, day = null) {
+  if (exId && (exId.startsWith('dex-') || exId === 'fin-dexterity')) return true;
+  const dexCustoms = (App.state.customExercises && App.state.customExercises.dexterity) || [];
+  if (exId && dexCustoms.some(c => c.id === exId)) return true;
+  if (day) {
+    const cfg = App.getDayConfig(day);
+    if (cfg && cfg.focusId === 'dexterity') return true;
+  }
+  return false;
+};
+
+App.hasAnyCompletedSet = function () {
+  return Object.values(App.state.completedSets || {}).some(arr => Array.isArray(arr) && arr.some(Boolean));
+};
+
+App.hasMeaningfulLocalData = function () {
+  return App.hasAnyCompletedSet()
+    || (App.state.history || []).length > 0
+    || (App.state.cardioLogs || []).length > 0
+    || (App.state.holdPrs || []).length > 0
+    || (App.state.sessionLogs || []).length > 0
+    || Object.keys(App.state.activityDates || {}).length > 0;
+};
+
+App.syncWeekStartIfClean = function () {
+  const curMonday = App.getCurrentWeekStartIso();
+  if (App.state.weekStartDate && App.state.weekStartDate < curMonday && !App.hasAnyCompletedSet()) {
+    App.state.weekStartDate = curMonday;
+    try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state)); } catch (e) {}
+  }
+};
+
+// Detect if current week rolled over past state.weekStartDate while prior checkmarks remain
+App.needsWeekRollover = function () {
+  const curMonday = App.getCurrentWeekStartIso();
+  if (!App.state.weekStartDate || App.state.weekStartDate >= curMonday) return false;
+  return App.hasAnyCompletedSet();
+};
+
+// Check whether user looks ready to level up
+App.getProgressionNudge = function () {
+  const lv = App.state.level;
+  if (lv >= 3 || App.state.dismissedLevelNudge === lv) return null;
+  const recentAtLv = (App.state.sessionLogs || []).filter(s => (Number(s.level) || 1) === lv).slice(0, 5);
+  const recentEasy = recentAtLv.filter(s => s.rpe === 'easy').length;
+  const strongWeeksAtLevel = (App.state.history || []).slice(0, 3).filter(h => Number(h.level) === lv && Number(h.activeDays) >= 4).length;
+  if (recentEasy >= 3) {
+    return `Your last ${recentEasy} sessions at Lv.${lv} felt Easy — ready to try Lv.${lv + 1} (${lv === 1 ? 'Building' : 'Sustained'})?`;
+  }
+  if (strongWeeksAtLevel >= 2) {
+    return `You crushed ${strongWeeksAtLevel} strong weeks at Lv.${lv} — ready to step up to Lv.${lv + 1}?`;
+  }
+  return null;
 };
 
 App.getWeeklyBalance = function () {
@@ -416,11 +607,9 @@ App.getWeeklyBalance = function () {
 
   const missing = pillars.filter(p => scheduled[p.id] === 0).map(p => p.label);
   const overrideCount = dayConfigs.filter(c => c.isFocusOverridden || c.isFinisherOverridden).length;
-
   return { pillars, scheduled, completed, warnings, missing, overrideCount };
 };
 
-// Personal Bests summary stats across Cardio, Music Boxing, Treadmill & Hold PRs
 App.getPersonalBests = function () {
   const logs = App.state.cardioLogs || [];
   let totalCardioMin = 0;

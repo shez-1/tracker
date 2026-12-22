@@ -1,14 +1,14 @@
-// Backup JSON Export/Import, Zero-Setup STAM1: Sync Codes (credentials stripped), and Optional Cloud Worker Endpoint
+// Phone Share Sheet Backup (Google Drive / Files), JSON Export/Import, Zero-Setup STAM1: Codes & Private GitHub Gist Auto-Backup
 window.App = window.App || {};
 
 App._syncDebounce = null;
+App.GIST_FILENAME = 'home-fitness-tracker-state.json';
 
 App.getExportableState = function () {
   const copy = { ...App.state };
-  // Never leak Bearer tokens or cloud endpoint secrets into portable exports/sync codes
-  delete copy.syncToken;
-  delete copy.syncWorkerUrl;
-  delete copy.syncCode;
+  // Never leak tokens into portable exports or sync codes
+  delete copy.gistToken;
+  delete copy.gistId;
   return copy;
 };
 
@@ -21,6 +21,10 @@ App.syncAudioControlsUI = function () {
   if (mute) mute.textContent = App.state.muted ? '🔇' : '🔊';
   const breath = document.getElementById('restBreathToggle');
   if (breath) breath.checked = App.state.restBreathEnabled !== false;
+  const voice = document.getElementById('voiceCoachToggle');
+  if (voice) voice.checked = App.state.voiceEnabled !== false;
+  const wu = document.getElementById('includeWarmupToggle');
+  if (wu) wu.checked = !!App.state.includeWarmup;
 };
 
 App.setBackupFeedback = function (msg, isError = false) {
@@ -31,15 +35,83 @@ App.setBackupFeedback = function (msg, isError = false) {
   el.classList.remove('hidden');
 };
 
+App.setSyncFeedback = function (msg, isError = false) {
+  const el = document.getElementById('syncModalFeedback');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `text-xs font-medium ${isError ? 'text-rose-500' : 'text-sage-500'}`;
+};
+
+App.markBackedUpNow = function () {
+  App.state.lastBackupAt = Date.now();
+  try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state)); } catch (e) {}
+  App.renderLastBackupLabel();
+  if (App.renderBanners) App.renderBanners();
+};
+
+App.renderLastBackupLabel = function () {
+  const el = document.getElementById('lastBackupLabel');
+  if (!el) return;
+  if (App.hasCloudSync()) {
+    const ts = App.state.lastBackupAt ? new Date(App.state.lastBackupAt).toLocaleString() : 'Active';
+    el.textContent = `Auto-backup via Private GitHub Gist (${ts})`;
+    return;
+  }
+  if (!App.state.lastBackupAt) {
+    el.textContent = 'Not backed up yet — save to Google Drive / Files or turn on GitHub Gist below.';
+    return;
+  }
+  const days = Math.floor((Date.now() - App.state.lastBackupAt) / 86400000);
+  const when = days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`;
+  el.textContent = `Last manual backup: ${when} (${new Date(App.state.lastBackupAt).toLocaleDateString()})`;
+};
+
+App.buildBackupBlobAndFilename = function () {
+  const filename = `fitness-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const jsonStr = JSON.stringify(App.getExportableState(), null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  return { filename, blob };
+};
+
+// Phone-first: opens native iOS / Android Share Sheet (Google Drive, Files, iCloud, Email); falls back to file download on desktop
+App.shareBackupToDrive = async function () {
+  const { filename, blob } = App.buildBackupBlobAndFilename();
+  try {
+    if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+      const file = new File([blob], filename, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Home Fitness Tracker Backup',
+          text: 'Save to Google Drive or Files to back up your workout logs.'
+        });
+        App.markBackedUpNow();
+        App.setBackupFeedback('Backup shared! Save it to Google Drive or Files.');
+        App.setSyncFeedback('Backup shared to your device / Drive ✓');
+        if (App.showToast) App.showToast('Backup saved ✓');
+        App.playPing();
+        return;
+      }
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return; // User closed share sheet
+  }
+  // Desktop / unsupported browser fallback: direct .json download
+  App.exportBackupJSON();
+};
+
 App.exportBackupJSON = function () {
-  const blob = new Blob([JSON.stringify(App.getExportableState(), null, 2)], { type: 'application/json' });
+  const { filename, blob } = App.buildBackupBlobAndFilename();
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `fitness-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  App.setBackupFeedback('Exported backup JSON file (sync credentials excluded).');
+  App.markBackedUpNow();
+  App.setBackupFeedback(`Downloaded ${filename} — save it to Google Drive or Files.`);
+  App.setSyncFeedback(`Downloaded ${filename} ✓`);
+  if (App.showToast) App.showToast('Backup file downloaded ✓');
 };
 
 App.importBackupJSON = function (e) {
@@ -52,19 +124,22 @@ App.importBackupJSON = function (e) {
       const clean = App.sanitizeImportedState(parsed);
       App.state = {
         ...clean,
-        syncWorkerUrl: clean.syncWorkerUrl || App.state.syncWorkerUrl,
-        syncCode: clean.syncCode || App.state.syncCode,
-        syncToken: clean.syncToken || App.state.syncToken
+        gistToken: App.state.gistToken,
+        gistId: App.state.gistId
       };
       App.saveState();
       App.applyTheme();
       App.syncAudioControlsUI();
       App.updatePresetsForLevel();
       App.renderAll();
+      App.renderLastBackupLabel();
       App.playChime();
-      App.setBackupFeedback('Backup imported successfully!');
+      App.setBackupFeedback('Backup restored successfully!');
+      App.setSyncFeedback('Backup restored successfully!');
+      if (App.showToast) App.showToast('Backup restored ✓');
     } catch (err) {
-      App.setBackupFeedback(`Import failed: ${err.message}`, true);
+      App.setBackupFeedback(`Restore failed: ${err.message}`, true);
+      App.setSyncFeedback(`Restore failed: ${err.message}`, true);
     } finally {
       e.target.value = '';
     }
@@ -72,13 +147,7 @@ App.importBackupJSON = function (e) {
   reader.readAsText(file);
 };
 
-App.setSyncFeedback = function (msg, isError = false) {
-  const el = document.getElementById('syncModalFeedback');
-  if (!el) return;
-  el.textContent = msg;
-  el.className = `text-xs font-medium ${isError ? 'text-rose-500' : 'text-sage-500'}`;
-};
-
+// ---------------- INSTANT SYNC CODE (STAM1:) ----------------
 App.encodeSyncSnapshot = function () {
   const payload = { v: 2, updatedAt: Date.now(), state: App.getExportableState() };
   const json = JSON.stringify(payload);
@@ -119,16 +188,17 @@ App.applySyncSnapshotCode = function () {
     const clean = App.sanitizeImportedState(parsed.state);
     App.state = {
       ...clean,
-      syncWorkerUrl: App.state.syncWorkerUrl,
-      syncCode: App.state.syncCode,
-      syncToken: App.state.syncToken,
+      gistToken: App.state.gistToken,
+      gistId: App.state.gistId,
       updatedAt: parsed.updatedAt || Date.now()
     };
-    localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
+    App.syncWeekStartIfClean();
+    App.saveState();
     App.applyTheme();
     App.syncAudioControlsUI();
     App.updatePresetsForLevel();
     App.renderAll();
+    App.renderLastBackupLabel();
     App.playChime();
     App.setSyncFeedback('Applied progress from sync code!');
   } catch (err) {
@@ -136,126 +206,240 @@ App.applySyncSnapshotCode = function () {
   }
 };
 
-App.getCustomSyncUrl = function () {
-  const base = (App.state.syncWorkerUrl || '').trim().replace(/\/+$/, '');
-  const key = (App.state.syncCode || '').trim();
-  if (!base || !key) return null;
-  return `${base}/sync/${encodeURIComponent(key)}`;
+App.hasCloudSync = function () {
+  return !!(App.state.gistToken && App.state.gistId);
 };
 
 App.updateSyncBadge = function () {
   const dot = document.getElementById('syncStatusDot');
   const lbl = document.getElementById('syncStatusLabel');
   if (!dot || !lbl) return;
-  if (App.state.syncWorkerUrl && App.state.syncCode) {
+  if (App.hasCloudSync()) {
     dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
     lbl.textContent = 'Synced';
   } else {
     dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-    lbl.textContent = 'Sync';
+    lbl.textContent = 'Menu';
   }
 };
 
 App.openSyncModal = function () {
-  document.getElementById('snapshotCodeInput').value = '';
-  document.getElementById('syncWorkerUrlInput').value = App.state.syncWorkerUrl || '';
-  document.getElementById('syncCodeInput').value = App.state.syncCode || '';
-  document.getElementById('syncTokenInput').value = App.state.syncToken || '';
+  const sc = document.getElementById('snapshotCodeInput');
+  if (sc) sc.value = '';
+  const gt = document.getElementById('gistTokenInput');
+  if (gt) gt.value = App.state.gistToken || '';
+  const gi = document.getElementById('gistIdInput');
+  if (gi) gi.value = App.state.gistId || '';
+  App.renderLastBackupLabel();
   App.setSyncFeedback('');
   App.openModal('syncModal');
 };
 
-App.generateRandomSyncCode = function () {
-  document.getElementById('syncCodeInput').value = `FIT-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-};
-
-App.saveAndConnectSync = async function () {
-  const url = (document.getElementById('syncWorkerUrlInput').value || '').trim().replace(/\/+$/, '');
-  const code = (document.getElementById('syncCodeInput').value || '').trim().toUpperCase();
-  const token = (document.getElementById('syncTokenInput').value || '').trim();
-  if (!url || !code) {
-    App.setSyncFeedback('Enter both a Worker URL and Sync Key (or use Instant Sync Code above).', true);
+// ---------------- GITHUB GIST AUTO-BACKUP (Free, Private, Zero Server) ----------------
+App.saveAndConnectGist = async function () {
+  const token = (document.getElementById('gistTokenInput')?.value || '').trim();
+  const gistId = (document.getElementById('gistIdInput')?.value || '').trim();
+  if (!token) {
+    App.setSyncFeedback('Paste a GitHub Personal Access Token with "gist" scope first.', true);
     return;
   }
-  App.state.syncWorkerUrl = url;
-  App.state.syncCode = code;
-  App.state.syncToken = token;
-  App.saveState();
-  App.updateSyncBadge();
-  await App.pushCloudSyncNow();
+
+  // Case 1: No Gist ID provided -> create a brand-new private ("secret") Gist
+  if (!gistId) {
+    try {
+      const res = await fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: 'Home Fitness & Stamina Tracker Backup',
+          public: false,
+          files: {
+            [App.GIST_FILENAME]: {
+              content: JSON.stringify({ version: 2, updatedAt: Date.now(), state: App.getExportableState() })
+            }
+          }
+        })
+      });
+      if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+      const created = await res.json();
+      App.state.gistToken = token;
+      App.state.gistId = created.id;
+      const gi = document.getElementById('gistIdInput');
+      if (gi) gi.value = created.id;
+      App.markBackedUpNow();
+      App.updateSyncBadge();
+      App.setSyncFeedback(`Connected! Private Gist created (${created.id}). Save this ID & token if you ever switch phones.`);
+      App.playChime();
+      return;
+    } catch (e) {
+      App.setSyncFeedback(`Gist setup failed: ${e.message}`, true);
+      return;
+    }
+  }
+
+  // Case 2: Existing Gist ID provided -> fetch remote FIRST so a new/empty phone NEVER overwrites an existing backup!
+  try {
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
+      method: 'GET',
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json'
+      }
+    });
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status} — check Token & Gist ID`);
+    const gist = await res.json();
+    const file = gist.files && gist.files[App.GIST_FILENAME];
+
+    App.state.gistToken = token;
+    App.state.gistId = gistId;
+
+    if (file && file.content) {
+      const remote = JSON.parse(file.content);
+      const remoteState = remote.state || remote;
+      const localTs = Number(App.state.updatedAt || 0);
+      const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
+      const localEmpty = !App.hasMeaningfulLocalData();
+
+      if (localEmpty || (remoteTs && remoteTs >= localTs)) {
+        const clean = App.sanitizeImportedState(remoteState);
+        App.state = {
+          ...clean,
+          gistToken: token,
+          gistId: gistId,
+          updatedAt: remoteTs || Date.now(),
+          lastBackupAt: Date.now()
+        };
+        App.syncWeekStartIfClean();
+        localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
+        App.applyTheme();
+        App.syncAudioControlsUI();
+        App.updatePresetsForLevel();
+        App.updateSyncBadge();
+        App.renderAll();
+        App.renderLastBackupLabel();
+        App.playChime();
+        App.setSyncFeedback(`Connected & restored your backup from Gist (${new Date().toLocaleTimeString()})!`);
+        return;
+      }
+    }
+
+    // Local has newer real progress than remote (or Gist file didn't exist yet) -> push local safely
+    localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
+    App.updateSyncBadge();
+    await App.pushGistSyncNow();
+  } catch (e) {
+    App.setSyncFeedback(`Gist connection failed: ${e.message}`, true);
+  }
 };
 
-App.disconnectCloudSync = function () {
-  App.state.syncWorkerUrl = '';
-  App.state.syncCode = '';
-  App.state.syncToken = '';
+App.disconnectGistSync = function () {
+  App.state.gistToken = '';
+  App.state.gistId = '';
   App.saveState();
   App.updateSyncBadge();
-  App.setSyncFeedback('Cleared cloud endpoint settings.');
+  App.renderLastBackupLabel();
+  if (App.renderBanners) App.renderBanners();
+  const gt = document.getElementById('gistTokenInput');
+  if (gt) gt.value = '';
+  const gi = document.getElementById('gistIdInput');
+  if (gi) gi.value = '';
+  App.setSyncFeedback('Disconnected GitHub Gist auto-backup.');
 };
 
 App.pushCloudSyncDebounced = function () {
+  if (!App.hasCloudSync()) return;
   clearTimeout(App._syncDebounce);
-  App._syncDebounce = setTimeout(App.pushCloudSyncNow, 1200);
+  App._syncDebounce = setTimeout(() => {
+    if (App.state.gistToken && App.state.gistId) App.pushGistSyncNow();
+  }, 1400);
 };
 
-App.pushCloudSyncNow = async function () {
-  const url = App.getCustomSyncUrl();
-  if (!url) return;
+App.pushGistSyncNow = async function () {
+  if (!App.state.gistToken || !App.state.gistId) return;
   try {
-    const res = await fetch(url, {
-      method: 'PUT',
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(App.state.gistId)}`, {
+      method: 'PATCH',
       headers: {
-        'Content-Type': 'application/json',
-        ...(App.state.syncToken ? { Authorization: `Bearer ${App.state.syncToken}` } : {})
+        Authorization: `Bearer ${App.state.gistToken}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ version: 2, updatedAt: App.state.updatedAt || Date.now(), state: App.getExportableState() })
+      body: JSON.stringify({
+        files: {
+          [App.GIST_FILENAME]: {
+            content: JSON.stringify({ version: 2, updatedAt: App.state.updatedAt || Date.now(), state: App.getExportableState() })
+          }
+        }
+      })
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    App.setSyncFeedback(`Pushed to cloud (${new Date().toLocaleTimeString()}).`);
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    App.markBackedUpNow();
+    App.setSyncFeedback(`Auto-saved to private Gist (${new Date().toLocaleTimeString()}).`);
   } catch (e) {
-    App.setSyncFeedback(`Push failed: ${e.message}`, true);
+    App.setSyncFeedback(`Gist save failed: ${e.message}`, true);
   }
 };
 
-App.pullCloudSyncNow = async function () {
-  const url = App.getCustomSyncUrl();
-  if (!url) {
-    App.setSyncFeedback('Configure a Worker URL & Sync Key first, or use Instant Sync Code above.', true);
+App.pullGistSyncNow = async function (isAutoPull = false) {
+  const token = isAutoPull
+    ? (App.state.gistToken || '')
+    : ((document.getElementById('gistTokenInput')?.value || '').trim() || App.state.gistToken || '');
+  const gistId = isAutoPull
+    ? (App.state.gistId || '')
+    : ((document.getElementById('gistIdInput')?.value || '').trim() || App.state.gistId || '');
+  if (!token || !gistId) {
+    if (!isAutoPull) App.setSyncFeedback('Enter your GitHub Token & Gist ID first.', true);
     return;
   }
   try {
-    const res = await fetch(url, {
+    const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
       method: 'GET',
       cache: 'no-store',
-      headers: App.state.syncToken ? { Authorization: `Bearer ${App.state.syncToken}` } : {}
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json'
+      }
     });
-    if (res.status === 404) { App.setSyncFeedback('No cloud snapshot found for that key yet.', true); return; }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const remote = await res.json();
+    if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    const gist = await res.json();
+    const file = gist.files && gist.files[App.GIST_FILENAME];
+    if (!file || !file.content) throw new Error('Backup file missing in Gist');
+    const remote = JSON.parse(file.content);
     const remoteState = remote.state || remote;
     const localTs = Number(App.state.updatedAt || 0);
     const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
-    if (localTs && remoteTs && remoteTs < localTs) {
+    const localEmpty = !App.hasMeaningfulLocalData();
+
+    // On automatic reload pull, skip if remote is not strictly newer (avoids wiping notes or disrupting UI)
+    if (isAutoPull && localTs && remoteTs && remoteTs <= localTs) return;
+    if (!isAutoPull && !localEmpty && localTs && remoteTs && remoteTs < localTs) {
       App.setSyncFeedback('Local progress is newer; kept local data.');
       return;
     }
+
     const clean = App.sanitizeImportedState(remoteState);
     App.state = {
       ...clean,
-      syncWorkerUrl: App.state.syncWorkerUrl,
-      syncCode: App.state.syncCode,
-      syncToken: App.state.syncToken,
-      updatedAt: remoteTs || Date.now()
+      gistToken: token,
+      gistId: gistId,
+      updatedAt: remoteTs || Date.now(),
+      lastBackupAt: Date.now()
     };
+    App.syncWeekStartIfClean();
     localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
     App.applyTheme();
     App.syncAudioControlsUI();
     App.updatePresetsForLevel();
     App.updateSyncBadge();
     App.renderAll();
-    App.setSyncFeedback(`Pulled latest progress (${new Date().toLocaleTimeString()})!`);
+    App.renderLastBackupLabel();
+    if (!isAutoPull) App.setSyncFeedback(`Restored latest progress from Gist (${new Date().toLocaleTimeString()})!`);
   } catch (e) {
-    App.setSyncFeedback(`Pull failed: ${e.message}`, true);
+    if (!isAutoPull) App.setSyncFeedback(`Gist restore failed: ${e.message}`, true);
   }
 };

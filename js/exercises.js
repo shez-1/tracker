@@ -152,6 +152,10 @@ App.FOCUS_EXERCISES = {
           name: 'Tabletop Mini-Cycle Arm Endurance',
           sets: [3, 3, 4], sec: [45, 60, 75], estRepSec: 45,
           tool: 'cardio', cardioType: 'cycle-arms', diagram: 'cycle',
+          subPhases: [
+            { ratio: 0.5, label: '⏩ Crank Forward (Steady Pace)', tone: 'work' },
+            { ratio: 0.5, label: '⏪ Reverse Crank (Rear Shoulders)', tone: 'alt' }
+          ],
           cue: 'Place your mini pedal exerciser on a sturdy table; crank forward for half the set, reverse at the 50% ping.',
           steps: [
             'Set light-to-moderate tension on the knob so your shoulders burn smoothly without jerking.',
@@ -460,6 +464,10 @@ App.FOCUS_EXERCISES = {
           name: 'Beginner Walk / Jog Intervals (1m Jog / 2m Walk)',
           sets: [2, 3, 4], sec: [180, 180, 180], estRepSec: 180,
           tool: 'cardio', cardioType: 'treadmill', diagram: 'treadmill',
+          subPhases: [
+            { sec: 60, label: '🏃 Beginner Jog @ {jogSpeed} {unit}', tone: 'work' },
+            { sec: 120, label: '🚶 Recovery Walk @ {walkSpeed} {unit}', tone: 'rest' }
+          ],
           cue: '1 min light beginner jog at {jogSpeed} {unit}, followed by 2 min recovery walk at {walkSpeed} {unit}.',
           steps: [
             'Keep your jog stride short, light, and relaxed—never sprint all-out as a beginner.',
@@ -471,6 +479,10 @@ App.FOCUS_EXERCISES = {
           name: 'Mini-Cycle Speed Surge Intervals (30s Fast / 30s Easy)',
           sets: [3, 4, 5], sec: [60, 60, 60], estRepSec: 60,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
+          subPhases: [
+            { ratio: 0.5, label: '⚡ Fast Spin Surge', tone: 'work' },
+            { ratio: 0.5, label: '🚴 Easy Recovery Cruise', tone: 'rest' }
+          ],
           cue: 'Pedal briskly until the 50% ping, then cruise smoothly for the second half of the minute.',
           steps: [
             'Keep tension low enough for smooth fast spinning without bouncing.',
@@ -653,6 +665,10 @@ App.FOCUS_EXERCISES = {
           name: '6 kg Kettlebell Suitcase March (Anti-Lean Core)',
           sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', diagram: 'kettlebell',
+          subPhases: [
+            { ratio: 0.5, label: '✋ Left Hand Hold — Tall Posture', tone: 'work' },
+            { ratio: 0.5, label: '✋ Right Hand Hold — Tall Posture', tone: 'alt' }
+          ],
           cue: 'Hold the 6 kg KB in ONE hand like a suitcase; march slowly in place without leaning sideways (switch at 50%).',
           steps: [
             'Keep shoulders completely level—your opposite oblique works hard to stop you tipping.',
@@ -900,6 +916,10 @@ App.FOCUS_EXERCISES = {
           name: 'Treadmill Brisk Walk / Jog Opener',
           sets: [1, 1, 1], sec: [360, 480, 600], estRepSec: 360,
           tool: 'cardio', cardioType: 'treadmill', diagram: 'treadmill',
+          subPhases: [
+            { sec: 120, label: '🚶 Brisk Walk @ {inclineWalkSpeed} {unit}', tone: 'rest' },
+            { sec: 60, label: '🏃 Beginner Jog @ {jogSpeed} {unit}', tone: 'work' }
+          ],
           cue: 'Alternate 2 min brisk walk ({inclineWalkSpeed} {unit}) and 1 min beginner jog ({jogSpeed} {unit}).',
           steps: [
             'Builds heat smoothly before jumping into kettlebell and band work.',
@@ -989,6 +1009,10 @@ App.FOCUS_EXERCISES = {
           name: 'Superset: Banded Rows + Step Incline Push-Ups',
           sets: [3, 3, 4], reps: ['8 rows + 8 push-ups', '10 + 10', '12 + 12'], sec: [45, 55, 65], estRepSec: 45,
           tool: 'timer', diagram: 'bands',
+          subPhases: [
+            { ratio: 0.5, label: '💪 Clip-On Band Rows', tone: 'work' },
+            { ratio: 0.5, label: '🪜 Step Incline Push-Ups', tone: 'alt' }
+          ],
           cue: 'Row the clipped bands until the 50% ping (or target reps), then drop straight into step incline push-ups.',
           steps: [
             'Pairs upper-back pulling with chest/arm pushing for balanced strength.',
@@ -1298,6 +1322,10 @@ App.FINISHER_EXERCISES = {
         name: 'Finisher: Plank + Dead Bug Combo',
         sets: [2, 2, 3], sec: [40, 50, 60], estRepSec: 40,
         tool: 'timer', diagram: 'plank',
+        subPhases: [
+          { ratio: 0.5, label: '🧱 Forearm Plank Hold', tone: 'work' },
+          { ratio: 0.5, label: '🎯 Slow Dead Bugs', tone: 'alt' }
+        ],
         cue: 'Hold a clean forearm plank until the 50% ping, then flip smoothly onto your back for slow dead bugs.',
         steps: [
           'Locks in core stability in under 4 minutes.',
@@ -1440,7 +1468,33 @@ App.getCompatibleVariants = function (ex) {
   return [fullVariants[fullVariants.length - 1] || variants[0]];
 };
 
-// Pick the active variant (respecting Location Mode, Readiness, Equipment, and per-day quick swap)
+// Resolve concrete sub-phase intervals for an exercise given its total duration
+App.resolveSubPhases = function (v, totalSec) {
+  if (!v || !Array.isArray(v.subPhases) || !v.subPhases.length || totalSec < 10) return [];
+  const out = [];
+  const usesRatio = v.subPhases.some(p => typeof p.ratio === 'number');
+  if (usesRatio) {
+    let cursor = 0;
+    v.subPhases.forEach((p, idx) => {
+      const dur = idx === v.subPhases.length - 1 ? Math.max(1, totalSec - cursor) : Math.max(1, Math.round(totalSec * (p.ratio || 0.5)));
+      out.push({ start: cursor, end: cursor + dur, label: App.formatCue(p.label), tone: p.tone || 'work' });
+      cursor += dur;
+    });
+  } else {
+    let cursor = 0;
+    let i = 0;
+    while (cursor < totalSec) {
+      const p = v.subPhases[i % v.subPhases.length];
+      const dur = Math.min(totalSec - cursor, p.sec || 60);
+      out.push({ start: cursor, end: cursor + dur, label: App.formatCue(p.label), tone: p.tone || 'work' });
+      cursor += dur;
+      i++;
+    }
+  }
+  return out;
+};
+
+// Pick the active variant (respecting Location Mode, Readiness, Equipment, quick swap, and user overrides)
 App.resolveVariant = function (ex, day = null) {
   const s = App.state;
   const targetDay = day || s.activeDay;
@@ -1455,14 +1509,26 @@ App.resolveVariant = function (ex, day = null) {
   const fullVariants = variants.filter(v => v.mode === 'full');
   const firstFull = fullVariants[0];
   const hasGear = (v) => (v.requires || []).every(req => s.equipment && s.equipment[req] !== false);
+  const ov = (s.exerciseOverrides && s.exerciseOverrides[ex.id]) || null;
 
-  return {
+  const resolved = {
     ...chosen,
-    name: App.formatCue(chosen.name),
+    name: App.formatCue((ov && ov.name) || chosen.name),
     gearTag: App.formatCue(chosen.gearTag || ''),
+    personalNote: (ov && ov.note) || '',
     swappedForWrist: !isBed && !!(isTight && firstFull && hasGear(firstFull) && firstFull.highWristImpact && chosen !== firstFull),
     swappedForGear: !isBed && !!(firstFull && !hasGear(firstFull) && chosen !== firstFull),
     canSwap: compatible.length > 1,
     manualSwapped: (swapIdx % compatible.length) !== 0
   };
+  if (ov && Number.isFinite(Number(ov.sets)) && Number(ov.sets) > 0) {
+    resolved.sets = [Number(ov.sets), Number(ov.sets), Number(ov.sets)];
+  }
+  if (ov && Number.isFinite(Number(ov.sec)) && Number(ov.sec) >= 10) {
+    resolved.sec = [Number(ov.sec), Number(ov.sec), Number(ov.sec)];
+  }
+  if (ov && typeof ov.reps === 'string' && ov.reps.trim()) {
+    resolved.reps = [ov.reps.trim(), ov.reps.trim(), ov.reps.trim()];
+  }
+  return resolved;
 };
