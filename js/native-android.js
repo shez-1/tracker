@@ -25,6 +25,19 @@ App.getNativePlugin = function (name) {
 
 App.initNativeAndroid = async function () {
   if (!App.isNativeAndroid()) return;
+
+  // Pixel hardware swipe-back: close any open modal, dropdown, or Workout Player before minimizing
+  const capPlugin = App.getNativePlugin('App');
+  if (capPlugin && capPlugin.addListener) {
+    try {
+      capPlugin.addListener('backButton', () => {
+        if (App.closeTopOpenOverlay && App.closeTopOpenOverlay()) return;
+        if (capPlugin.minimizeApp) capPlugin.minimizeApp();
+        else if (capPlugin.exitApp) capPlugin.exitApp();
+      });
+    } catch (e) {}
+  }
+
   const LN = App.getNativePlugin('LocalNotifications');
   if (!LN) return;
   try {

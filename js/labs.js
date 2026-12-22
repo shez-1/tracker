@@ -28,9 +28,9 @@ App.recordTapBenchmark = function (modeLabel, durSec, count, splits) {
   return { tps, firstSplit, lastSplit, consistency };
 };
 
-// ---------------- REFLEX TAP LAB (Private module only) ----------------
+// ---------------- REFLEX TAP LAB (2 Big Hand Pads — Private module only) ----------------
 App.tapLab = {
-  mode: 'four', dur: 20, rem: 20, running: false, paused: false,
+  dur: 20, rem: 20, running: false, paused: false,
   count: 0, left: 0, right: 0, splits: [], linkedExId: null, linkedDay: null,
   iv: null, restIv: null, restRem: 0, restPaused: false
 };
@@ -47,7 +47,6 @@ App.openTapLabModal = function (exId = null, dur = null, day = null) {
   }
   const badge = document.getElementById('tapLabLinkedBadge');
   if (badge) badge.textContent = exId ? 'Linked: Auto-logs set & starts rest on completion' : '';
-  App.setTapLabMode(App.tapLab.mode);
   App.resetTapLab();
   App.renderTapHistory();
   App.openModal('tapLabModal');
@@ -58,16 +57,6 @@ App.closeTapLabModal = function () {
   clearInterval(App.tapLab.restIv);
   App.tapLab.running = false;
   App.closeModal('tapLabModal');
-};
-
-App.setTapLabMode = function (m) {
-  App.tapLab.mode = m;
-  const act = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold';
-  const inact = 'text-stone-500 dark:text-stone-400 font-medium';
-  document.getElementById('tapModeSpaceBtn').className = `px-2.5 py-1 rounded-lg text-[11px] transition ${m === 'space' ? act : inact}`;
-  document.getElementById('tapModeFourBtn').className = `px-2.5 py-1 rounded-lg text-[11px] transition ${m === 'four' ? act : inact}`;
-  document.getElementById('spacePadContainer').className = m === 'space' ? 'flex justify-center' : 'hidden';
-  document.getElementById('fourPadContainer').className = m === 'four' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'hidden';
 };
 
 App.setTapLabDuration = function (d) {
@@ -86,15 +75,15 @@ App.resetTapLab = function () {
   [20, 30, 40].forEach(d => {
     const b = document.getElementById(`tapDurBtn${d}`);
     if (b) {
-      b.className = `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+      b.className = `px-3 py-1 rounded-lg text-[11px] font-semibold border transition ${
         App.tapLab.dur === d
           ? 'bg-sage-600 text-white border-sage-600'
           : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800'
       }`;
     }
   });
-  document.getElementById('tapLabAutoRestBanner').classList.add('hidden');
-  document.getElementById('tapLabActiveControls').classList.add('hidden');
+  document.getElementById('tapLabAutoRestBanner')?.classList.add('hidden');
+  document.getElementById('tapLabActiveControls')?.classList.add('hidden');
   const tapPBtn = document.getElementById('tapActivePauseBtn');
   if (tapPBtn) tapPBtn.textContent = 'Pause Set ⏸';
   const tapRBtn = document.getElementById('tapRestPauseBtn');
@@ -103,18 +92,22 @@ App.resetTapLab = function () {
   App.updateTapLabUI();
 };
 
-App.registerTapInput = function (code) {
+App.handleTapPadTouch = function (e, side) {
+  if (e) e.preventDefault();
+  const touches = (e && e.changedTouches && e.changedTouches.length) ? Math.min(2, e.changedTouches.length) : 1;
+  for (let i = 0; i < touches; i++) App.registerTapSide(side, i > 0);
+};
+
+App.registerTapSide = function (side, skipGuard = false) {
   if (App.tapLab.restRem > 0 || App.tapLab.paused) return;
-  if (App.tapLab.mode === 'space' && code !== 'Space') return;
-  if (App.tapLab.mode === 'four' && !['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(code)) return;
-  if (App.isBurstSlam()) return;
+  if (!skipGuard && App.isBurstSlam()) return;
 
   if (!App.tapLab.running) {
     if (App.tapLab.rem <= 0) App.resetTapLab();
     App.tapLab.running = true;
     App._tapLabLastTickMs = performance.now();
     App._tapElapsedMs = (App.tapLab.dur - App.tapLab.rem) * 1000;
-    document.getElementById('tapLabActiveControls').classList.remove('hidden');
+    document.getElementById('tapLabActiveControls')?.classList.remove('hidden');
     App.tapLab.iv = setInterval(() => {
       const now = performance.now();
       if (App.tapLab.paused) { App._tapLabLastTickMs = now; return; }
@@ -127,16 +120,15 @@ App.registerTapInput = function (code) {
   }
 
   App.tapLab.count++;
-  if (code === 'KeyD' || code === 'KeyF') App.tapLab.left++;
-  if (code === 'KeyJ' || code === 'KeyK') App.tapLab.right++;
-  const padMap = { Space: 'padKeySpace', KeyD: 'padKeyD', KeyF: 'padKeyF', KeyJ: 'padKeyJ', KeyK: 'padKeyK' };
-  const padEl = document.getElementById(padMap[code]);
+  if (side === 'right') App.tapLab.right++;
+  else App.tapLab.left++;
+  const padEl = document.getElementById(side === 'right' ? 'padRight' : 'padLeft');
   if (padEl) {
     padEl.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/20');
     setTimeout(() => padEl.classList.remove('scale-95', 'border-sage-500', 'bg-sage-500/20'), 90);
   }
   const splitIdx = Math.min(App.tapLab.splits.length - 1, Math.floor((App.tapLab.dur - App.tapLab.rem) / 4));
-  App.tapLab.splits[splitIdx]++;
+  if (App.tapLab.splits[splitIdx] !== undefined) App.tapLab.splits[splitIdx]++;
   App.updateTapLabUI();
 };
 
@@ -149,12 +141,10 @@ App.toggleTapActivePause = function () {
 App.finishTapRun = function () {
   clearInterval(App.tapLab.iv);
   App.tapLab.running = false;
-  document.getElementById('tapLabActiveControls').classList.add('hidden');
+  document.getElementById('tapLabActiveControls')?.classList.add('hidden');
   App.playChime();
-  const stats = App.recordTapBenchmark(App.tapLab.mode === 'four' ? 'Both Hands' : '1-Hand', App.tapLab.dur, App.tapLab.count, App.tapLab.splits);
-  document.getElementById('tapLabConsistencyDisplay').textContent = `${stats.consistency}%`;
-  document.getElementById('tapLabDropoffBadge').textContent = `First 4s: ${stats.firstSplit} taps • Last 4s: ${stats.lastSplit} taps`;
-  App.renderTapChart();
+  const modeLabel = (App.tapLab.left > 0 && App.tapLab.right > 0) ? 'Both Hands' : (App.tapLab.right > 0 ? 'Right Hand' : 'Left Hand');
+  const stats = App.recordTapBenchmark(modeLabel, App.tapLab.dur, App.tapLab.count, App.tapLab.splits);
   if (App.tapLab.linkedExId) {
     App.recordLastPerformance(App.tapLab.linkedExId, `${App.tapLab.count} taps (${stats.tps}/s)`);
     if (App.markNextIncompleteSet) App.markNextIncompleteSet(App.tapLab.linkedExId, App.tapLab.linkedDay);
@@ -168,11 +158,10 @@ App.finishTapRun = function () {
   App.tapLab.restPaused = false;
   App._tapRestLastTickMs = performance.now();
   App._tapRestAccSec = 0;
-  document.getElementById('tapLabAutoRestBanner').classList.remove('hidden');
+  document.getElementById('tapLabAutoRestBanner')?.classList.remove('hidden');
   const tapRBtn = document.getElementById('tapRestPauseBtn');
   if (tapRBtn) tapRBtn.textContent = 'Pause Rest ⏸';
   document.getElementById('tapRestCountdown').textContent = `${App.tapLab.restRem}s`;
-  App.updateBreathElement(document.getElementById('tapRestBreathBadge'), 0, App.state.restBreathEnabled);
 
   App.tapLab.restIv = setInterval(() => {
     const now = performance.now();
@@ -184,12 +173,6 @@ App.finishTapRun = function () {
     App._tapRestAccSec -= wholeSec;
     App.tapLab.restRem = Math.max(0, App.tapLab.restRem - wholeSec);
     document.getElementById('tapRestCountdown').textContent = `${App.tapLab.restRem}s`;
-    const elapsedSec = Math.max(0, totalRest - App.tapLab.restRem);
-    App.updateBreathElement(document.getElementById('tapRestBreathBadge'), elapsedSec * 1000, App.state.restBreathEnabled);
-    if (App.state.restBreathEnabled && App.tapLab.restRem > 0) {
-      const mod10 = elapsedSec % 10;
-      if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.06, 'sine', 0.3);
-    }
     if (App.tapLab.restRem <= 0) App.skipTapRest();
   }, 250);
 };
@@ -215,19 +198,10 @@ App.updateTapLabUI = function () {
   document.getElementById('tapRightCount').textContent = `${App.tapLab.right} taps`;
 };
 
-App.renderTapChart = function () {
-  const maxVal = Math.max(1, ...App.tapLab.splits);
-  document.getElementById('tapLabChartContainer').innerHTML = App.tapLab.splits.map((v, i) => `
-    <div class="flex-1 flex flex-col items-center gap-1">
-      <div class="w-full rounded-t bg-sage-500/80 transition-all" style="height:${Math.round((v / maxVal) * 56)}px"></div>
-      <span class="text-[9px] text-stone-400">${(i + 1) * 4}s</span>
-    </div>`).join('');
-};
-
 App.renderTapHistory = function () {
   const esc = App.escapeHtml;
   document.getElementById('tapLabHistoryList').innerHTML = App.state.tapHistory.length
-    ? App.state.tapHistory.map(h => `<div class="p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex justify-between text-[11px]"><span>${esc(h.date)} • ${esc(h.mode)} (${esc(h.dur)}s)</span><span class="font-bold text-amber-500">${esc(h.count)} taps (${esc(h.tps)}/s • ${esc(h.consistency)}%)</span></div>`).join('')
+    ? App.state.tapHistory.map(h => `<div class="p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex justify-between text-[11px]"><span>${esc(h.date)} • ${esc(h.mode)} (${esc(h.dur)}s)</span><span class="font-bold text-amber-500">${esc(h.count)} taps (${esc(h.tps)}/s)</span></div>`).join('')
     : '<div class="text-[11px] text-stone-400">No saved runs yet.</div>';
 };
 
@@ -529,11 +503,10 @@ App.finishRhythmSet = function () {
   App.pacer.restPaused = false;
   App._pacerRestLastTickMs = performance.now();
   App._pacerRestAccSec = 0;
-  document.getElementById('rhythmAutoRestBanner').classList.remove('hidden');
+  document.getElementById('rhythmAutoRestBanner')?.classList.remove('hidden');
   const rRestBtn = document.getElementById('rhythmRestPauseBtn');
   if (rRestBtn) rRestBtn.textContent = 'Pause Rest ⏸';
   document.getElementById('rhythmRestCountdown').textContent = `${App.pacer.restRem}s`;
-  App.updateBreathElement(document.getElementById('rhythmRestBreathBadge'), 0, App.state.restBreathEnabled);
 
   App.pacer.restIv = setInterval(() => {
     const now = performance.now();
@@ -545,12 +518,6 @@ App.finishRhythmSet = function () {
     App._pacerRestAccSec -= wholeSec;
     App.pacer.restRem = Math.max(0, App.pacer.restRem - wholeSec);
     document.getElementById('rhythmRestCountdown').textContent = `${App.pacer.restRem}s`;
-    const elapsedSec = Math.max(0, totalRest - App.pacer.restRem);
-    App.updateBreathElement(document.getElementById('rhythmRestBreathBadge'), elapsedSec * 1000, App.state.restBreathEnabled);
-    if (App.state.restBreathEnabled && App.pacer.restRem > 0) {
-      const mod10 = elapsedSec % 10;
-      if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.06, 'sine', 0.3);
-    }
     if (App.pacer.restRem <= 0) App.skipRhythmRest();
   }, 250);
 };
@@ -681,12 +648,14 @@ App.saveHoldBenchmark = function () {
 };
 
 App.renderHoldPrs = function () {
-  const el = document.getElementById('holdPrList');
-  if (!el) return;
   const esc = App.escapeHtml;
-  el.innerHTML = App.state.holdPrs.length
+  const html = App.state.holdPrs.length
     ? App.state.holdPrs.map(h => `<div class="p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex justify-between text-[11px]"><span>${esc(h.date)} • ${esc(h.name)}</span><span class="font-bold text-sage-500">${Number(h.sec).toFixed(1)}s PR</span></div>`).join('')
     : '<div class="text-[11px] text-stone-400">No saved PR holds yet.</div>';
+  const el = document.getElementById('holdPrList');
+  if (el) el.innerHTML = html;
+  const progEl = document.getElementById('progressHoldPrList');
+  if (progEl) progEl.innerHTML = html;
 };
 
 // ---------------- UPGRADED CARDIO & SESSION LOGGER ----------------
@@ -703,9 +672,9 @@ App.saveCardioLog = function () {
     date: new Date().toLocaleDateString(),
     type,
     min: Number(document.getElementById('cardioDurationInput').value) || 10,
-    avgHr: document.getElementById('cardioAvgHrInput').value || '—',
-    peakHr: document.getElementById('cardioPeakHrInput').value || '—',
-    azm: document.getElementById('cardioAzmInput').value || '—'
+    avgHr: '—',
+    peakHr: '—',
+    azm: '—'
   };
   let summary = `${entry.min}m`;
   if (type === 'treadmill') {

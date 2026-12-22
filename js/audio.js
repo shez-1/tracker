@@ -277,13 +277,11 @@ App.updateVolume = function (v) {
 App.toggleMute = function () {
   App.state.muted = !App.state.muted;
   if (App.state.muted) App.stopSpeaking();
-  const el = document.getElementById('muteToggleText');
-  if (el) el.textContent = App.state.muted ? '🔇' : '🔊';
+  if (App.syncAudioControlsUI) App.syncAudioControlsUI();
   App.saveState();
 };
 
 App.toggleRestBreathPref = function (val) {
   App.state.restBreathEnabled = !!val;
   App.saveState();
-  if (App.updateTimerUI) App.updateTimerUI();
 };

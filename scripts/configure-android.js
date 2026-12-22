@@ -45,3 +45,43 @@ if (fs.existsSync(stylesPath)) {
     console.log('Configured dark status/navigation bar colors in styles.xml');
   }
 }
+
+// Custom dark #131514 + sage-green lightning bolt Android Adaptive Launcher Icon (API 26+)
+// Uses unique resource names so Capacitor's default drawable-v24/ic_launcher_foreground.xml never overrides it
+const resDir = path.join(androidResDir, 'res');
+const valuesDir = path.join(resDir, 'values');
+const drawableDir = path.join(resDir, 'drawable');
+const anydpiDir = path.join(resDir, 'mipmap-anydpi-v26');
+[valuesDir, drawableDir, anydpiDir].forEach(d => fs.mkdirSync(d, { recursive: true }));
+
+const bgColorXml = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_homefitness_bg">#131514</color>
+</resources>
+`;
+fs.writeFileSync(path.join(valuesDir, 'ic_homefitness_colors.xml'), bgColorXml, 'utf8');
+
+// VectorDrawable 108dp canvas with bolt safely centered inside the 66dp adaptive safe zone
+const fgVectorXml = `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#6F8E76"
+        android:pathData="M57.5,24 L31,58.5 L51.5,58.5 L46.5,84 L77,47.5 L56.5,47.5 Z" />
+</vector>
+`;
+fs.writeFileSync(path.join(drawableDir, 'ic_homefitness_fg.xml'), fgVectorXml, 'utf8');
+
+const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_homefitness_bg" />
+    <foreground android:drawable="@drawable/ic_homefitness_fg" />
+    <monochrome android:drawable="@drawable/ic_homefitness_fg" />
+</adaptive-icon>
+`;
+fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveIconXml, 'utf8');
+fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveIconXml, 'utf8');
+console.log('Generated custom dark + sage lightning adaptive Android launcher icon');

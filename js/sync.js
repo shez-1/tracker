@@ -17,8 +17,26 @@ App.syncAudioControlsUI = function () {
   if (slider) slider.value = App.state.volume;
   const pct = document.getElementById('volumePercentText');
   if (pct) pct.textContent = `${App.state.volume}%`;
+  const muted = !!App.state.muted;
+  const icon = muted ? '🔇' : '🔊';
   const mute = document.getElementById('muteToggleText');
-  if (mute) mute.textContent = App.state.muted ? '🔇' : '🔊';
+  if (mute) mute.textContent = icon;
+  const gMute = document.getElementById('guidedMuteBtn');
+  if (gMute) {
+    gMute.textContent = icon;
+    gMute.className = `px-2 py-1 rounded-lg text-xs font-semibold transition ${
+      muted ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30' : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200'
+    }`;
+  }
+  const hMute = document.getElementById('headerMuteBtn');
+  if (hMute) {
+    hMute.textContent = icon;
+    hMute.className = `flex items-center justify-center border px-2.5 py-1.5 rounded-xl text-xs font-semibold transition shadow-sm ${
+      muted
+        ? 'bg-rose-500/15 border-rose-500/35 text-rose-600 dark:text-rose-400'
+        : 'bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200'
+    }`;
+  }
   const voice = document.getElementById('voiceCoachToggle');
   if (voice) voice.checked = App.state.voiceEnabled !== false;
   if (App.updateNotifyButtonUI) App.updateNotifyButtonUI();
@@ -123,7 +141,6 @@ App.importBackupJSON = function (e) {
       App.saveState();
       App.applyTheme();
       App.syncAudioControlsUI();
-      App.updatePresetsForLevel();
       App.renderAll();
       App.renderLastBackupLabel();
       App.playChime();
@@ -138,65 +155,6 @@ App.importBackupJSON = function (e) {
     }
   };
   reader.readAsText(file);
-};
-
-// ---------------- INSTANT SYNC CODE (STAM1:) ----------------
-App.encodeSyncSnapshot = function () {
-  const payload = { v: 2, updatedAt: Date.now(), state: App.getExportableState() };
-  const json = JSON.stringify(payload);
-  const bytes = new TextEncoder().encode(json);
-  let bin = '';
-  bytes.forEach(b => { bin += String.fromCharCode(b); });
-  return 'STAM1:' + btoa(bin);
-};
-
-App.decodeSyncSnapshot = function (codeStr) {
-  const raw = (codeStr || '').trim();
-  if (!raw.startsWith('STAM1:')) throw new Error('Code must start with STAM1:');
-  const bin = atob(raw.slice(6));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const parsed = JSON.parse(new TextDecoder().decode(bytes));
-  if (!parsed || !parsed.state) throw new Error('Invalid snapshot data');
-  return parsed;
-};
-
-App.copySyncSnapshotCode = async function () {
-  try {
-    const code = App.encodeSyncSnapshot();
-    await navigator.clipboard.writeText(code);
-    App.setSyncFeedback('Copied sync code to clipboard! Paste it on your other device.');
-    App.playPing();
-  } catch (e) {
-    const box = document.getElementById('snapshotCodeInput');
-    if (box) { box.value = App.encodeSyncSnapshot(); box.select(); }
-    App.setSyncFeedback('Code placed in box below—copy and paste it on your other device.');
-  }
-};
-
-App.applySyncSnapshotCode = function () {
-  try {
-    const raw = document.getElementById('snapshotCodeInput')?.value || '';
-    const parsed = App.decodeSyncSnapshot(raw);
-    const clean = App.sanitizeImportedState(parsed.state);
-    App.state = {
-      ...clean,
-      gistToken: App.state.gistToken,
-      gistId: App.state.gistId,
-      updatedAt: parsed.updatedAt || Date.now()
-    };
-    App.syncWeekStartIfClean();
-    App.saveState();
-    App.applyTheme();
-    App.syncAudioControlsUI();
-    App.updatePresetsForLevel();
-    App.renderAll();
-    App.renderLastBackupLabel();
-    App.playChime();
-    App.setSyncFeedback('Applied progress from sync code!');
-  } catch (err) {
-    App.setSyncFeedback(`Could not apply code: ${err.message}`, true);
-  }
 };
 
 App.hasCloudSync = function () {
@@ -217,8 +175,6 @@ App.updateSyncBadge = function () {
 };
 
 App.openSyncModal = function () {
-  const sc = document.getElementById('snapshotCodeInput');
-  if (sc) sc.value = '';
   const gt = document.getElementById('gistTokenInput');
   if (gt) gt.value = App.state.gistToken || '';
   const gi = document.getElementById('gistIdInput');
@@ -302,6 +258,8 @@ App.saveAndConnectGist = async function () {
         const clean = App.sanitizeImportedState(remoteState);
         App.state = {
           ...clean,
+          activeDay: App.getTodayDayName(),
+          readiness: clean.readiness === 'tired' ? 'tired' : 'fresh',
           gistToken: token,
           gistId: gistId,
           updatedAt: remoteTs || Date.now(),
@@ -311,7 +269,6 @@ App.saveAndConnectGist = async function () {
         localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
         App.applyTheme();
         App.syncAudioControlsUI();
-        App.updatePresetsForLevel();
         App.updateSyncBadge();
         App.renderAll();
         App.renderLastBackupLabel();
@@ -418,6 +375,8 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     const clean = App.sanitizeImportedState(remoteState);
     App.state = {
       ...clean,
+      activeDay: App.getTodayDayName(),
+      readiness: clean.readiness === 'tired' ? 'tired' : 'fresh',
       gistToken: token,
       gistId: gistId,
       updatedAt: remoteTs || Date.now(),
@@ -427,7 +386,6 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
     App.applyTheme();
     App.syncAudioControlsUI();
-    App.updatePresetsForLevel();
     App.updateSyncBadge();
     App.renderAll();
     App.renderLastBackupLabel();
