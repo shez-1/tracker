@@ -52,9 +52,9 @@ App.FOCUS_EXERCISES = {
           name: 'Clip-On Band Rows & Pull-Aparts (Posture Pull)',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Stand on the step with clipped resistance bands; row elbows back and squeeze shoulder blades together.',
+          cue: 'Clip both resistance bands to the side rings of your step box, stand on the step, and row elbows back squeezing shoulder blades.',
           steps: [
-            'Stand securely on the aerobic step holding both clipped band handles, slight hinge at hips.',
+            'Clip the bands onto the side D-rings of your aerobic step box, stand securely in the center, and hinge slightly at the hips.',
             'Pull elbows back toward your ribs, pause 1s squeezing between shoulder blades, and lower slowly.'
           ]
         },
@@ -74,7 +74,7 @@ App.FOCUS_EXERCISES = {
           name: 'Prone Y-T-W Posture Raises',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 4, diagram: 'core',
-          cue: 'Hinge forward (or lie on mat) and squeeze shoulder blades back in Y, T, and W shapes.',
+          cue: 'Lie face-down on your yoga mat (or bend forward standing) and lift arms gently into Y, T, then W shapes.',
           steps: [
             'Keep thumbs pointed upward to open the chest and engage upper back muscles.',
             'Hold each squeeze for 1 second before lowering smoothly.'
@@ -102,7 +102,7 @@ App.FOCUS_EXERCISES = {
           name: '6 kg Kettlebell Halos + Curl-to-Press',
           sets: [3, 3, 4], reps: ['8 halos + 8 presses', '10 + 10', '12 + 12'], sec: [40, 50, 60], estRepSec: 45,
           tool: 'timer', diagram: 'kettlebell',
-          cue: 'Hold the 6 kg KB by the horns; orbit slowly around your head (halfway switch), then press overhead smoothly.',
+          cue: 'Hold the 6 kg KB upside-down by both sides of the handle; circle slowly around your head (switch at 50%), then press overhead.',
           steps: [
             'Brace your ribs down so your lower back does not arch during halos or presses.',
             'Move with smooth control around the head—great for shoulder stability and arm endurance.'
@@ -113,7 +113,7 @@ App.FOCUS_EXERCISES = {
           name: 'Clip-On Band Bicep Curls & Shoulder Press',
           sets: [3, 3, 4], reps: ['10–12 reps', '12–15 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Stand on the step, curl handles cleanly to shoulders, then press overhead with quiet breathing.',
+          cue: 'Clip bands to the side rings of your step box, stand on the step, curl handles to shoulders, then press overhead.',
           steps: [
             'Keep elbows pinned to your sides during the curl to isolate arms.',
             'Press straight up without leaning backward; lower smoothly.'
@@ -299,7 +299,7 @@ App.FOCUS_EXERCISES = {
           name: '6 kg Kettlebell Romanian Deadlifts (RDLs)',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Soft knees, push hips straight back keeping the kettlebell close to your legs until you feel a hamstring stretch.',
+          cue: 'Hold the 6 kg KB with both hands in front of your thighs; soft knees, push hips straight back until you feel a hamstring stretch.',
           steps: [
             'Keep spine long and shoulders pulled gently back—never round your lower back.',
             'Drive hips forward and squeeze glutes cleanly to stand tall.'
@@ -395,7 +395,7 @@ App.FOCUS_EXERCISES = {
           cue: 'Walk briskly at {inclineWalkSpeed} {unit} on incline {inclineLevel} (conversational pace, ~125–145 bpm).',
           steps: [
             'Start 2 min easy at {walkSpeed} {unit} to warm up, then raise incline to {inclineLevel} at {inclineWalkSpeed} {unit}.',
-            'Swing arms naturally without gripping rails; log your speed/incline & Fitbit HR when done.'
+            'Swing arms naturally without gripping rails; tap Log on the card when done to save your speed/incline.'
           ]
         },
         {
@@ -403,7 +403,7 @@ App.FOCUS_EXERCISES = {
           name: 'Seated Mini-Cycle Steady Endurance Ride',
           sets: [1, 1, 1], sec: [600, 840, 1080], estRepSec: 600,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Sit tall in a sturdy chair and pedal smoothly at moderate tension (steady conversational breath).',
+          cue: 'Place your mini pedal exerciser on the floor in front of a sturdy chair; pedal smoothly at moderate tension.',
           steps: [
             'Keep knees aligned straight over pedals and hold a steady cadence for the whole block.',
             'Adjust the tension knob up slightly every 3 minutes if breathing feels very easy.'
@@ -671,7 +671,7 @@ App.FOCUS_EXERCISES = {
           ],
           cue: 'Hold the 6 kg KB in ONE hand like a suitcase; march slowly in place without leaning sideways (switch at 50%).',
           steps: [
-            'Keep shoulders completely level—your opposite oblique works hard to stop you tipping.',
+            'Keep shoulders completely level—your side abs work hard to stop you leaning sideways.',
             'Bonus: builds real functional grip and forearm endurance at the same time!'
           ]
         },
@@ -897,7 +897,7 @@ App.FOCUS_EXERCISES = {
           cue: 'Fast, light punches to the LED pads—stay bouncy on your feet and keep breathing rhythmically.',
           steps: [
             'Great full-body spark that wakes up heart rate, shoulders, core, and coordination.',
-            'Log your best hit count in the Cardio Logger!'
+            'Tap Log on the card when finished to track your hit score trend!'
           ]
         },
         {
@@ -970,7 +970,7 @@ App.FOCUS_EXERCISES = {
           name: 'Step-Up + Clip-On Band Bicep Curl Combo',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'step',
-          cue: 'Step smoothly onto the box, curl the clipped bands at the top, lower hands, and step down.',
+          cue: 'Clip both resistance bands to the side rings of your step box; hold the handles as you step up, curl at the top, and step down.',
           steps: [
             'Alternate lead legs cleanly each rep.',
             'Keep posture tall and movement unhurried.'
@@ -1145,7 +1145,7 @@ App.FOCUS_EXERCISES = {
           name: 'Gentle Band Pull-Aparts & Wrist Tendon Glides',
           sets: [2, 2, 3], sec: [60, 60, 75], estRepSec: 60,
           tool: 'timer', breathCue: true, diagram: 'bands',
-          cue: 'Light posture pull-aparts (unclip one band or use light tension) until 50%, then slow finger tendon glides.',
+          cue: 'Unclip one band from your step box for light chest-height pull-aparts until 50%, then slow finger tendon glides.',
           steps: [
             'Opens rounded desk/phone shoulders without fatiguing muscles.',
             'Cycle hands through straight, hook fist, full fist, and gentle wrist stretches.'
@@ -1186,8 +1186,8 @@ App.FOCUS_EXERCISES = {
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
           cue: 'Dial tension all the way down for a super easy, blood-flowing spin (legs or tabletop arms).',
           steps: [
-            'Should feel effortless (RPE 2–3/10)—pure circulation to speed up muscle recovery.',
-            'Great while watching a show or listening to music.'
+            'Should feel effortless (2/10 effort)—pure light circulation to speed up muscle recovery.',
+            'Great while watching YouTube or listening to music.'
           ]
         },
         {
@@ -1236,41 +1236,41 @@ App.FINISHER_EXERCISES = {
     isStrength: false,
     variants: [
       {
-        mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing Finisher', highWristImpact: true,
-        name: 'Finisher: 3-Min Music Boxing Burnout',
+        mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
+        name: '3-Min Music Boxing Burst',
         sets: [2, 2, 3], sec: [90, 105, 120], estRepSec: 90,
         tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
-        cue: 'High-energy music boxing finale! Chase the LED pads, keep hands high, and log your score.',
+        cue: 'Quick 3-minute boxing boost on your wall LED boxing machine—keep hands high and stay loose!',
         steps: [
-          'Two upbeat rounds to spike your heart rate and end the session feeling energized.',
-          'Keep wrists straight and breathing sharp.'
+          'Two upbeat rounds to get your heart rate up fast when short on time.',
+          'Wear gloves, keep wrists straight, and breathe out sharply on combos.'
         ]
       },
       {
-        mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle Finisher',
-        name: 'Finisher: Mini-Cycle Sprint Flush (Wrist-Safe)',
+        mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
+        name: 'Mini-Cycle Sprint Burst (Wrist-Safe)',
         sets: [2, 2, 3], sec: [60, 75, 90], estRepSec: 60,
         tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-        cue: 'Lively seated spin—30s brisk push, then smooth spin to finish.',
+        cue: 'Place mini pedal exerciser in front of a chair—30s brisk push, then smooth spin.',
         steps: [
-          'Automatic low-impact swap when boxing is disabled or wrists are tight.',
-          'Great heart-rate spike with zero upper-body joint impact.'
+          'Automatic wrist-safe option when boxing is off or wrists are tight.',
+          'Quick heart-rate spike with zero upper-body joint impact.'
         ]
       },
       {
-        mode: 'full', requires: [], gearTag: 'Cardio Finisher',
-        name: 'Finisher: Shadow Boxing Burnout',
+        mode: 'full', requires: [], gearTag: 'Bodyweight',
+        name: '3-Min Shadow Boxing Burst',
         sets: [2, 2, 3], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', diagram: 'boxing',
-        cue: 'Crisp, fast shadow-boxing flurries in the air—zero wrist impact, big cardio finish!',
+        cue: 'Crisp, fast shadow-boxing flurries in the air—zero gear, quick cardio boost!',
         steps: [
           'Mix jabs, crosses, and light hooks while bouncing gently on your feet.',
           'Shake arms loose during rest.'
         ]
       },
       {
-        mode: 'bed', requires: [], gearTag: 'In-Bed Finisher',
-        name: 'Finisher: In-Bed Seated Air Punch Burnout',
+        mode: 'bed', requires: [], gearTag: 'In-Bed',
+        name: 'In-Bed Seated Air Punch Burst',
         sets: [2, 2, 3], sec: [45, 60, 75], estRepSec: 45,
         tool: 'timer', diagram: 'boxing',
         cue: 'Sit tall and throw brisk, relaxed straight punches forward with quick exhales.',
@@ -1289,19 +1289,19 @@ App.FINISHER_EXERCISES = {
     unilateral: true,
     variants: [
       {
-        mode: 'full', requires: [], gearTag: 'Reflex Lab Finisher',
-        name: 'Finisher: Reflex Tap & Cadence Intervals',
+        mode: 'full', requires: [], gearTag: 'Reflex Tap Lab',
+        name: '4-Min Reflex Tap Intervals',
         sets: [2, 3, 3], sec: [25, 30, 40], estRepSec: 25,
         tool: 'tapLab', diagram: 'taps',
-        cue: 'Quick grip & reflex top-up! Alternate Reflex Tap Lab sets with relaxed, neutral wrists.',
+        cue: 'Quick grip & reflex boost! Alternate Reflex Tap Lab sets with relaxed, neutral wrists.',
         steps: [
           'Keep shoulders dropped and focus on consistent pace to the chime.',
-          'Great way to keep dexterity stamina sharp on any strength or cardio day.'
+          'Great 4-minute dexterity top-up on busy days.'
         ]
       },
       {
-        mode: 'bed', requires: [], gearTag: 'In-Bed Finisher',
-        name: 'Finisher: In-Bed Reflex Taps',
+        mode: 'bed', requires: [], gearTag: 'In-Bed',
+        name: 'In-Bed Reflex Taps',
         sets: [2, 3, 3], sec: [25, 30, 40], estRepSec: 25,
         tool: 'tapLab', diagram: 'taps',
         cue: 'Tap evenly on pillow or screen pads with relaxed wrists.',
@@ -1318,34 +1318,34 @@ App.FINISHER_EXERCISES = {
     isStrength: false,
     variants: [
       {
-        mode: 'full', requires: ['mat'], gearTag: 'Core Finisher',
-        name: 'Finisher: Plank + Dead Bug Combo',
+        mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
+        name: '3-Min Core Burn (Plank + Dead Bug)',
         sets: [2, 2, 3], sec: [40, 50, 60], estRepSec: 40,
         tool: 'timer', diagram: 'plank',
         subPhases: [
           { ratio: 0.5, label: '🧱 Forearm Plank Hold', tone: 'work' },
           { ratio: 0.5, label: '🎯 Slow Dead Bugs', tone: 'alt' }
         ],
-        cue: 'Hold a clean forearm plank until the 50% ping, then flip smoothly onto your back for slow dead bugs.',
+        cue: 'On your yoga mat: hold a clean forearm plank until 50%, then flip onto your back for slow dead bugs.',
         steps: [
           'Locks in core stability in under 4 minutes.',
           'Keep lower back flat and breathing steady.'
         ]
       },
       {
-        mode: 'full', requires: [], gearTag: 'Core Finisher',
-        name: 'Finisher: High-Incline Plank Hold',
+        mode: 'full', requires: [], gearTag: 'Step Box / Couch',
+        name: '3-Min Incline Plank Hold',
         sets: [2, 2, 3], sec: [30, 40, 50], estRepSec: 30,
         tool: 'hold', diagram: 'plank',
-        cue: 'Forearms on step/couch; hold clean core tension with steady nasal breathing.',
+        cue: 'Forearms on your aerobic step or couch; hold clean core tension with steady nasal breathing.',
         steps: [
           'Ribs tucked, glutes squeezed.',
-          'Log a Hold PR if you push a clean new best!'
+          'Tap Save Hold PR if you beat your longest clean hold!'
         ]
       },
       {
-        mode: 'bed', requires: [], gearTag: 'In-Bed Finisher',
-        name: 'Finisher: In-Bed Dead Bugs & Hollow Hold',
+        mode: 'bed', requires: [], gearTag: 'In-Bed',
+        name: 'In-Bed Dead Bugs & Hollow Hold',
         sets: [2, 2, 3], sec: [35, 45, 55], estRepSec: 35,
         tool: 'timer', diagram: 'core',
         cue: 'Slow dead bugs until 50% ping, then hold a gentle hollow-body brace.',
@@ -1362,30 +1362,30 @@ App.FINISHER_EXERCISES = {
     isStrength: false,
     variants: [
       {
-        mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle Finisher',
-        name: 'Finisher: 5-Min Mini-Cycle Easy Flush',
+        mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
+        name: '4-Min Mini-Cycle Easy Flush',
         sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
         tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-        cue: 'Light tension steady leg spin (or tabletop arm spin) to flush muscles and add easy Zone 2 minutes.',
+        cue: 'Set your Node mini-cycle to light tension in front of a chair (or on a table for arms) for a smooth 4-minute spin.',
         steps: [
           'Keep cadence smooth and relaxed while breathing easily.',
-          'Log your minutes in the Cardio Logger if you track weekly volume!'
+          'Great low-effort boost while watching YouTube!'
         ]
       },
       {
-        mode: 'full', requires: [], gearTag: 'Cardio Finisher',
-        name: 'Finisher: 4-Min Easy Cool-Down Walk',
+        mode: 'full', requires: [], gearTag: 'Bodyweight',
+        name: '4-Min Easy Recovery Walk',
         sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
         tool: 'timer', breathCue: true, diagram: 'treadmill',
-        cue: 'Easy walking pace paired with calm 4–6 breathing to cool down smoothly.',
+        cue: 'Easy walking pace paired with calm 4–6 breathing to wake up circulation.',
         steps: [
-          'Shake out arms and shoulders as your heart rate settles.',
-          'Great recovery habit after strength sessions.'
+          'Shake out arms and shoulders as you walk.',
+          'Simple 4-minute habit to keep your streak alive.'
         ]
       },
       {
-        mode: 'bed', requires: [], gearTag: 'In-Bed Finisher',
-        name: 'Finisher: In-Bed Gentle Bicycle & Breath Reset',
+        mode: 'bed', requires: [], gearTag: 'In-Bed',
+        name: 'In-Bed Gentle Bicycle & Breath Reset',
         sets: [1, 1, 1], sec: [150, 180, 240], estRepSec: 150,
         tool: 'timer', breathCue: true, diagram: 'core',
         cue: 'Gentle slow air-pedaling paired with 4–6 calm breathing.',
@@ -1402,19 +1402,19 @@ App.FINISHER_EXERCISES = {
     isStrength: false,
     variants: [
       {
-        mode: 'full', requires: ['stepBands'], gearTag: 'Posture Finisher',
-        name: 'Finisher: Posture Band Pull-Aparts & Wrist Stretch',
+        mode: 'full', requires: ['stepBands'], gearTag: 'Step Band (Unclipped)',
+        name: '3-Min Posture Band & Wrist Reset',
         sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', breathCue: true, diagram: 'bands',
-        cue: 'Gentle band pull-aparts until 50% ping, then palm-up/palm-down wrist stretch with 4–6 breathing.',
+        cue: 'Unclip one band from your step box for light chest-height pull-aparts until 50%, then gentle wrist stretches.',
         steps: [
           'Undoes desk/screen posture and keeps wrists feeling fresh.',
           'Keep tension light and shoulders down.'
         ]
       },
       {
-        mode: 'full', requires: [], gearTag: 'Posture Finisher',
-        name: 'Finisher: Doorway Chest Stretch & Wrist Glides',
+        mode: 'full', requires: [], gearTag: 'Bodyweight',
+        name: '3-Min Doorway Stretch & Wrist Glides',
         sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', breathCue: true, diagram: 'taps',
         cue: 'Open chest gently against a doorway until 50%, then flow through slow wrist tendon glides.',
@@ -1424,8 +1424,8 @@ App.FINISHER_EXERCISES = {
         ]
       },
       {
-        mode: 'bed', requires: [], gearTag: 'In-Bed Finisher',
-        name: 'Finisher: In-Bed Wrist Circles & 4–6 Breath',
+        mode: 'bed', requires: [], gearTag: 'In-Bed',
+        name: 'In-Bed Wrist Circles & 4–6 Breath',
         sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', breathCue: true, diagram: 'taps',
         cue: 'Slow wrist circles, finger spreads, and shoulder drops with 4–6 breathing.',

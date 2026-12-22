@@ -1,7 +1,7 @@
 // Core constants, equipment catalog, focus modules, weekly presets, and inline SVG form diagrams
 window.App = window.App || {};
 
-App.APP_VERSION = 'v2.7';
+App.APP_VERSION = 'v2.8';
 App.DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 App.STORAGE_KEY = 'home_fitness_stamina_tracker_v4';
 App.LEGACY_STORAGE_KEY = 'stamina_stability_tracker_v3';

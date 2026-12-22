@@ -830,7 +830,7 @@ App.renderWeeklyBalance = function () {
   if (nudgeEl) {
     const msgs = [];
     if (bal.warnings.length) msgs.push(`💡 ${bal.warnings[0]}`);
-    else if (bal.missing.length) msgs.push(`💡 Balance tip: ${bal.missing.join(', ')} not scheduled yet — override any day or add a finisher.`);
+    else if (bal.missing.length) msgs.push(`💡 Balance tip: ${bal.missing.join(', ')} not scheduled yet — override any day via Focus ▾.`);
     if (msgs.length) {
       nudgeEl.textContent = msgs[0];
       nudgeEl.classList.remove('hidden');
