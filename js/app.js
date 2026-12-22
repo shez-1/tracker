@@ -1276,10 +1276,36 @@ App.initPWA = function () {
   } catch (e) {}
 };
 
+App.renderVersionBadge = function () {
+  const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
+  const label = `${App.APP_VERSION || 'v2.6'} · ${mode}`;
+  const m = document.getElementById('menuVersionLabel');
+  if (m) m.textContent = label;
+  const f = document.getElementById('footerVersionLabel');
+  if (f) f.textContent = label;
+};
+
+App.forceAppRefresh = async function () {
+  App.closeAllDropdowns();
+  if (App.showToast) App.showToast('Checking for latest version...');
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.update()));
+    }
+  } catch (e) {}
+  location.reload();
+};
+
 // Bootstrap on DOM Ready
 App.init = function () {
   App.initPWA();
   if (App.initNativeAndroid) App.initNativeAndroid();
+  App.renderVersionBadge();
   App.syncWeekStartIfClean();
   App.applyTheme();
   App.syncAudioControlsUI();
