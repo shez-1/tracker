@@ -1,5 +1,5 @@
 // Offline-ready Service Worker: network-first for local app files (fresh edits immediately), cache-first for CDNs
-const CACHE_NAME = 'home-fitness-tracker-v6';
+const CACHE_NAME = 'home-fitness-tracker-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './js/config.js',
   './js/exercises.js',
   './js/state.js',
+  './js/native-android.js',
   './js/audio.js',
   './js/timer.js',
   './js/labs.js',

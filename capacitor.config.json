@@ -1,0 +1,13 @@
+{
+  "appId": "com.shez.homefitnesstracker",
+  "appName": "Home Fitness",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#6f8e76"
+    }
+  }
+}

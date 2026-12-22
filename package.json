@@ -1,0 +1,19 @@
+{
+  "name": "home-fitness-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Home Fitness & Stamina Tracker (Web + Capacitor Android APK)",
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.js",
+    "android:sync": "node scripts/prepare-www.js && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.1.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

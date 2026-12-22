@@ -1204,7 +1204,7 @@ App.initPWA = function () {
     const manifestLink = document.getElementById('dynamicManifestLink');
     if (manifestLink) manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
 
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    if ((!App.isNativeAndroid || !App.isNativeAndroid()) && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   } catch (e) {}
@@ -1213,6 +1213,7 @@ App.initPWA = function () {
 // Bootstrap on DOM Ready
 App.init = function () {
   App.initPWA();
+  if (App.initNativeAndroid) App.initNativeAndroid();
   App.syncWeekStartIfClean();
   App.applyTheme();
   App.syncAudioControlsUI();

@@ -89,6 +89,16 @@ App.playFinishFanfare = function () {
 App.updateNotifyButtonUI = function () {
   const btn = document.getElementById('notifyToggleBtn');
   if (!btn) return;
+  if (App.isNativeAndroid && App.isNativeAndroid()) {
+    if (App._nativeNotifyGranted) {
+      btn.textContent = '🔔 Alerts ON';
+      btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition shrink-0';
+    } else {
+      btn.textContent = '🔔 Alerts';
+      btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition shrink-0';
+    }
+    return;
+  }
   if (!('Notification' in window)) {
     btn.classList.add('hidden');
     return;
@@ -107,6 +117,10 @@ App.updateNotifyButtonUI = function () {
 };
 
 App.requestNotifyPermission = async function () {
+  if (App.isNativeAndroid && App.isNativeAndroid() && App.nativeRequestNotifyPermission) {
+    await App.nativeRequestNotifyPermission();
+    return;
+  }
   if (!('Notification' in window)) {
     if (App.showToast) App.showToast('Notifications not supported in this browser.');
     return;
@@ -130,6 +144,8 @@ App.requestNotifyPermission = async function () {
 
 App.sendBgNotification = function (title, body, isFinal = false, forceEvenVisible = false) {
   try {
+    // Native Android APK already schedules exact OS AlarmManager LocalNotifications
+    if (App.isNativeAndroid && App.isNativeAndroid()) return;
     if (!('Notification' in window) || Notification.permission !== 'granted') return;
     if (!forceEvenVisible && !document.hidden) return;
     const opts = {
@@ -174,14 +190,19 @@ App._lastUtterance = null;
 App.speak = function (text, interrupt = true) {
   if (!App.state.voiceEnabled || App.state.muted || App.state.volume <= 0 || !text) return;
   try {
-    if (!('speechSynthesis' in window)) return;
     // Strip emojis so TTS reads cleanly
     const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
+    const vol = Math.max(0.1, Math.min(1, App.state.volume / 100));
+    // Prefer native Android TTS when running inside the Capacitor APK
+    if (App.isNativeAndroid && App.isNativeAndroid() && App.nativeSpeak && App.nativeSpeak(clean, vol, interrupt)) {
+      return;
+    }
+    if (!('speechSynthesis' in window)) return;
     const utter = new SpeechSynthesisUtterance(clean);
     utter.rate = 1.03;
     utter.pitch = 1.0;
-    utter.volume = Math.max(0.1, Math.min(1, App.state.volume / 100));
+    utter.volume = vol;
     App._lastUtterance = utter;
 
     if (interrupt) {
@@ -206,6 +227,7 @@ App.speak = function (text, interrupt = true) {
 
 App.stopSpeaking = function () {
   clearTimeout(App._speakTimer);
+  if (App.isNativeAndroid && App.isNativeAndroid() && App.nativeStopSpeak) App.nativeStopSpeak();
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 };
 

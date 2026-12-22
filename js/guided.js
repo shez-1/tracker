@@ -43,6 +43,7 @@ document.addEventListener('visibilitychange', () => {
 App.stopGuidedIntervals = function () {
   if (App.guided.iv) { clearInterval(App.guided.iv); App.guided.iv = null; }
   if (App.guided.beatIv) { clearInterval(App.guided.beatIv); App.guided.beatIv = null; }
+  if (App.cancelNativeTimerAlerts) App.cancelNativeTimerAlerts();
 };
 
 // Open full-screen Guided Player for either the entire day (onlyExId = null) or just ONE exercise card
@@ -278,6 +279,9 @@ App.resumeGuidedTimers = function () {
   const step = App.guided.queue[App.guided.idx];
   if (!step || App.guided.paused) return;
   if (App.guided.phase === 'WORK' && step.tool === 'pacer') App.startGuidedPacer(step);
+  if (App.guided.phase === 'WORK' && App.guided.rem >= 5 && App.scheduleNativeTimerAlerts) {
+    App.scheduleNativeTimerAlerts(step.name, App.guided.rem, !!document.getElementById('halfwayChimeToggle')?.checked);
+  }
 
   App._guidedLastTickMs = performance.now();
   App._guidedAccSec = 0;

@@ -104,6 +104,7 @@ App.adjustMainRest = function (deltaSec) {
 
 App.setTimerPreset = function (sec, label, exId = null, cadenceSec = 0, breathCue = false, exDay = null, subPhases = [], isPrivate = false) {
   clearInterval(App.timer.iv);
+  if (App.cancelNativeTimerAlerts) App.cancelNativeTimerAlerts();
   App.timer = {
     total: sec, rem: sec, workTotal: sec, workLabel: label,
     running: false, phase: 'WORK', label,
@@ -168,6 +169,7 @@ App.toggleTimer = function () {
     clearInterval(App.timer.iv);
     App.timer.running = false;
     App.stopSpeaking();
+    if (App.cancelNativeTimerAlerts) App.cancelNativeTimerAlerts();
     if (App.releaseAppWakeLock) App.releaseAppWakeLock();
     App.updateTimerUI();
     return;
@@ -175,6 +177,9 @@ App.toggleTimer = function () {
   if (App.timer.rem <= 0) App.resetTimer();
   App.unlockMobileAudio();
   if (App.requestAppWakeLock) App.requestAppWakeLock();
+  if (App.timer.phase === 'WORK' && App.scheduleNativeTimerAlerts) {
+    App.scheduleNativeTimerAlerts(App.timer.label, App.timer.rem, !!document.getElementById('halfwayChimeToggle')?.checked);
+  }
   App.timer.running = true;
   App._timerLastTickMs = performance.now();
   App._timerAccSec = 0;
@@ -316,6 +321,7 @@ App.toggleTimer = function () {
           App.timer.tenSecDone = false;
           App.timer.label = `Boxing Round ${bx.round}/${bx.totalRounds} (${App.formatShortDur(bx.workSec)})`;
           App.speak(`Round ${bx.round}, go!`);
+          if (App.scheduleNativeTimerAlerts) App.scheduleNativeTimerAlerts(App.timer.label, bx.workSec, false);
         }
         App.updateTimerUI();
         return;
@@ -351,6 +357,7 @@ App.toggleTimer = function () {
           App.playFinishFanfare();
           App.speak("Time's up! Great work!");
           App.sendBgNotification("Time's Up! 🎉", `${App.timer.workLabel} complete — great work!`, true);
+          if (App.cancelNativeTimerAlerts) App.cancelNativeTimerAlerts();
           if (App.releaseAppWakeLock) App.releaseAppWakeLock();
         }
       } else {
@@ -398,6 +405,7 @@ App.resetTimer = function () {
   App.timer.tenSecDone = false;
   App.timer.lastSubIdx = -1;
   App._timerAccSec = 0;
+  if (App.cancelNativeTimerAlerts) App.cancelNativeTimerAlerts();
   if (App.releaseAppWakeLock) App.releaseAppWakeLock();
   App.updateTimerUI();
 };
