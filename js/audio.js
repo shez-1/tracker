@@ -190,8 +190,15 @@ App._lastUtterance = null;
 App.speak = function (text, interrupt = true) {
   if (!App.state.voiceEnabled || App.state.muted || App.state.volume <= 0 || !text) return;
   try {
-    // Strip emojis so TTS reads cleanly
-    const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
+    // Strip emojis & expand shorthand units ("10m" -> "10 minutes", "30s" -> "30 seconds") so TTS never says "metres"
+    const clean = String(text)
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+      .replace(/\b(\d+)\s*m\b/gi, (_, n) => `${n} ${n === '1' ? 'minute' : 'minutes'}`)
+      .replace(/\b(\d+)\s*min\b/gi, (_, n) => `${n} ${n === '1' ? 'minute' : 'minutes'}`)
+      .replace(/\b(\d+)\s*s\b/gi, (_, n) => `${n} ${n === '1' ? 'second' : 'seconds'}`)
+      .replace(/\bkm\/h\b/gi, 'kilometres per hour')
+      .replace(/\s+/g, ' ')
+      .trim();
     if (!clean) return;
     const vol = Math.max(0.1, Math.min(1, App.state.volume / 100));
     // Prefer native Android TTS when running inside the Capacitor APK
