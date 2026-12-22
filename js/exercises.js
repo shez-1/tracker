@@ -48,14 +48,14 @@ App.FOCUS_EXERCISES = {
       isStrength: true,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step + Bands',
-          name: 'Clip-On Band Rows & Pull-Aparts (Posture Pull)',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands',
+          name: 'Step Box Band Rows (Posture Pull)',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
           cue: 'Clip both resistance bands to the side rings of your step box, stand on the step, and row elbows back squeezing shoulder blades.',
           steps: [
-            'Clip the bands onto the side D-rings of your aerobic step box, stand securely in the center, and hinge slightly at the hips.',
-            'Pull elbows back toward your ribs, pause 1s squeezing between shoulder blades, and lower slowly.'
+            'Setup: Clip one resistance band to each metal ring on the sides of your aerobic step box, then stand in the middle of the step so your weight anchors it.',
+            'Hinge slightly forward at the hips with a flat back, pull both elbows back toward your ribs, pause 1s squeezing shoulder blades, and lower slowly.'
           ]
         },
         {
@@ -109,14 +109,14 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step + Bands',
-          name: 'Clip-On Band Bicep Curls & Shoulder Press',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands',
+          name: 'Step Box Band Bicep Curls & Shoulder Press',
           sets: [3, 3, 4], reps: ['10–12 reps', '12–15 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
           cue: 'Clip bands to the side rings of your step box, stand on the step, curl handles to shoulders, then press overhead.',
           steps: [
-            'Keep elbows pinned to your sides during the curl to isolate arms.',
-            'Press straight up without leaning backward; lower smoothly.'
+            'Setup: Clip one band to each side ring of your step box and stand in the center of the step holding both handles.',
+            'Keep elbows tucked by your sides to curl up to your shoulders, then press straight overhead without leaning back.'
           ]
         },
         {
@@ -158,8 +158,8 @@ App.FOCUS_EXERCISES = {
           ],
           cue: 'Place your mini pedal exerciser on a sturdy table; crank forward for half the set, reverse at the 50% ping.',
           steps: [
-            'Set light-to-moderate tension on the knob so your shoulders burn smoothly without jerking.',
-            'Reverse crank direction at the 50% chime to balance front and rear shoulders + forearms.'
+            'Setup: Place your Node mini pedal exerciser on a sturdy table and turn the front tension knob to light-to-moderate.',
+            'Crank forward with your hands until the 50% chime, then reverse direction to balance front & rear shoulders and forearms.'
           ]
         },
         {
@@ -966,14 +966,14 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step + Bands',
-          name: 'Step-Up + Clip-On Band Bicep Curl Combo',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands',
+          name: 'Step-Up + Band Bicep Curl Combo',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'step',
           cue: 'Clip both resistance bands to the side rings of your step box; hold the handles as you step up, curl at the top, and step down.',
           steps: [
-            'Alternate lead legs cleanly each rep.',
-            'Keep posture tall and movement unhurried.'
+            'Setup: Clip one resistance band onto each side ring of your aerobic step box and hold a handle in each hand.',
+            'Step up onto the box, curl handles to shoulders at the top, lower hands, and step down—alternating lead legs.'
           ]
         },
         {
@@ -1005,18 +1005,18 @@ App.FOCUS_EXERCISES = {
       isStrength: true,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step + Bands', highWristImpact: true,
-          name: 'Superset: Banded Rows + Step Incline Push-Ups',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands', highWristImpact: true,
+          name: 'Superset: Step Box Band Rows + Incline Push-Ups',
           sets: [3, 3, 4], reps: ['8 rows + 8 push-ups', '10 + 10', '12 + 12'], sec: [45, 55, 65], estRepSec: 45,
           tool: 'timer', diagram: 'bands',
           subPhases: [
-            { ratio: 0.5, label: '💪 Clip-On Band Rows', tone: 'work' },
+            { ratio: 0.5, label: '💪 Step Box Band Rows', tone: 'work' },
             { ratio: 0.5, label: '🪜 Step Incline Push-Ups', tone: 'alt' }
           ],
-          cue: 'Row the clipped bands until the 50% ping (or target reps), then drop straight into step incline push-ups.',
+          cue: 'Stand on your step box and row the clipped bands until 50%, then place hands on the step edge for incline push-ups.',
           steps: [
-            'Pairs upper-back pulling with chest/arm pushing for balanced strength.',
-            'Keep breathing steady across the transition.'
+            'Setup: Clip both bands to the side rings of your step box; stand on the step for rows, then drop handles and put hands on the step edge for push-ups.',
+            'Pairs upper-back pulling with chest/arm pushing for balanced strength.'
           ]
         },
         {
@@ -1141,14 +1141,14 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Bands / Mobility',
-          name: 'Gentle Band Pull-Aparts & Wrist Tendon Glides',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Band (1 Unclipped)',
+          name: 'Gentle Step-Band Pull-Aparts & Wrist Glides',
           sets: [2, 2, 3], sec: [60, 60, 75], estRepSec: 60,
           tool: 'timer', breathCue: true, diagram: 'bands',
-          cue: 'Unclip one band from your step box for light chest-height pull-aparts until 50%, then slow finger tendon glides.',
+          cue: 'Unclip 1 loose band from your step box for light chest-height pull-aparts until 50%, then slow finger tendon glides.',
           steps: [
-            'Opens rounded desk/phone shoulders without fatiguing muscles.',
-            'Cycle hands through straight, hook fist, full fist, and gentle wrist stretches.'
+            'Setup: Unclip ONE loose resistance band from your step box and hold it in front of your chest with both hands.',
+            'Pull hands apart sideways gently to open desk shoulders until 50%, then cycle fingers through straight, hook fist, and full fist.'
           ]
         },
         {
