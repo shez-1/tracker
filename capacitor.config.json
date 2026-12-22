@@ -5,6 +5,10 @@
   "server": {
     "androidScheme": "https"
   },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#131514"
+  },
   "plugins": {
     "LocalNotifications": {
       "iconColor": "#6f8e76"

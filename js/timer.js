@@ -72,21 +72,6 @@ App.updateTimerUI = function () {
 
   const restAdj = document.getElementById('mainTimerRestAdjust');
   if (restAdj) restAdj.classList.toggle('hidden', !isRest);
-
-  // Live countdown indicator on Sticky Mobile Bottom Bar whenever Quick Timer is active
-  const mobBtn = document.getElementById('mobileTimerBarBtn');
-  const mobLbl = document.getElementById('mobileTimerBarLabel');
-  if (mobBtn && mobLbl) {
-    if (App.timer.running) {
-      mobLbl.textContent = App.formatTime(App.timer.rem);
-      mobBtn.className = isRest
-        ? 'flex-1 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm tabular-nums'
-        : 'flex-1 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm tabular-nums';
-    } else {
-      mobLbl.textContent = 'Timer';
-      mobBtn.className = 'flex-1 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold flex items-center justify-center gap-1';
-    }
-  }
 };
 
 App.adjustMainRest = function (deltaSec) {
