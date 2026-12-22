@@ -851,18 +851,20 @@ App.renderDayTabs = function () {
     if (comp.anySetDone) activeDays++;
     const isSel = App.state.activeDay === day;
     const isToday = day === today;
-    return `<button onclick="App.selectDay('${day}')" class="relative px-2.5 py-1.5 rounded-xl text-xs border transition flex flex-col items-start min-w-[66px] ${
+    return `<button onclick="App.selectDay('${day}')" class="relative px-1 sm:px-2.5 py-1.5 rounded-xl text-xs border transition flex flex-col items-center sm:items-start sm:min-w-[68px] ${
       isSel
         ? 'bg-sage-600 text-white border-sage-600 shadow-sm'
         : isToday
-          ? 'bg-white dark:bg-stone-900 border-sage-500/70 text-stone-800 dark:text-stone-100 shadow-sm'
+          ? 'bg-white dark:bg-stone-900 border-sage-500/80 text-stone-800 dark:text-stone-100 shadow-sm'
           : 'bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:border-sage-500/50'
     }">
-      <span class="w-full flex items-center justify-between gap-1 font-bold">
-        <span class="flex items-center gap-1">${day}${isToday ? `<span class="text-[8px] uppercase tracking-wider px-1 rounded ${isSel ? 'bg-white/20 text-white' : 'bg-sage-500/20 text-sage-700 dark:text-sage-300'}">Now</span>` : ''}</span>
-        ${comp.allDone ? '<span class="text-[11px]">✓</span>' : comp.anySetDone ? `<span class="text-[9px] font-bold ${isSel ? 'text-white/90' : 'text-sage-500'}">${comp.completedSetsCount}/${comp.totalSetsCount}</span>` : ''}
+      <span class="w-full flex items-center justify-center sm:justify-between gap-0.5 font-bold text-[11px] sm:text-xs">
+        <span class="flex items-center gap-1">${day}${isToday ? `<span class="hidden sm:inline text-[8px] uppercase tracking-wider px-1 rounded ${isSel ? 'bg-white/20 text-white' : 'bg-sage-500/20 text-sage-700 dark:text-sage-300'}">Now</span>` : ''}</span>
+        ${comp.allDone ? '<span class="hidden sm:inline text-[11px]">✓</span>' : comp.anySetDone ? `<span class="hidden sm:inline text-[9px] font-bold ${isSel ? 'text-white/90' : 'text-sage-500'}">${comp.completedSetsCount}/${comp.totalSetsCount}</span>` : ''}
       </span>
-      <span class="text-[10px] truncate max-w-[74px] ${isSel ? 'text-white/85' : 'text-stone-400'}">${cfg.focus.short}${cfg.isFocusOverridden ? '*' : ''}</span>
+      <span class="sm:hidden text-[11px] leading-none mt-0.5">${comp.allDone ? '✓' : cfg.focus.icon}</span>
+      <span class="hidden sm:block text-[10px] truncate max-w-[74px] ${isSel ? 'text-white/85' : 'text-stone-400'}">${cfg.focus.short}${cfg.isFocusOverridden ? '*' : ''}</span>
+      ${isToday && !isSel ? '<span class="sm:hidden w-1 h-1 rounded-full bg-sage-500 mt-0.5"></span>' : ''}
     </button>`;
   }).join('');
 
@@ -970,11 +972,12 @@ App.renderExercises = function () {
 
     const setPills = setsArr.map((checked, idx) => {
       const sideTag = ex.unilateral ? ` (${idx % 2 === 0 ? 'L' : 'R'})` : '';
+      const pillLabel = totalSets === 1 ? (checked ? 'Done ✓' : 'Mark Done') : `Set ${idx + 1}${sideTag}${checked ? ' ✓' : ''}`;
       return `<button onclick="App.toggleSet('${ex.id}', ${idx}, ${totalSets})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
         checked
           ? 'bg-sage-600 text-white border-sage-600'
           : 'bg-white dark:bg-stone-950 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-sage-500/50'
-      }">Set ${idx + 1}${sideTag} ${checked ? '✓' : ''}</button>`;
+      }">${pillLabel}</button>`;
     }).join('');
 
     const memoryLine = [
@@ -985,42 +988,43 @@ App.renderExercises = function () {
     const formattedCue = App.escapeHtml(App.formatCue(v.cue));
     const formattedSteps = (v.steps || []).map(s => `<li>${App.escapeHtml(App.formatCue(s))}</li>`).join('');
 
-    return `<div class="p-3.5 sm:p-4 rounded-xl border transition ${
+    return `<div class="p-3.5 sm:p-4 rounded-xl border transition space-y-2 ${
       isDone
         ? 'bg-sage-500/10 border-sage-500/40'
         : ex.isFinisher
           ? 'bg-rose-500/[0.04] dark:bg-rose-950/20 border-rose-500/25'
           : 'bg-stone-50/80 dark:bg-stone-950/70 border-stone-200 dark:border-stone-800'
     }">
-      <div class="flex flex-wrap items-start justify-between gap-2">
-        <div class="space-y-1 flex-1 min-w-[190px]">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="min-w-0 space-y-1">
           <div class="flex flex-wrap items-center gap-1.5">
             ${finPill}
-            <h3 class="text-sm font-bold ${isDone ? 'line-through text-stone-400' : 'text-stone-900 dark:text-stone-100'}">${App.escapeHtml(v.name)}</h3>
-            ${gearPill}${swapPill}
+            <h3 class="text-sm font-bold leading-snug ${isDone ? 'line-through text-stone-400' : 'text-stone-900 dark:text-stone-100'}">${App.escapeHtml(v.name)}</h3>
           </div>
-          <div class="flex flex-wrap items-center gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            ${gearPill}
             <span class="font-semibold text-sage-600 dark:text-sage-400">${App.escapeHtml(volLabel)}${App.escapeHtml(cadenceTag)}</span>
+            ${swapPill}
             ${memoryLine ? `<span class="px-1.5 py-0.5 rounded bg-stone-200/60 dark:bg-stone-800/80 text-stone-600 dark:text-stone-300 text-[10px] font-medium">${memoryLine}</span>` : ''}
           </div>
-          <p class="text-xs text-stone-600 dark:text-stone-300">${formattedCue}</p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">${primaryBtn}</div>
+        <div class="shrink-0">${primaryBtn}</div>
       </div>
 
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
+      <p class="text-xs leading-relaxed text-stone-600 dark:text-stone-300">${formattedCue}</p>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
         <div class="flex flex-wrap items-center gap-1.5">${setPills}</div>
-        <div class="flex items-center gap-1">
-          ${extraLogBtn}${swapBtn}${editBtn}
-          <details class="text-[11px] text-stone-500 dark:text-stone-400 ml-1">
-            <summary class="cursor-pointer hover:text-sage-500 select-none font-medium">Guide</summary>
-            <div class="mt-2 p-2.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5 max-w-sm">
-              ${App.DIAGRAMS[v.diagram] || ''}
-              <ul class="list-disc pl-4 space-y-1 text-stone-600 dark:text-stone-300">${formattedSteps}</ul>
-            </div>
-          </details>
-        </div>
+        <div class="flex items-center gap-1">${extraLogBtn}${swapBtn}${editBtn}</div>
       </div>
+
+      <details class="text-[11px] text-stone-500 dark:text-stone-400">
+        <summary class="cursor-pointer hover:text-sage-500 select-none font-medium">Form guide &amp; tips</summary>
+        <div class="mt-2 p-2.5 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+          ${App.DIAGRAMS[v.diagram] || ''}
+          <ul class="list-disc pl-4 space-y-1 text-stone-600 dark:text-stone-300">${formattedSteps}</ul>
+        </div>
+      </details>
     </div>`;
   }).join('');
 
