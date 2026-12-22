@@ -1,0 +1,40 @@
+/* Custom styles for Home Fitness & Stamina Tracker */
+html, body {
+  overscroll-behavior-x: none;
+}
+
+.glide-pad {
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Subtle custom scrollbars for modals */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 113, 108, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(120, 113, 108, 0.55);
+}
+
+/* Pulse animation for rep-mode active badge */
+@keyframes softPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+.soft-pulse {
+  animation: softPulse 2.2s ease-in-out infinite;
+}

@@ -1,0 +1,586 @@
+// Guided Full-Day Workout Player (supports Reps Mode 'Set Done', Timed intervals, Rest -10s/+15s, and accurate Rewind)
+window.App = window.App || {};
+
+App.guided = {
+  day: 'Mon', queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0,
+  paused: false, halfwayDone: false, iv: null, beatIv: null, bpm: 120, beatLeft: true,
+  completed: false, tapCount: 0, tapSplits: []
+};
+App.guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+App._guidedLastTickMs = 0;
+App._guidedAccSec = 0;
+App._wakeLockSentinel = null;
+
+App.requestAppWakeLock = async function () {
+  try {
+    if ('wakeLock' in navigator && !App._wakeLockSentinel) {
+      App._wakeLockSentinel = await navigator.wakeLock.request('screen');
+      App._wakeLockSentinel.addEventListener('release', () => { App._wakeLockSentinel = null; });
+    }
+  } catch (e) {}
+};
+
+App.releaseAppWakeLock = function () {
+  try {
+    if (App._wakeLockSentinel) { App._wakeLockSentinel.release(); App._wakeLockSentinel = null; }
+  } catch (e) {}
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
+    if (guidedOpen && !App.guided.completed) App.requestAppWakeLock();
+  }
+});
+
+App.stopGuidedIntervals = function () {
+  if (App.guided.iv) { clearInterval(App.guided.iv); App.guided.iv = null; }
+  if (App.guided.beatIv) { clearInterval(App.guided.beatIv); App.guided.beatIv = null; }
+};
+
+App.openGuidedWorkout = function () {
+  App.stopGuidedIntervals();
+  App.requestAppWakeLock();
+  const day = App.state.activeDay;
+  const exercises = App.getDayExercises(day);
+  const queue = [];
+
+  exercises.forEach(ex => {
+    const v = App.resolveVariant(ex, day);
+    const totalSets = App.getTargetSets(ex, day);
+    const sec = App.getTargetSec(ex, day);
+    const reps = App.getTargetReps(ex, day);
+    const isRepMode = App.isRepModeFor(ex, day);
+    const arr = App.getSetArray(day, ex.id, totalSets);
+
+    for (let s = 0; s < totalSets; s++) {
+      if (!arr[s]) {
+        queue.push({
+          day,
+          exId: ex.id,
+          isPrivate: ex.id.startsWith('dex-') || ex.id === 'fin-dexterity' || v.tool === 'tapLab',
+          name: v.name,
+          cue: App.formatCue(v.cue),
+          gearTag: v.gearTag || '',
+          setNum: s + 1,
+          totalSets,
+          sec,
+          reps,
+          isRepMode,
+          tool: v.tool || 'timer',
+          cardioType: v.cardioType || 'treadmill',
+          cadenceSec: v.cadenceSec || 0,
+          breathCue: !!v.breathCue,
+          handLead: App.getHandLeadLabel(ex, s),
+          pacerBpm: v.pacerBpm || 120,
+          pacerRamp: !!v.pacerRamp
+        });
+      }
+    }
+  });
+
+  if (!queue.length) {
+    App.guided = {
+      day, queue: [], idx: 0, phase: 'DONE', rem: 0, elapsed: 0, paused: false,
+      iv: null, beatIv: null, bpm: 120, beatLeft: true, completed: true, tapCount: 0, tapSplits: []
+    };
+    App.openModal('guidedModal');
+    App.renderGuidedCompleteUI();
+    return;
+  }
+
+  App.guided = {
+    day, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
+    iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: []
+  };
+  ['guidedPauseBtn', 'guidedSkipBtn', 'guidedPrevBtn'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+  App.openModal('guidedModal');
+  App.prepGuidedStep(true);
+};
+
+App.renderGuidedCompleteUI = function () {
+  App.stopGuidedIntervals();
+  App.releaseAppWakeLock();
+  App.guided.completed = true;
+  document.getElementById('guidedStepBadge').textContent = 'Completed';
+  document.getElementById('guidedPhasePill').textContent = 'DONE ✓';
+  document.getElementById('guidedHandBadge').classList.add('hidden');
+  document.getElementById('guidedGearBadge').classList.add('hidden');
+  document.getElementById('guidedSetLabel').textContent = `${App.guided.day} Session Complete`;
+  document.getElementById('guidedExTitle').textContent = 'All Sets Completed! 🎉';
+  document.getElementById('guidedExCue').textContent = 'Awesome consistency — grab some water and jot down any notes on the right.';
+  document.getElementById('guidedTimerDisplay').textContent = 'DONE';
+  ['guidedRepDoneWrap', 'guidedRestAdjustWrap', 'guidedBreathEmbed', 'guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedCardioEmbed'].forEach(id => {
+    document.getElementById(id)?.classList.add('hidden');
+  });
+  document.getElementById('guidedNextPreview').textContent = 'You can reset the day or add a quick finisher anytime.';
+  ['guidedPauseBtn', 'guidedSkipBtn', 'guidedPrevBtn'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+};
+
+App.prepGuidedStep = function (withReadyBuffer = true) {
+  App.stopGuidedIntervals();
+  const step = App.guided.queue[App.guided.idx];
+  if (!step) { App.playChime(); App.renderGuidedCompleteUI(); return; }
+
+  App.guided.paused = false;
+  App.guided.halfwayDone = false;
+  App.guided.bpm = step.pacerBpm;
+  App.guided.tapCount = 0;
+  App.guided.tapSplits = Array(Math.ceil(step.sec / 4)).fill(0);
+  App.guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
+
+  const glideEl = document.getElementById('guidedGlideMetrics');
+  if (glideEl) glideEl.textContent = '0 BPM • Width: — • 0 glides';
+  const holdBtn = document.getElementById('guidedSaveHoldBtn');
+  if (holdBtn) { holdBtn.textContent = '🏆 Save Hold PR'; holdBtn.disabled = false; }
+  const cBtn = document.getElementById('guidedCardioSaveBtn');
+  if (cBtn) { cBtn.textContent = 'Save Log'; cBtn.disabled = false; }
+
+  // Clear cardio quick-log inputs between steps so previous values don't carry over
+  ['guidedCardioMetric', 'guidedCardioAvg', 'guidedCardioPeak'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
+  if (withReadyBuffer) {
+    App.guided.phase = 'READY';
+    App.guided.rem = 3;
+  } else {
+    App.guided.phase = step.isRepMode ? 'REPS' : 'WORK';
+    App.guided.rem = step.isRepMode ? 0 : step.sec;
+  }
+  App.guided.elapsed = 0;
+  App.renderGuidedUI();
+  App.resumeGuidedTimers();
+};
+
+App.beginGuidedWorkNow = function () {
+  const step = App.guided.queue[App.guided.idx];
+  if (!step) return;
+  App.playPing();
+  App.guided.phase = step.isRepMode ? 'REPS' : 'WORK';
+  App.guided.rem = step.isRepMode ? 0 : step.sec;
+  App.guided.elapsed = 0;
+  App.guided.halfwayDone = false;
+  App.renderGuidedUI();
+  App.resumeGuidedTimers();
+};
+
+App.adjustGuidedRest = function (deltaSec) {
+  if (App.guided.phase !== 'REST') return;
+  App.guided.rem = Math.max(1, App.guided.rem + deltaSec);
+  App.renderGuidedUI();
+};
+
+App.completeGuidedRepSet = function () {
+  const step = App.guided.queue[App.guided.idx];
+  if (!step || App.guided.phase !== 'REPS') return;
+  App.stopGuidedIntervals();
+  App.playChime();
+  App.markNextIncompleteSet(step.exId, step.day);
+  if (App.guided.idx >= App.guided.queue.length - 1) {
+    App.renderGuidedCompleteUI();
+    return;
+  }
+  App.guided.phase = 'REST';
+  App.guided.rem = App.getRestDuration();
+  App.guided.elapsed = 0;
+  App.renderGuidedUI();
+  App.resumeGuidedTimers();
+};
+
+App.resumeGuidedTimers = function () {
+  App.stopGuidedIntervals();
+  const step = App.guided.queue[App.guided.idx];
+  if (!step || App.guided.paused) return;
+  if (App.guided.phase === 'WORK' && step.tool === 'pacer') App.startGuidedPacer(step);
+
+  App._guidedLastTickMs = performance.now();
+  App._guidedAccSec = 0;
+
+  App.guided.iv = setInterval(() => {
+    if (App.guided.paused) return;
+    const now = performance.now();
+    App._guidedAccSec += (now - App._guidedLastTickMs) / 1000;
+    App._guidedLastTickMs = now;
+    const wholeSec = Math.floor(App._guidedAccSec);
+    if (wholeSec < 1) return;
+    App._guidedAccSec -= wholeSec;
+
+    App.guided.elapsed += wholeSec;
+
+    if (App.guided.phase === 'REPS') {
+      App.renderGuidedUI();
+      return;
+    }
+
+    App.guided.rem = Math.max(0, App.guided.rem - wholeSec);
+
+    if (App.guided.phase === 'READY') {
+      if (App.guided.rem > 0) App.playTone(520, 0.06, 'sine', 0.5);
+      if (App.guided.rem <= 0) { App.beginGuidedWorkNow(); return; }
+      App.renderGuidedUI();
+      return;
+    }
+
+    if (App.guided.phase === 'WORK') {
+      if (step.breathCue) {
+        const mod10 = App.guided.elapsed % 10;
+        if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.08, 'sine', 0.45);
+      } else if (!App.guided.halfwayDone && document.getElementById('halfwayChimeToggle')?.checked && step.sec >= 10 && App.guided.rem <= Math.floor(step.sec / 2) && App.guided.rem > 0) {
+        App.guided.halfwayDone = true;
+        App.playPing();
+      } else if (step.cadenceSec > 0 && App.guided.elapsed > 0 && App.guided.rem > 0 &&
+        Math.floor(App.guided.elapsed / step.cadenceSec) > Math.floor((App.guided.elapsed - wholeSec) / step.cadenceSec)) {
+        App.playPing();
+      }
+    } else if (App.guided.phase === 'REST' && App.state.restBreathEnabled) {
+      const mod10 = App.guided.elapsed % 10;
+      if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.07, 'sine', 0.35);
+    }
+
+    if (App.guided.rem <= 0) {
+      App.playChime();
+      if (App.guided.phase === 'WORK') {
+        if (step.tool === 'tapLab' && App.guided.tapCount > 0) {
+          App.recordTapBenchmark('Both Hands', step.sec, App.guided.tapCount, App.guided.tapSplits);
+        }
+        App.markNextIncompleteSet(step.exId, step.day);
+        if (App.guided.beatIv) { clearInterval(App.guided.beatIv); App.guided.beatIv = null; }
+        if (App.guided.idx >= App.guided.queue.length - 1) { App.renderGuidedCompleteUI(); return; }
+        App.guided.phase = 'REST';
+        App.guided.rem = App.getRestDuration();
+        App.guided.elapsed = 0;
+      } else {
+        App.guided.idx++;
+        App.prepGuidedStep(false);
+        return;
+      }
+    }
+    App.renderGuidedUI();
+  }, 250);
+};
+
+App.startGuidedPacer = function (step) {
+  if (App.guided.beatIv) clearInterval(App.guided.beatIv);
+  let tickCount = 0;
+  const beatsPer10s = () => Math.max(1, Math.round((App.guided.bpm / 60) * 10));
+  App.guided.beatIv = setInterval(() => {
+    if (App.guided.paused || App.guided.phase !== 'WORK') return;
+    App.guided.beatLeft = !App.guided.beatLeft;
+    App.playTone(App.guided.beatLeft ? 620 : 480, 0.04, 'triangle', 0.6);
+    const dot = document.getElementById('guidedBeatDot');
+    if (dot) dot.style.transform = App.guided.beatLeft ? 'scale(1.3)' : 'scale(0.9)';
+    tickCount++;
+    if (step.pacerRamp && tickCount >= beatsPer10s() && App.guided.bpm < 320) {
+      tickCount = 0;
+      App.guided.bpm = Math.min(320, App.guided.bpm + 10);
+      App.renderGuidedUI();
+      App.startGuidedPacer(step);
+    }
+  }, Math.round(60000 / App.guided.bpm));
+};
+
+App.adjustGuidedBpm = function (delta) {
+  const step = App.guided.queue[App.guided.idx];
+  App.guided.bpm = Math.max(80, Math.min(320, App.guided.bpm + delta));
+  App.renderGuidedUI();
+  if (!App.guided.paused && App.guided.phase === 'WORK' && step && step.tool === 'pacer') App.startGuidedPacer(step);
+};
+
+App.registerGuidedTap = function (code) {
+  if (!App.isPrivateVisible()) return;
+  const step = App.guided.queue[App.guided.idx];
+  if (!step || App.guided.paused || step.tool !== 'tapLab') return;
+  if (App.guided.phase === 'READY') App.beginGuidedWorkNow();
+  if (App.guided.phase !== 'WORK') return;
+  const mapped = code === 'Space' ? 'KeyF' : code;
+  if (!['KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(mapped) || App.isBurstSlam()) return;
+  App.guided.tapCount++;
+  const splitIdx = Math.min(App.guided.tapSplits.length - 1, Math.floor(App.guided.elapsed / 4));
+  if (App.guided.tapSplits[splitIdx] !== undefined) App.guided.tapSplits[splitIdx]++;
+  const padEl = document.getElementById(`guidedPad${mapped}`);
+  if (padEl) {
+    padEl.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/20');
+    setTimeout(() => padEl.classList.remove('scale-95', 'border-sage-500', 'bg-sage-500/20'), 90);
+  }
+  App.renderGuidedUI();
+};
+
+App.saveGuidedHoldPr = function () {
+  const step = App.guided.queue[App.guided.idx];
+  if (!step) return;
+  App.state.holdPrs.unshift({ date: new Date().toLocaleDateString(), name: step.name, sec: step.sec });
+  App.state.holdPrs = App.state.holdPrs.slice(0, 15);
+  App.saveState();
+  const btn = document.getElementById('guidedSaveHoldBtn');
+  if (btn) { btn.textContent = '✓ Saved PR'; btn.disabled = true; }
+  App.playPing();
+};
+
+App.saveGuidedCardio = function () {
+  const step = App.guided.queue[App.guided.idx];
+  if (!step) return;
+  const entry = {
+    date: new Date().toLocaleDateString(),
+    type: step.cardioType || 'treadmill',
+    min: Math.max(1, Math.round(step.sec / 60)),
+    avgHr: document.getElementById('guidedCardioAvg')?.value || '—',
+    peakHr: document.getElementById('guidedCardioPeak')?.value || '—',
+    azm: '—'
+  };
+  if (entry.type === 'boxing') {
+    entry.hits = document.getElementById('guidedCardioMetric')?.value || '—';
+  } else if (entry.type === 'treadmill') {
+    entry.speed = document.getElementById('guidedCardioMetric')?.value || App.state.treadmill.inclineWalkSpeed;
+    entry.incline = App.state.treadmill.inclineLevel;
+  } else {
+    entry.resistance = document.getElementById('guidedCardioMetric')?.value || 'Moderate';
+  }
+  App.state.cardioLogs.unshift(entry);
+  App.state.cardioLogs = App.state.cardioLogs.slice(0, 20);
+  App.saveState();
+  const btn = document.getElementById('guidedCardioSaveBtn');
+  if (btn) { btn.textContent = 'Saved ✓'; btn.disabled = true; }
+  App.playPing();
+};
+
+App.captureGlidePointer = function (e, target) {
+  e.preventDefault();
+  try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+  if (target === 'guided') {
+    App.guidedGlide.activePointerId = e.pointerId;
+    App.guidedGlide.lastX = null;
+    App.guidedGlide.dir = 0;
+    App.handleGuidedGlide(e);
+  } else {
+    App.glideState.activePointerId = e.pointerId;
+    App.glideState.lastX = null;
+    App.glideState.dir = 0;
+    App.handleGlidePointer(e);
+  }
+};
+
+App.releaseGlidePointer = function (e, target) {
+  try { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
+  if (target === 'guided' && App.guidedGlide.activePointerId === e.pointerId) {
+    App.guidedGlide.activePointerId = null; App.guidedGlide.lastX = null; App.guidedGlide.dir = 0;
+  } else if (target === 'perf' && App.glideState.activePointerId === e.pointerId) {
+    App.glideState.activePointerId = null; App.glideState.lastX = null; App.glideState.dir = 0;
+  }
+};
+
+App.handleGuidedGlide = function (e) {
+  if (App.guidedGlide.activePointerId !== e.pointerId) return;
+  const pad = document.getElementById('guidedGlidePad');
+  if (!pad || App.guided.paused || App.guided.phase !== 'WORK') return;
+  e.preventDefault();
+  const rect = pad.getBoundingClientRect();
+  const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+  document.getElementById('guidedGlideLine').style.left = `${(x / rect.width) * 100}%`;
+  if (App.guidedGlide.lastX === null) { App.guidedGlide.lastX = x; App.guidedGlide.peakX = x; return; }
+  const dx = x - App.guidedGlide.lastX;
+  if (Math.abs(dx) < 4) return;
+  const newDir = dx > 0 ? 1 : -1;
+  if (App.guidedGlide.dir !== 0 && newDir !== App.guidedGlide.dir) {
+    const spanPx = Math.abs(App.guidedGlide.lastX - App.guidedGlide.peakX);
+    App.guidedGlide.peakX = App.guidedGlide.lastX;
+    App.guidedGlide.count++;
+    const now = performance.now();
+    App.guidedGlide.reversals.push(now);
+    App.guidedGlide.reversals = App.guidedGlide.reversals.filter(t => now - t <= 3000);
+    let liveBpm = 0;
+    if (App.guidedGlide.reversals.length >= 2) {
+      const spanSec = (now - App.guidedGlide.reversals[0]) / 1000;
+      if (spanSec > 0.15) liveBpm = Math.round(((App.guidedGlide.reversals.length - 1) / spanSec) * 60);
+    }
+    const approxInches = (spanPx / 96).toFixed(1);
+    const formNote = spanPx < 35 ? 'Tiny' : spanPx <= 210 ? 'Ideal 1–2 in ✓' : 'Too wide';
+    document.getElementById('guidedGlideMetrics').textContent = `${liveBpm} BPM • Width: ~${approxInches}" (${formNote}) • ${App.guidedGlide.count} glides`;
+  }
+  App.guidedGlide.dir = newDir;
+  App.guidedGlide.lastX = x;
+};
+
+App.renderGuidedUI = function () {
+  const step = App.guided.queue[App.guided.idx];
+  if (!step) return;
+  const next = App.guided.queue[App.guided.idx + 1];
+
+  document.getElementById('guidedStepBadge').textContent = `Step ${App.guided.idx + 1} of ${App.guided.queue.length}`;
+  document.getElementById('guidedPhasePill').textContent =
+    App.guided.paused ? 'PAUSED' : App.guided.phase === 'READY' ? 'GET READY' : App.guided.phase === 'REPS' ? 'REPS' : App.guided.phase;
+
+  const handBadge = document.getElementById('guidedHandBadge');
+  if (step.handLead && App.guided.phase !== 'REST') {
+    handBadge.textContent = step.handLead;
+    handBadge.classList.remove('hidden');
+  } else {
+    handBadge.classList.add('hidden');
+  }
+
+  const gearBadge = document.getElementById('guidedGearBadge');
+  if (step.gearTag && App.guided.phase !== 'REST') {
+    gearBadge.textContent = step.gearTag;
+    gearBadge.classList.remove('hidden');
+  } else {
+    gearBadge.classList.add('hidden');
+  }
+
+  document.getElementById('guidedSetLabel').textContent =
+    App.guided.phase === 'REST' ? 'Recovery Rest' :
+    App.guided.phase === 'READY' ? `Get Into Position • Set ${step.setNum} of ${step.totalSets}` :
+    `Set ${step.setNum} of ${step.totalSets}`;
+
+  document.getElementById('guidedExTitle').textContent = App.guided.phase === 'REST' ? 'Rest & Breathe' : step.name;
+  document.getElementById('guidedExCue').textContent = App.guided.phase === 'REST'
+    ? 'Shake out limbs, drop shoulders, and follow the 4–6 calm breath cadence.' : step.cue;
+
+  if (App.guided.phase === 'REPS') {
+    document.getElementById('guidedTimerDisplay').textContent = step.reps || 'Complete Set';
+  } else if (App.guided.phase === 'READY') {
+    document.getElementById('guidedTimerDisplay').textContent = `00:0${App.guided.rem}`;
+  } else {
+    document.getElementById('guidedTimerDisplay').textContent = App.formatTime(App.guided.rem);
+  }
+
+  const repWrap = document.getElementById('guidedRepDoneWrap');
+  if (repWrap) {
+    repWrap.classList.toggle('hidden', App.guided.phase !== 'REPS');
+    const elEl = document.getElementById('guidedRepElapsed');
+    if (elEl && App.guided.phase === 'REPS') elEl.textContent = `Set time: ${App.formatTime(App.guided.elapsed)}`;
+  }
+
+  const restAdjWrap = document.getElementById('guidedRestAdjustWrap');
+  if (restAdjWrap) restAdjWrap.classList.toggle('hidden', App.guided.phase !== 'REST');
+
+  document.getElementById('guidedPauseBtn').textContent = App.guided.paused ? 'Resume ▶' : 'Pause ⏸';
+  document.getElementById('guidedSkipBtn').textContent =
+    App.guided.phase === 'REST' ? 'End Rest & Start Next ⏭' :
+    App.guided.phase === 'READY' ? 'Start Now ⏭' : 'Skip Set ⏭';
+
+  const prevBtn = document.getElementById('guidedPrevBtn');
+  if (prevBtn) {
+    const canRewind = App.guided.idx > 0 || App.guided.phase !== 'READY' || App.guided.elapsed > 0;
+    prevBtn.disabled = !canRewind;
+    prevBtn.classList.toggle('opacity-40', !canRewind);
+    prevBtn.classList.toggle('cursor-not-allowed', !canRewind);
+  }
+
+  document.getElementById('guidedNextPreview').textContent = next
+    ? `Up next: ${next.name} (Set ${next.setNum}/${next.totalSets})`
+    : 'Final set of today’s workout!';
+
+  const showBreathEmbed = (App.guided.phase === 'REST' && App.state.restBreathEnabled) || (App.guided.phase === 'WORK' && step.breathCue);
+  document.getElementById('guidedBreathEmbed').classList.toggle('hidden', !showBreathEmbed);
+  if (showBreathEmbed) {
+    App.updateBreathElement(document.getElementById('guidedBreathCircle'), App.guided.elapsed * 1000, true);
+  }
+
+  const showInteractive = App.guided.phase === 'WORK' || App.guided.phase === 'READY';
+  const priv = App.isPrivateVisible();
+  document.getElementById('guidedTapEmbed').classList.toggle('hidden', !(priv && showInteractive && step.tool === 'tapLab'));
+  document.getElementById('guidedPacerEmbed').classList.toggle('hidden', !(App.guided.phase === 'WORK' && step.tool === 'pacer'));
+  const gPad = document.getElementById('guidedGlidePad');
+  if (gPad) gPad.classList.toggle('hidden', !(priv && step.pacerBpm >= 180));
+  document.getElementById('guidedHoldEmbed').classList.toggle('hidden', !(App.guided.phase === 'WORK' && step.tool === 'hold'));
+  document.getElementById('guidedCardioEmbed').classList.toggle('hidden', !(App.guided.phase === 'WORK' && step.tool === 'cardio'));
+
+  if (App.guided.phase === 'WORK' && step.tool === 'cardio') {
+    const title = document.getElementById('guidedCardioTitle');
+    const metricInput = document.getElementById('guidedCardioMetric');
+    if (step.cardioType === 'boxing') {
+      if (title) title.textContent = '🥊 Quick Music Boxing Log';
+      if (metricInput) metricInput.placeholder = 'Hit Score';
+    } else if (step.cardioType === 'treadmill') {
+      if (title) title.textContent = '🏃 Quick Treadmill & Fitbit Log';
+      if (metricInput) metricInput.placeholder = `Speed (${App.state.treadmill.unit})`;
+    } else {
+      if (title) title.textContent = '🚴 Quick Mini-Cycle Log';
+      if (metricInput) metricInput.placeholder = 'Tension (e.g. Med)';
+    }
+  }
+
+  if (priv && showInteractive && step.tool === 'tapLab') {
+    document.getElementById('guidedTapCount').textContent = App.guided.tapCount;
+    document.getElementById('guidedTapTps').textContent = App.guided.tapCount ? (App.guided.tapCount / Math.max(1, App.guided.elapsed)).toFixed(1) : '0.0';
+  }
+  if (App.guided.phase === 'WORK' && step.tool === 'pacer') {
+    document.getElementById('guidedPacerText').textContent = `Pacer: ${App.guided.bpm} BPM${step.pacerRamp ? ' (+10 / 10s)' : ''}`;
+  }
+};
+
+App.toggleGuidedPause = function () {
+  App.guided.paused = !App.guided.paused;
+  if (App.guided.paused) App.stopGuidedIntervals();
+  else { App.getAudioCtx(); App.resumeGuidedTimers(); }
+  App.renderGuidedUI();
+};
+
+App._uncheckGuidedStep = function (step) {
+  if (!step) return;
+  const key = App.getSetKey(step.day, step.exId);
+  if (Array.isArray(App.state.completedSets[key])) {
+    const setIdx = step.setNum - 1;
+    if (App.state.completedSets[key][setIdx]) {
+      App.state.completedSets[key][setIdx] = false;
+      App.saveState();
+      App.renderAll();
+    }
+  }
+};
+
+App.rewindGuidedStep = function () {
+  App.stopGuidedIntervals();
+  const curStep = App.guided.queue[App.guided.idx];
+
+  // If in REST after just finishing current step, uncheck & replay current step cleanly
+  if (App.guided.phase === 'REST' && curStep) {
+    App._uncheckGuidedStep(curStep);
+    App.prepGuidedStep(false);
+    return;
+  }
+  // If >4s into current set, restart current set
+  if ((App.guided.phase === 'WORK' || App.guided.phase === 'REPS') && App.guided.elapsed >= 4) {
+    App.prepGuidedStep(false);
+    return;
+  }
+  // Otherwise step back to previous set and uncheck it
+  if (App.guided.idx > 0) {
+    App.guided.idx--;
+    App._uncheckGuidedStep(App.guided.queue[App.guided.idx]);
+  } else {
+    App.guided.idx = 0;
+  }
+  App.prepGuidedStep(false);
+};
+
+App.skipGuidedStep = function () {
+  App.stopGuidedIntervals();
+  const step = App.guided.queue[App.guided.idx];
+  if (App.guided.phase === 'READY') { App.beginGuidedWorkNow(); return; }
+  if ((App.guided.phase === 'WORK' || App.guided.phase === 'REPS') && step) {
+    App.markNextIncompleteSet(step.exId, step.day);
+    App.guided.idx++;
+  } else {
+    App.guided.idx++;
+  }
+  App.prepGuidedStep(false);
+};
+
+App.closeGuidedWorkout = function () {
+  App.stopGuidedIntervals();
+  App.releaseAppWakeLock();
+  App.closeModal('guidedModal');
+};
+
+window.addEventListener('blur', () => {
+  App.guidedGlide.activePointerId = null;
+  App.guidedGlide.lastX = null;
+  App.guidedGlide.dir = 0;
+  if (App.glideState) {
+    App.glideState.activePointerId = null;
+    App.glideState.lastX = null;
+    App.glideState.dir = 0;
+  }
+});
