@@ -443,12 +443,18 @@ App.logCompletedSetEntry = function (day, ex, source = 'manual') {
 };
 
 App.unlogCompletedSetEntry = function (day, exId) {
-  const iso = App.getIsoDate();
+  const weekStartIso = App.state.weekStartDate || App.getCurrentWeekStartIso();
+  let targetIso = App.getIsoDate();
   if (Array.isArray(App.state.setHistory)) {
-    const idx = App.state.setHistory.findIndex(s => s && s.date === iso && s.day === day && s.exId === exId);
-    if (idx !== -1) App.state.setHistory.splice(idx, 1);
+    const idx = App.state.setHistory.findIndex(s => s && s.day === day && s.exId === exId && s.date >= weekStartIso);
+    if (idx !== -1) {
+      targetIso = App.state.setHistory[idx].date || targetIso;
+      App.state.setHistory.splice(idx, 1);
+    } else if (day !== App.getTodayDayName()) {
+      targetIso = App.getIsoDateForDay(day);
+    }
   }
-  App.recordActivityToday(-1);
+  App.recordActivityForDate(targetIso, -1);
 };
 
 // Exercise Set Tracking (auto-logs detailed setHistory; unchecking cleanly reverses it; prompts Quick Score on final set of Boxing/Treadmill/Cycle)
@@ -923,6 +929,7 @@ App.renderPrivateHeaderControls = function () {
   const priv = App.isPrivateVisible();
   document.getElementById('headerReflexLabBtn')?.classList.toggle('hidden', !priv);
   document.getElementById('headerLockPrivateBtn')?.classList.toggle('hidden', !priv);
+  document.getElementById('headerPrivateDivider')?.classList.toggle('hidden', !priv);
 };
 
 App.renderBanners = function () {
@@ -981,7 +988,7 @@ App.renderControls = function () {
 
   [1, 2, 3].forEach(l => {
     const btn = document.getElementById(`btnLevel${l}`);
-    if (btn) btn.className = `flex-1 px-2 py-1.5 rounded-lg text-xs transition ${App.state.level === l ? activePill : inactivePill}`;
+    if (btn) btn.className = `flex-1 px-2 py-1.5 rounded-lg text-xs whitespace-nowrap transition ${App.state.level === l ? activePill : inactivePill}`;
   });
 
   // Header Level + Active Low Energy / Holiday flags (Option B)
@@ -1229,9 +1236,10 @@ App.renderExercises = function () {
 App.setNoteScope = function (scope) { App.state.noteScope = scope; App.saveState(); App.renderNotes(); };
 
 App.renderNotesRpeState = function () {
+  const todayIso = App.getIsoDate();
   const todayStr = new Date().toLocaleDateString();
   const day = App.state.activeDay;
-  const saved = (App.state.sessionLogs || []).find(s => s && s.date === todayStr && s.day === day);
+  const saved = (App.state.sessionLogs || []).find(s => s && (s.isoDate === todayIso || s.date === todayStr) && s.day === day);
   const current = saved ? saved.rpe : '';
   const map = { easy: 'noteRpeEasyBtn', right: 'noteRpeRightBtn', tough: 'noteRpeToughBtn' };
   Object.entries(map).forEach(([key, btnId]) => {
@@ -1329,15 +1337,29 @@ App.executeClearHistory = function () {
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date !== todayIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate !== todayIso && s.date !== todayStr);
     App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => c && c.isoDate !== todayIso && c.date !== todayStr);
+    App.state.holdPrs = (App.state.holdPrs || []).filter(h => h && h.isoDate !== todayIso && h.date !== todayStr);
+    App.state.tapHistory = (App.state.tapHistory || []).filter(t => t && t.isoDate !== todayIso && t.date !== todayStr);
   } else if (scope === 'week') {
     toastMsg = 'Cleared this week’s logs';
+    const weekLocaleDates = new Set();
+    const [wy, wm, wd] = weekStartIso.split('-').map(Number);
+    for (let i = 0; i < 7; i++) {
+      weekLocaleDates.add(new Date(wy, (wm || 1) - 1, (wd || 1) + i).toLocaleDateString());
+    }
+    const isFromThisWeek = entry => {
+      if (!entry) return false;
+      if (entry.isoDate) return entry.isoDate >= weekStartIso;
+      return weekLocaleDates.has(entry.date);
+    };
     App.state.completedSets = {};
     App.state.dayVariantSwaps = {};
     Object.keys(App.state.activityDates || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.activityDates[iso]; });
     Object.keys(App.state.waterLogs || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogs[iso]; });
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date < weekStartIso);
-    App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate && s.isoDate < weekStartIso);
-    App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => c && c.isoDate && c.isoDate < weekStartIso);
+    App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => !isFromThisWeek(s));
+    App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => !isFromThisWeek(c));
+    App.state.holdPrs = (App.state.holdPrs || []).filter(h => !isFromThisWeek(h));
+    App.state.tapHistory = (App.state.tapHistory || []).filter(t => !isFromThisWeek(t));
   } else if (scope === 'all') {
     toastMsg = 'All workout history cleared';
     App.state.completedSets = {};
@@ -1385,6 +1407,7 @@ App.confirmArchiveWeek = function () {
     streak: App.state.streak,
     history: App.state.history.slice(),
     completedSets: JSON.parse(JSON.stringify(App.state.completedSets)),
+    dayVariantSwaps: JSON.parse(JSON.stringify(App.state.dayVariantSwaps || {})),
     weekStartDate: App.state.weekStartDate,
     promptBackupNow: !!App._promptBackupNow,
     backupReminderDismissedAt: App.state.backupReminderDismissedAt
@@ -1417,6 +1440,7 @@ App.confirmArchiveWeek = function () {
     App.state.streak = prevSnapshot.streak;
     App.state.history = prevSnapshot.history;
     App.state.completedSets = prevSnapshot.completedSets;
+    App.state.dayVariantSwaps = prevSnapshot.dayVariantSwaps;
     App.state.weekStartDate = prevSnapshot.weekStartDate;
     App._promptBackupNow = prevSnapshot.promptBackupNow;
     App.state.backupReminderDismissedAt = prevSnapshot.backupReminderDismissedAt;

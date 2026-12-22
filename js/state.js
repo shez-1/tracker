@@ -376,15 +376,19 @@ App.getIsoDateForDay = function (day) {
   return App.getIsoDate(dt);
 };
 
-App.recordActivityToday = function (points = 1) {
-  const iso = App.getIsoDate();
-  const next = Math.max(0, ((App.state.activityDates && App.state.activityDates[iso]) || 0) + points);
+App.recordActivityForDate = function (iso, points = 1) {
+  const key = iso || App.getIsoDate();
+  const next = Math.max(0, ((App.state.activityDates && App.state.activityDates[key]) || 0) + points);
   if (next === 0) {
-    if (App.state.activityDates) delete App.state.activityDates[iso];
+    if (App.state.activityDates) delete App.state.activityDates[key];
   } else {
     if (!App.state.activityDates) App.state.activityDates = {};
-    App.state.activityDates[iso] = next;
+    App.state.activityDates[key] = next;
   }
+};
+
+App.recordActivityToday = function (points = 1) {
+  App.recordActivityForDate(App.getIsoDate(), points);
 };
 
 App.getTodayWaterMl = function () {

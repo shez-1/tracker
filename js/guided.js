@@ -377,6 +377,9 @@ App.resumeGuidedTimers = function () {
         }
         if (!App.guided.halfwayDone && step.sec >= 12 && App.guided.rem <= Math.floor(step.sec / 2) && App.guided.rem > 0) {
           App.guided.halfwayDone = true;
+          if (step.repCount > 0 && step.repPaceSec > 0) {
+            App.guided.lastRepBeat = Math.max(App.guided.lastRepBeat, Math.min(step.repCount, Math.floor(App.guided.elapsed / step.repPaceSec) + 1));
+          }
           App.playPing();
           const minsLeft = Math.round(App.guided.rem / 60);
           const msg = step.sec >= 240 && minsLeft >= 2 ? `Halfway — ${minsLeft} min left` : 'Halfway!';
@@ -723,8 +726,8 @@ App.renderGuidedUI = function () {
   if (skipBtn) {
     skipBtn.classList.toggle('hidden', isSingleStep && App.guided.phase !== 'READY');
     skipBtn.textContent =
-      App.guided.phase === 'REST' ? 'Next Set ⏭' :
-      App.guided.phase === 'READY' ? 'Start Now ⏭' : 'Skip Set ⏭';
+      App.guided.phase === 'REST' ? 'Next ⏭' :
+      App.guided.phase === 'READY' ? 'Start ⏭' : 'Skip ⏭';
   }
 
   const prevBtn = document.getElementById('guidedPrevBtn');
@@ -777,8 +780,10 @@ App._uncheckGuidedStep = function (step) {
     const setIdx = step.setNum - 1;
     if (App.state.completedSets[key][setIdx]) {
       App.state.completedSets[key][setIdx] = false;
+      if (App.unlogCompletedSetEntry) App.unlogCompletedSetEntry(step.day, step.exId);
       App.saveState();
       App.renderAll();
+      if (App.syncNativeReminders) App.syncNativeReminders(false);
     }
   }
 };
@@ -810,7 +815,7 @@ App.skipGuidedStep = function () {
   const step = App.guided.queue[App.guided.idx];
   if (App.guided.phase === 'READY') { App.beginGuidedWorkNow(); return; }
   if ((App.guided.phase === 'WORK' || App.guided.phase === 'REPS') && step) {
-    if (step.exId) App.markNextIncompleteSet(step.exId, step.day);
+    if (step.exId) App.markNextIncompleteSet(step.exId, step.day, 'player');
     App.guided.idx++;
   } else {
     App.guided.idx++;
