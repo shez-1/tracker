@@ -321,12 +321,20 @@ App.renderProgressCharts = function () {
     .filter(n => n > 0)
     .reverse();
 
+  const waterVals = Object.entries(App.state.waterLogs || {})
+    .filter(([, ml]) => Number(ml) > 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-14)
+    .map(([, ml]) => Number(ml));
+
   const bEl = document.getElementById('sparklineBoxing');
   if (bEl) bEl.innerHTML = App.buildSparklineSvg(boxingVals, '#f59e0b', ' hits');
   const cEl = document.getElementById('sparklineCardio');
   if (cEl) cEl.innerHTML = App.buildSparklineSvg(cardioMinVals, '#f43f5e', 'm');
   const hEl = document.getElementById('sparklineHold');
   if (hEl) hEl.innerHTML = App.buildSparklineSvg(holdVals, '#6f8e76', 's');
+  const wEl = document.getElementById('sparklineWater');
+  if (wEl) wEl.innerHTML = App.buildSparklineSvg(waterVals, '#0ea5e9', 'ml');
 
   // Recent RPE session checkouts (mask private module labels while locked)
   const rpeEl = document.getElementById('recentRpeList');

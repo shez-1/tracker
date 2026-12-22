@@ -271,6 +271,7 @@ App.saveAndConnectGist = async function () {
         App.syncAudioControlsUI();
         App.updateSyncBadge();
         App.renderAll();
+        if (App.syncNativeReminders) App.syncNativeReminders(false);
         App.renderLastBackupLabel();
         App.playChime();
         App.setSyncFeedback(`Connected & restored your backup from Gist (${new Date().toLocaleTimeString()})!`);
@@ -388,6 +389,7 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     App.syncAudioControlsUI();
     App.updateSyncBadge();
     App.renderAll();
+    if (App.syncNativeReminders) App.syncNativeReminders(false);
     App.renderLastBackupLabel();
     if (!isAutoPull) App.setSyncFeedback(`Restored latest progress from Gist (${new Date().toLocaleTimeString()})!`);
   } catch (e) {

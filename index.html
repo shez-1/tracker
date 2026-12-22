@@ -119,6 +119,23 @@
       </div>
     </div>
 
+    <!-- REMINDER SNOOZE BANNER (appears when tapping a reminder notification or via ⋯ → Remind Me Later) -->
+    <div id="reminderSnoozeBanner" class="hidden mt-2.5 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs flex items-center justify-between gap-2">
+      <span class="font-semibold text-amber-900 dark:text-amber-200 shrink-0">⏰ Can't right now?</span>
+      <div class="flex items-center gap-1.5">
+        <select id="reminderSnoozeSelect" onchange="App.handleSnoozeSelect(this)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-stone-900 border border-amber-500/40 text-stone-800 dark:text-stone-100 focus:outline-none">
+          <option value="" selected disabled>Remind me again ▾</option>
+          <option value="15">In 15 min</option>
+          <option value="30">In 30 min</option>
+          <option value="60">In 1 hour</option>
+          <option value="120">In 2 hours</option>
+          <option value="tonight">Tonight (8:00 PM)</option>
+          <option value="tomorrow">Tomorrow</option>
+        </select>
+        <button onclick="App.hideReminderSnoozeBanner()" class="p-1 text-stone-500 hover:text-stone-700 dark:hover:text-stone-200">✕</button>
+      </div>
+    </div>
+
     <!-- SLIM 1-LINE SETUP INFO BAR (tap to edit in Settings) -->
     <section class="mt-2.5 space-y-2">
       <button onclick="App.openGearModal()" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900/90 hover:bg-stone-50 dark:hover:bg-stone-800/80 border border-stone-200 dark:border-stone-800/80 text-xs font-medium text-stone-600 dark:text-stone-300 shadow-sm transition" title="Tap to edit workout settings">
@@ -156,6 +173,7 @@
             <div class="relative shrink-0">
               <button onclick="App.toggleDropdown(event, 'dayActionsMenu')" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Day &amp; Week actions">⋯</button>
               <div id="dayActionsMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 shadow-xl py-1.5 z-40 text-xs">
+                <button onclick="App.showReminderSnoozeBanner(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800">🔔 Remind Me Later</button>
                 <button onclick="App.openAddCustomExModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800">➕ Add Custom Move</button>
                 <button onclick="App.openArchiveModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 text-sage-600 dark:text-sage-400 font-semibold">✓ Archive Week</button>
                 <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
@@ -189,6 +207,26 @@
         </div>
 
         <div id="exerciseListContainer" class="space-y-3"></div>
+      </section>
+
+      <!-- WATER TRACKER (1-tap 200ml cup + undo) -->
+      <section class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl px-4 py-3 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 text-xs font-bold text-stone-900 dark:text-stone-100">
+              <span>💧 Water</span>
+              <span id="waterProgressText" class="text-sky-600 dark:text-sky-400 tabular-nums">0 / 2000 ml</span>
+            </div>
+            <div id="waterGoalDoneText" class="hidden text-[10px] font-semibold text-sage-500">Daily goal hit! ✓</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="App.undoWaterCup()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Undo last cup">↺</button>
+            <button id="waterAddBtn" onclick="App.addWaterCup()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition active:scale-95">💧 +200ml</button>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
+          <div id="waterProgressBar" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
       </section>
 
       <!-- TRAINING NOTES + OPTIONAL END-OF-DAY FEEL CHECK-IN -->
@@ -323,6 +361,86 @@
           <input id="volumeSlider" type="range" min="0" max="100" value="70" oninput="App.updateVolume(this.value)" class="flex-1 min-w-[60px] accent-sage-600 cursor-pointer">
           <span id="volumePercentText" class="text-[11px] text-stone-500 dark:text-stone-400 w-8 text-right tabular-nums">70%</span>
           <button onclick="App.testVoice()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-500/15 hover:bg-sage-500/25 text-sage-700 dark:text-sage-300 transition shrink-0">Test</button>
+        </div>
+      </div>
+
+      <!-- Daily Workout & Water Reminders -->
+      <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3 text-xs">
+        <!-- Active Hours Mode: Work (Mon-Fri 10am, Sat-Sun 1pm) vs Holiday (All days 1pm) -->
+        <div class="space-y-2 pb-2.5 border-b border-stone-200 dark:border-stone-800">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-stone-800 dark:text-stone-100">🗓️ Reminder Hours</span>
+            <div class="inline-flex bg-stone-200/70 dark:bg-stone-950 p-0.5 rounded-lg border border-stone-200 dark:border-stone-800">
+              <button id="remModeWorkBtn" onclick="App.setReminderScheduleMode('work')" class="px-2 py-1 rounded-md text-[11px] font-semibold transition">💼 Work</button>
+              <button id="remModeHolidayBtn" onclick="App.setReminderScheduleMode('holiday')" class="px-2 py-1 rounded-md text-[11px] font-medium transition">🌴 Holiday</button>
+            </div>
+          </div>
+          <p class="text-[10px] text-stone-500 dark:text-stone-400">Work starts at 10am Mon–Fri &amp; 1pm Sat–Sun. Holiday starts at 1pm every day.</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] text-stone-400">Work Start</label>
+              <input id="remWorkStartInput" type="time" value="10:00" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">Holiday/Wknd</label>
+              <input id="remHolidayStartInput" type="time" value="13:00" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">Stop At</label>
+              <input id="remEndTimeInput" type="time" value="21:00" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+            <span class="font-bold text-stone-800 dark:text-stone-100">⏰ Workout Reminders</span>
+            <input id="remWorkoutToggle" type="checkbox" class="rounded accent-sage-600">
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-stone-400">Main Time</label>
+              <input id="remTime1Input" type="time" value="13:00" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">Backup Time (opt.)</label>
+              <input id="remTime2Input" type="time" value="21:00" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+          </div>
+          <details class="pt-1 text-[11px]">
+            <summary class="cursor-pointer font-medium text-stone-500 dark:text-stone-400 select-none">Customize by day ▾</summary>
+            <div id="remPerDayContainer" class="mt-2 space-y-1.5"></div>
+          </details>
+        </div>
+
+        <div class="space-y-2 pt-2.5 border-t border-stone-200 dark:border-stone-800">
+          <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+            <span class="font-bold text-stone-800 dark:text-stone-100">💧 Water &amp; Reminders</span>
+            <input id="remWaterToggle" type="checkbox" class="rounded accent-sky-600">
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] text-stone-400">Cup (ml)</label>
+              <input id="waterCupInput" type="number" step="50" min="50" max="1000" value="200" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">Goal (ml)</label>
+              <input id="waterGoalInput" type="number" step="100" min="400" max="6000" value="2000" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            </div>
+            <div>
+              <label class="text-[10px] text-stone-400">Remind Every</label>
+              <select id="remWaterIntervalSelect" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                <option value="60">1 hr</option>
+                <option value="90">1.5 hrs</option>
+                <option value="120" selected>2 hrs</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <span id="remSaveFeedback" class="text-[11px] font-medium text-sage-500"></span>
+          <button onclick="App.saveReminderSettings()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition">Save Reminders</button>
         </div>
       </div>
 
@@ -701,7 +819,7 @@
             <div id="progressHeatmapGrid" class="grid grid-cols-14 gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
               <div class="text-[11px] font-bold text-amber-500 mb-1">🥊 Boxing Hit Trend</div>
               <div id="sparklineBoxing"></div>
@@ -713,6 +831,10 @@
             <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
               <div class="text-[11px] font-bold text-sage-500 mb-1">⏱️ Hold PR Seconds</div>
               <div id="sparklineHold"></div>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+              <div class="text-[11px] font-bold text-sky-500 mb-1">💧 Daily Water (ml)</div>
+              <div id="sparklineWater"></div>
             </div>
           </div>
 

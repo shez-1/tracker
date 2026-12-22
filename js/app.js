@@ -355,7 +355,10 @@ App.toggleSet = function (exId, idx, totalSets) {
   const arr = App.getSetArray(day, exId, Math.max(existing.length, totalSets));
   arr[idx] = !arr[idx];
   App.state.completedSets[key] = arr;
-  if (arr[idx]) App.recordActivityToday(1);
+  if (arr[idx]) {
+    App.recordActivityToday(1);
+    if (App.syncNativeReminders) App.syncNativeReminders(false);
+  }
   App.saveState();
   App.renderAll();
 };
@@ -376,7 +379,79 @@ App.markNextIncompleteSet = function (exId, targetDay = null) {
     App.recordActivityToday(1);
     App.saveState();
     App.renderAll();
+    if (App.syncNativeReminders) App.syncNativeReminders(false);
   }
+};
+
+// ---------------- WATER TRACKER & REMINDER SNOOZE ----------------
+App.renderWaterCard = function () {
+  const todayMl = App.getTodayWaterMl();
+  const goalMl = App.state.waterGoalMl || 2000;
+  const cupMl = App.state.waterCupMl || 200;
+  const pct = Math.min(100, Math.round((todayMl / Math.max(1, goalMl)) * 100));
+
+  const txt = document.getElementById('waterProgressText');
+  if (txt) txt.textContent = `${todayMl} / ${goalMl} ml`;
+  const bar = document.getElementById('waterProgressBar');
+  if (bar) {
+    bar.style.width = `${pct}%`;
+    bar.className = `h-full transition-all duration-300 ${todayMl >= goalMl ? 'bg-sage-500' : 'bg-sky-500'}`;
+  }
+  const doneEl = document.getElementById('waterGoalDoneText');
+  if (doneEl) doneEl.classList.toggle('hidden', todayMl < goalMl);
+  const addBtn = document.getElementById('waterAddBtn');
+  if (addBtn) addBtn.textContent = `💧 +${cupMl}ml`;
+};
+
+App.addWaterCup = function (fromNotification = false) {
+  const iso = App.getIsoDate();
+  const cupMl = App.state.waterCupMl || 200;
+  const goalMl = App.state.waterGoalMl || 2000;
+  const prev = App.getTodayWaterMl();
+  const next = Math.min(10000, prev + cupMl);
+  if (!App.state.waterLogs) App.state.waterLogs = {};
+  App.state.waterLogs[iso] = next;
+  App.saveState();
+  App.renderWaterCard();
+  if (prev < goalMl && next >= goalMl) {
+    App.playChime();
+    App.showToast(`Daily water goal hit! (${next} ml) 💧🎉`);
+    if (App.syncNativeReminders) App.syncNativeReminders(false);
+  } else {
+    App.playPing();
+    if (fromNotification) App.showToast(`Logged +${cupMl}ml (${next}/${goalMl} ml) 💧`);
+  }
+};
+
+App.undoWaterCup = function () {
+  const iso = App.getIsoDate();
+  const cupMl = App.state.waterCupMl || 200;
+  const prev = App.getTodayWaterMl();
+  if (prev <= 0) return;
+  const next = Math.max(0, prev - cupMl);
+  if (!App.state.waterLogs) App.state.waterLogs = {};
+  App.state.waterLogs[iso] = next;
+  App.saveState();
+  App.renderWaterCard();
+  if (App.syncNativeReminders) App.syncNativeReminders(false);
+};
+
+App.showReminderSnoozeBanner = function () {
+  const banner = document.getElementById('reminderSnoozeBanner');
+  const sel = document.getElementById('reminderSnoozeSelect');
+  if (sel) sel.value = '';
+  if (banner) banner.classList.remove('hidden');
+};
+
+App.hideReminderSnoozeBanner = function () {
+  document.getElementById('reminderSnoozeBanner')?.classList.add('hidden');
+};
+
+App.handleSnoozeSelect = function (sel) {
+  const val = sel && sel.value;
+  if (!val) return;
+  if (App.snoozeWorkoutReminder) App.snoozeWorkoutReminder(val);
+  sel.value = '';
 };
 
 App.openAddCustomExModal = function () {
@@ -451,11 +526,125 @@ App.renderGearModalContents = function () {
   setVal('tmInclineLevelInput', tm.inclineLevel);
   setVal('tmJogSpeedInput', tm.jogSpeed);
 
+  // Workout & Water Reminders fields
+  const rem = App.state.reminders || {};
+  App.renderReminderModeButtons();
+  setVal('remWorkStartInput', rem.workStartTime || '10:00');
+  setVal('remHolidayStartInput', rem.holidayStartTime || '13:00');
+  setVal('remEndTimeInput', rem.endTime || '21:00');
+
+  const wTog = document.getElementById('remWorkoutToggle');
+  if (wTog) wTog.checked = !!rem.workoutEnabled;
+  setVal('remTime1Input', rem.defaultTime1 || '13:00');
+  setVal('remTime2Input', rem.defaultTime2 != null ? rem.defaultTime2 : '21:00');
+
+  const perDayEl = document.getElementById('remPerDayContainer');
+  if (perDayEl) {
+    const overrides = rem.perDayTimes || {};
+    perDayEl.innerHTML = App.DAYS.map(d => {
+      const val = overrides[d] || '';
+      const isOff = val === 'off';
+      const timeVal = isOff ? '' : val;
+      return `<div class="flex items-center justify-between gap-2">
+        <span class="w-9 font-semibold text-stone-600 dark:text-stone-300">${d}</span>
+        <input id="remDayTime_${d}" type="time" value="${App.escapeHtml(timeVal)}" ${isOff ? 'disabled' : ''} class="flex-1 px-2 py-1 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-[11px] disabled:opacity-40">
+        <label class="inline-flex items-center gap-1 text-[10px] text-stone-500 cursor-pointer shrink-0">
+          <input id="remDayOff_${d}" type="checkbox" ${isOff ? 'checked' : ''} onchange="App.toggleRemDayOff('${d}', this.checked)" class="rounded accent-rose-500">
+          <span>Off</span>
+        </label>
+      </div>`;
+    }).join('');
+  }
+
+  const hTog = document.getElementById('remWaterToggle');
+  if (hTog) hTog.checked = !!rem.waterEnabled;
+  setVal('waterCupInput', App.state.waterCupMl || 200);
+  setVal('waterGoalInput', App.state.waterGoalMl || 2000);
+  setVal('remWaterIntervalSelect', String(rem.waterIntervalMin || 120));
+  const remFb = document.getElementById('remSaveFeedback');
+  if (remFb) remFb.textContent = '';
+
   const priv = App.isPrivateVisible();
   document.getElementById('accessLockedView')?.classList.toggle('hidden', priv);
   document.getElementById('accessUnlockedView')?.classList.toggle('hidden', !priv);
   const fb = document.getElementById('accessCodeFeedback');
   if (fb) fb.textContent = '';
+};
+
+App.toggleRemDayOff = function (day, isOff) {
+  const inp = document.getElementById(`remDayTime_${day}`);
+  if (inp) {
+    inp.disabled = !!isOff;
+    if (isOff) inp.value = '';
+  }
+};
+
+App.renderReminderModeButtons = function () {
+  const mode = (App.state.reminders && App.state.reminders.scheduleMode) || 'work';
+  const act = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold';
+  const inact = 'text-stone-500 dark:text-stone-400 font-medium';
+  const wBtn = document.getElementById('remModeWorkBtn');
+  const hBtn = document.getElementById('remModeHolidayBtn');
+  if (wBtn) wBtn.className = `px-2 py-1 rounded-md text-[11px] transition ${mode === 'work' ? act : inact}`;
+  if (hBtn) hBtn.className = `px-2 py-1 rounded-md text-[11px] transition ${mode === 'holiday' ? act : inact}`;
+};
+
+App.setReminderScheduleMode = async function (mode) {
+  if (!App.state.reminders) App.state.reminders = { ...App.DEFAULT_STATE.reminders, perDayTimes: {} };
+  App.state.reminders.scheduleMode = mode === 'holiday' ? 'holiday' : 'work';
+  App.saveState();
+  App.renderReminderModeButtons();
+  App.renderControls();
+  if (App.syncNativeReminders) await App.syncNativeReminders(false);
+  App.playPing();
+  App.showToast(mode === 'holiday' ? '🌴 Holiday Mode: reminders start at 1pm' : '💼 Work Mode: 10am Mon–Fri, 1pm Sat–Sun');
+};
+
+App.saveReminderSettings = async function () {
+  const isHHMM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+  const workStart = document.getElementById('remWorkStartInput')?.value || '10:00';
+  const holStart = document.getElementById('remHolidayStartInput')?.value || '13:00';
+  const endTime = document.getElementById('remEndTimeInput')?.value || '21:00';
+  const t1 = document.getElementById('remTime1Input')?.value || '13:00';
+  const t2 = document.getElementById('remTime2Input')?.value || '';
+  const perDayTimes = {};
+  App.DAYS.forEach(d => {
+    const isOff = !!document.getElementById(`remDayOff_${d}`)?.checked;
+    const tv = document.getElementById(`remDayTime_${d}`)?.value || '';
+    if (isOff) perDayTimes[d] = 'off';
+    else if (isHHMM(tv)) perDayTimes[d] = tv;
+  });
+
+  const cupRaw = Number(document.getElementById('waterCupInput')?.value);
+  const goalRaw = Number(document.getElementById('waterGoalInput')?.value);
+  App.state.waterCupMl = Number.isFinite(cupRaw) ? Math.max(50, Math.min(1000, Math.round(cupRaw))) : 200;
+  App.state.waterGoalMl = Number.isFinite(goalRaw) ? Math.max(400, Math.min(6000, Math.round(goalRaw))) : 2000;
+
+  const wInt = Number(document.getElementById('remWaterIntervalSelect')?.value);
+
+  App.state.reminders = {
+    scheduleMode: (App.state.reminders && App.state.reminders.scheduleMode) || 'work',
+    workStartTime: isHHMM(workStart) ? workStart : '10:00',
+    holidayStartTime: isHHMM(holStart) ? holStart : '13:00',
+    endTime: isHHMM(endTime) ? endTime : '21:00',
+    workoutEnabled: !!document.getElementById('remWorkoutToggle')?.checked,
+    defaultTime1: isHHMM(t1) ? t1 : '13:00',
+    defaultTime2: isHHMM(t2) ? t2 : '',
+    perDayTimes,
+    waterEnabled: !!document.getElementById('remWaterToggle')?.checked,
+    waterIntervalMin: [60, 90, 120].includes(wInt) ? wInt : 120
+  };
+
+  App.saveState();
+  App.renderWaterCard();
+  App.renderControls();
+  if (App.syncNativeReminders) await App.syncNativeReminders(true);
+  App.playPing();
+  const fb = document.getElementById('remSaveFeedback');
+  if (fb) {
+    fb.textContent = 'Reminders saved ✓';
+    setTimeout(() => { fb.textContent = ''; }, 2000);
+  }
 };
 
 App.toggleEquipment = function (eqId, enabled) {
@@ -615,6 +804,7 @@ App.renderControls = function () {
     const sty = App.state.strengthStyle === 'reps' ? 'Reps' : 'Timed';
     const parts = [loc, sty, `Lv.${App.state.level}`];
     if (App.state.readiness === 'tired') parts.push('Low Energy');
+    if (App.state.reminders && App.state.reminders.scheduleMode === 'holiday') parts.push('🌴 Holiday');
     sumEl.textContent = parts.join(' · ');
   }
 };
@@ -1001,6 +1191,7 @@ App.renderAll = function () {
   App.renderReadiness();
   App.renderDayTabs();
   App.renderExercises();
+  App.renderWaterCard();
   App.renderNotes();
   App.updateSyncBadge();
 };
@@ -1106,6 +1297,7 @@ document.addEventListener('visibilitychange', () => {
       App.syncWeekStartIfClean();
       App.state.activeDay = App.getTodayDayName();
       App.renderAll();
+      if (App.syncNativeReminders) App.syncNativeReminders(false);
     }
   }
 });

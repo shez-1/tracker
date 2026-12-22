@@ -85,7 +85,22 @@ App.DEFAULT_STATE = {
   lastBackupAt: 0,
   backupReminderDismissedAt: 0,
   gistToken: '',
-  gistId: ''
+  gistId: '',
+  waterCupMl: 200,
+  waterGoalMl: 2000,
+  waterLogs: {},           // { "2026-12-22": 1200 }
+  reminders: {
+    scheduleMode: 'work',  // 'work' (Mon-Fri 10:00, Sat-Sun 13:00) | 'holiday' (all days 13:00)
+    workStartTime: '10:00',
+    holidayStartTime: '13:00',
+    endTime: '21:00',
+    workoutEnabled: false,
+    defaultTime1: '13:00',
+    defaultTime2: '21:00',
+    perDayTimes: {},       // { Sat: '14:00', Sun: 'off' }
+    waterEnabled: false,
+    waterIntervalMin: 120
+  }
 };
 
 App.cloneDefaultState = function () {
@@ -109,7 +124,12 @@ App.cloneDefaultState = function () {
     cardioLogs: [],
     activityDates: {},
     sessionLogs: [],
-    lastPerformance: {}
+    lastPerformance: {},
+    waterLogs: {},
+    reminders: {
+      ...App.DEFAULT_STATE.reminders,
+      perDayTimes: {}
+    }
   };
 };
 
@@ -261,6 +281,41 @@ App.sanitizeImportedState = function (raw) {
   if (Number.isFinite(Number(raw.backupReminderDismissedAt))) clean.backupReminderDismissedAt = Number(raw.backupReminderDismissedAt);
   if (typeof raw.gistToken === 'string') clean.gistToken = raw.gistToken;
   if (typeof raw.gistId === 'string') clean.gistId = raw.gistId;
+
+  if (Number.isFinite(Number(raw.waterCupMl))) {
+    clean.waterCupMl = Math.max(50, Math.min(1000, Math.round(Number(raw.waterCupMl))));
+  }
+  if (Number.isFinite(Number(raw.waterGoalMl))) {
+    clean.waterGoalMl = Math.max(400, Math.min(6000, Math.round(Number(raw.waterGoalMl))));
+  }
+  if (raw.waterLogs && typeof raw.waterLogs === 'object' && !Array.isArray(raw.waterLogs)) {
+    Object.entries(raw.waterLogs).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) {
+        clean.waterLogs[k] = Math.max(0, Math.min(10000, Math.round(Number(v))));
+      }
+    });
+  }
+  if (raw.reminders && typeof raw.reminders === 'object' && !Array.isArray(raw.reminders)) {
+    const r = raw.reminders;
+    const isHHMM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+    if (r.scheduleMode === 'work' || r.scheduleMode === 'holiday') clean.reminders.scheduleMode = r.scheduleMode;
+    if (isHHMM(r.workStartTime)) clean.reminders.workStartTime = r.workStartTime;
+    else if (isHHMM(r.waterStartTime)) clean.reminders.workStartTime = r.waterStartTime;
+    if (isHHMM(r.holidayStartTime)) clean.reminders.holidayStartTime = r.holidayStartTime;
+    if (isHHMM(r.endTime)) clean.reminders.endTime = r.endTime;
+    else if (isHHMM(r.waterEndTime)) clean.reminders.endTime = r.waterEndTime;
+    if (typeof r.workoutEnabled === 'boolean') clean.reminders.workoutEnabled = r.workoutEnabled;
+    if (isHHMM(r.defaultTime1)) clean.reminders.defaultTime1 = r.defaultTime1;
+    if (r.defaultTime2 === '' || isHHMM(r.defaultTime2)) clean.reminders.defaultTime2 = r.defaultTime2;
+    if (r.perDayTimes && typeof r.perDayTimes === 'object' && !Array.isArray(r.perDayTimes)) {
+      App.DAYS.forEach(d => {
+        const val = r.perDayTimes[d];
+        if (val === 'off' || isHHMM(val)) clean.reminders.perDayTimes[d] = val;
+      });
+    }
+    if (typeof r.waterEnabled === 'boolean') clean.reminders.waterEnabled = r.waterEnabled;
+    if ([60, 90, 120].includes(Number(r.waterIntervalMin))) clean.reminders.waterIntervalMin = Number(r.waterIntervalMin);
+  }
   return clean;
 };
 
@@ -293,6 +348,11 @@ App.saveState = function () {
 App.recordActivityToday = function (points = 1) {
   const iso = App.getIsoDate();
   App.state.activityDates[iso] = (App.state.activityDates[iso] || 0) + points;
+};
+
+App.getTodayWaterMl = function () {
+  const iso = App.getIsoDate();
+  return (App.state.waterLogs && Number(App.state.waterLogs[iso])) || 0;
 };
 
 App.recordLastPerformance = function (exId, summary) {

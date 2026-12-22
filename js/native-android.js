@@ -1,11 +1,18 @@
 // Progressive-enhancement bridge for Capacitor Android APK (no-op in normal web browsers)
-// Unlocks exact OS-level background AlarmManager notifications (works behind fullscreen YouTube & locked screen)
-// and native Android Text-to-Speech inside the APK.
+// Unlocks exact OS-level background AlarmManager notifications (works behind fullscreen YouTube & locked screen),
+// native Android Text-to-Speech, Pixel swipe-back, daily workout reminders, and water reminders with snooze actions.
 window.App = window.App || {};
 
 App.NATIVE_ALERT_CHANNEL = 'fitness_timer_alerts';
+App.NATIVE_WORKOUT_CHANNEL = 'fitness_workout_reminders';
+App.NATIVE_WATER_CHANNEL = 'fitness_water_reminders';
 App.NATIVE_ALERT_IDS = [101, 102, 103];
+App.WORKOUT_REMINDER_IDS = Array.from({ length: 20 }, (_, i) => 200 + i);
+App.WORKOUT_SNOOZE_ID = 220;
+App.WATER_REMINDER_IDS = Array.from({ length: 60 }, (_, i) => 300 + i);
+App.WATER_SNOOZE_ID = 360;
 App._nativeNotifyGranted = false;
+App._nativeListenersBound = false;
 
 App.isNativeAndroid = function () {
   try {
@@ -23,12 +30,47 @@ App.getNativePlugin = function (name) {
   }
 };
 
+App.parseHHMM = function (str) {
+  if (typeof str !== 'string') return null;
+  const m = str.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  if (!m) return null;
+  return { hour: parseInt(m[1], 10), minute: parseInt(m[2], 10) };
+};
+
+App.registerNativeActionTypes = async function () {
+  if (!App.isNativeAndroid()) return;
+  const LN = App.getNativePlugin('LocalNotifications');
+  if (!LN || !LN.registerActionTypes) return;
+  const cupMl = (App.state && App.state.waterCupMl) || 200;
+  try {
+    await LN.registerActionTypes({
+      types: [
+        {
+          id: 'WORKOUT_REMINDER',
+          actions: [
+            { id: 'workout_snooze_30', title: 'In 30m' },
+            { id: 'workout_snooze_60', title: 'In 1h' },
+            { id: 'workout_snooze_120', title: 'In 2h' }
+          ]
+        },
+        {
+          id: 'WATER_REMINDER',
+          actions: [
+            { id: 'water_log_cup', title: `+${cupMl}ml` },
+            { id: 'water_snooze_30', title: 'In 30m' }
+          ]
+        }
+      ]
+    });
+  } catch (e) {}
+};
+
 App.initNativeAndroid = async function () {
   if (!App.isNativeAndroid()) return;
 
   // Pixel hardware swipe-back: close any open modal, dropdown, or Workout Player before minimizing
   const capPlugin = App.getNativePlugin('App');
-  if (capPlugin && capPlugin.addListener) {
+  if (capPlugin && capPlugin.addListener && !App._nativeListenersBound) {
     try {
       capPlugin.addListener('backButton', () => {
         if (App.closeTopOpenOverlay && App.closeTopOpenOverlay()) return;
@@ -41,7 +83,6 @@ App.initNativeAndroid = async function () {
   const LN = App.getNativePlugin('LocalNotifications');
   if (!LN) return;
   try {
-    // High-importance heads-up channel with Pixel sound + vibration (Android 8+)
     if (LN.createChannel) {
       await LN.createChannel({
         id: App.NATIVE_ALERT_CHANNEL,
@@ -51,10 +92,58 @@ App.initNativeAndroid = async function () {
         visibility: 1,
         vibration: true
       });
+      await LN.createChannel({
+        id: App.NATIVE_WORKOUT_CHANNEL,
+        name: 'Daily Workout Reminders',
+        description: 'Scheduled daily workout nudges with quick snooze buttons',
+        importance: 4,
+        visibility: 1,
+        vibration: true
+      });
+      await LN.createChannel({
+        id: App.NATIVE_WATER_CHANNEL,
+        name: 'Water Reminders',
+        description: 'Gentle hydration reminders during your active hours',
+        importance: 3,
+        visibility: 1,
+        vibration: true
+      });
     }
+
+    await App.registerNativeActionTypes();
+
+    if (LN.addListener && !App._nativeListenersBound) {
+      App._nativeListenersBound = true;
+      LN.addListener('localNotificationActionPerformed', ev => {
+        const actionId = ev && ev.actionId;
+        const notif = (ev && ev.notification) || {};
+        const extra = notif.extra || {};
+        const nid = Number(notif.id) || 0;
+
+        if (actionId === 'workout_snooze_30') {
+          App.snoozeWorkoutReminder(30);
+        } else if (actionId === 'workout_snooze_60') {
+          App.snoozeWorkoutReminder(60);
+        } else if (actionId === 'workout_snooze_120') {
+          App.snoozeWorkoutReminder(120);
+        } else if (actionId === 'water_log_cup') {
+          if (App.addWaterCup) App.addWaterCup(true);
+        } else if (actionId === 'water_snooze_30') {
+          App.snoozeWaterReminder(30);
+        } else if (actionId === 'tap') {
+          if (extra.kind === 'workout' || (nid >= 200 && nid <= 220)) {
+            if (App.showReminderSnoozeBanner) App.showReminderSnoozeBanner();
+          }
+        }
+      });
+    }
+
     const perm = await LN.checkPermissions();
     App._nativeNotifyGranted = perm && perm.display === 'granted';
     if (App.updateNotifyButtonUI) App.updateNotifyButtonUI();
+    if (App._nativeNotifyGranted) {
+      await App.syncNativeReminders(false);
+    }
   } catch (e) {}
 };
 
@@ -70,14 +159,15 @@ App.nativeRequestNotifyPermission = async function () {
         notifications: [{
           id: 109,
           title: 'Workout Alerts Ready ✓',
-          body: 'Halfway, 1 min left & Time\'s Up will now alert you even over fullscreen YouTube!',
+          body: 'Timer alerts, daily workout reminders & water pings are ready!',
           channelId: App.NATIVE_ALERT_CHANNEL,
           schedule: { at: new Date(Date.now() + 800), allowWhileIdle: true }
         }]
       });
+      await App.syncNativeReminders(false);
       if (App.showToast) App.showToast('Native Android background alerts ON ✓');
     } else if (App.showToast) {
-      App.showToast('Allow Notifications in Android App Settings for background alerts.');
+      App.showToast('Allow Notifications in Android App Settings for reminders.');
     }
     return App._nativeNotifyGranted;
   } catch (e) {
@@ -152,6 +242,236 @@ App.scheduleNativeTimerAlerts = async function (label, remSec, includeHalfway = 
 
     await LN.schedule({ notifications: batch });
   } catch (e) {}
+};
+
+// Schedules 7-day Workout Reminders (with smart skip & per-day overrides) and Today+Tomorrow Water Reminders
+App.syncNativeReminders = async function (requestPermIfMissing = false) {
+  if (!App.isNativeAndroid() || !App.state || !App.state.reminders) return;
+  const LN = App.getNativePlugin('LocalNotifications');
+  if (!LN) return;
+
+  const rem = App.state.reminders;
+  const cancelIds = [...App.WORKOUT_REMINDER_IDS, ...App.WATER_REMINDER_IDS];
+  if (!rem.workoutEnabled) cancelIds.push(App.WORKOUT_SNOOZE_ID);
+  if (!rem.waterEnabled) cancelIds.push(App.WATER_SNOOZE_ID);
+
+  try {
+    await LN.cancel({ notifications: cancelIds.map(id => ({ id })) });
+  } catch (e) {}
+
+  if (!rem.workoutEnabled && !rem.waterEnabled) return;
+
+  try {
+    let perm = await LN.checkPermissions();
+    if ((!perm || perm.display !== 'granted') && requestPermIfMissing) {
+      perm = await LN.requestPermissions();
+    }
+    App._nativeNotifyGranted = !!(perm && perm.display === 'granted');
+    if (App.updateNotifyButtonUI) App.updateNotifyButtonUI();
+    if (!App._nativeNotifyGranted) return;
+
+    await App.registerNativeActionTypes();
+
+    const now = Date.now();
+    const todayDate = new Date();
+    const dayMap = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const batch = [];
+
+    // Active window helper: Work mode starts at 10:00 Mon-Fri and 13:00 Sat-Sun; Holiday mode starts at 13:00 every day
+    const getActiveWindowForDay = dayName => {
+      const isWeekend = dayName === 'Sat' || dayName === 'Sun';
+      const useHolidayStart = rem.scheduleMode === 'holiday' || isWeekend;
+      const startStr = useHolidayStart ? (rem.holidayStartTime || '13:00') : (rem.workStartTime || '10:00');
+      const endStr = rem.endTime || '21:00';
+      const sp = App.parseHHMM(startStr) || { hour: useHolidayStart ? 13 : 10, minute: 0 };
+      const ep = App.parseHHMM(endStr) || { hour: 21, minute: 0 };
+      const startMins = sp.hour * 60 + sp.minute;
+      const endMins = Math.max(startMins, ep.hour * 60 + ep.minute);
+      return { startMins, endMins };
+    };
+
+    // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if today already started)
+    if (rem.workoutEnabled) {
+      const todayName = App.getTodayDayName();
+      const todayStarted = App.getDayCompletion ? App.getDayCompletion(todayName).anySetDone : false;
+
+      for (let offset = 0; offset < 7; offset++) {
+        if (offset === 0 && todayStarted) continue; // Smart skip: already worked out today!
+
+        const targetDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + offset);
+        const dayName = dayMap[targetDate.getDay()];
+        const override = rem.perDayTimes && rem.perDayTimes[dayName];
+        if (override === 'off') continue;
+
+        const { startMins } = getActiveWindowForDay(dayName);
+        const slots = [];
+        const mainStr = override || rem.defaultTime1 || '13:00';
+        const mainParsed = App.parseHHMM(mainStr);
+        if (mainParsed) {
+          // Respect active start hour unless user explicitly set a per-day override
+          const mainMins = mainParsed.hour * 60 + mainParsed.minute;
+          const effMins = (!override && mainMins < startMins) ? startMins : mainMins;
+          slots.push({ hour: Math.floor(effMins / 60), minute: effMins % 60 });
+        }
+
+        if (rem.defaultTime2) {
+          const bkParsed = App.parseHHMM(rem.defaultTime2);
+          if (bkParsed) {
+            const bkMins = bkParsed.hour * 60 + bkParsed.minute;
+            if (bkMins >= startMins && (!slots[0] || bkParsed.hour !== slots[0].hour || bkParsed.minute !== slots[0].minute)) {
+              slots.push(bkParsed);
+            }
+          }
+        }
+
+        // Privacy-safe focus label (never expose private focus name on lock screen)
+        const cfg = App.getDayConfig ? App.getDayConfig(dayName) : null;
+        const isPrivFocus = cfg && cfg.focus && cfg.focus.privateModule;
+        const estMin = App.estimateDayMinutes ? App.estimateDayMinutes(dayName) : 15;
+        const focusBody = (cfg && !isPrivFocus)
+          ? `${dayName} • ${cfg.focus.name} (~${estMin} min)`
+          : `${dayName} • Time for your home workout!`;
+
+        slots.forEach((slot, sIdx) => {
+          const fireAt = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), slot.hour, slot.minute, 0);
+          if (fireAt.getTime() <= now + 30000) return;
+          batch.push({
+            id: 200 + offset * 2 + sIdx,
+            title: sIdx === 0 ? 'Time to Move 💪' : 'Quick Evening Check-In 💪',
+            body: sIdx === 0 ? focusBody : `Still time for ${focusBody} — or tap In 30m / 1h to snooze.`,
+            channelId: App.NATIVE_WORKOUT_CHANNEL,
+            actionTypeId: 'WORKOUT_REMINDER',
+            extra: { kind: 'workout', day: dayName },
+            schedule: { at: fireAt, allowWhileIdle: true }
+          });
+        });
+      }
+    }
+
+    // 2. Water Reminders (today + tomorrow inside Work/Holiday active hours; smart stop once daily goal is hit)
+    if (rem.waterEnabled) {
+      const stepMins = Math.max(60, Number(rem.waterIntervalMin) || 120);
+      const cupMl = App.state.waterCupMl || 200;
+      const goalMl = App.state.waterGoalMl || 2000;
+      const todayMl = App.getTodayWaterMl ? App.getTodayWaterMl() : 0;
+
+      let wIdx = 0;
+      for (let offset = 0; offset < 2 && wIdx < 40; offset++) {
+        if (offset === 0 && todayMl >= goalMl) continue; // Smart stop: daily water goal already reached!
+        const targetDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + offset);
+        const dayName = dayMap[targetDate.getDay()];
+        const { startMins, endMins } = getActiveWindowForDay(dayName);
+        for (let m = startMins; m <= endMins && wIdx < 40; m += stepMins) {
+          const fireAt = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), Math.floor(m / 60), m % 60, 0);
+          if (fireAt.getTime() <= now + 60000) continue;
+          batch.push({
+            id: 300 + wIdx,
+            title: 'Drink Some Water 💧',
+            body: `Take ~10 sips (${cupMl} ml) to stay hydrated!`,
+            channelId: App.NATIVE_WATER_CHANNEL,
+            actionTypeId: 'WATER_REMINDER',
+            extra: { kind: 'water' },
+            schedule: { at: fireAt, allowWhileIdle: true }
+          });
+          wIdx++;
+        }
+      }
+    }
+
+    if (batch.length) {
+      await LN.schedule({ notifications: batch });
+    }
+  } catch (e) {}
+};
+
+// Snooze workout reminder for X minutes, 'tonight' (8:00 PM), or 'tomorrow'
+App.snoozeWorkoutReminder = async function (option) {
+  if (option === 'tomorrow') {
+    if (App.isNativeAndroid()) {
+      const LN = App.getNativePlugin('LocalNotifications');
+      if (LN) {
+        try {
+          await LN.cancel({ notifications: [{ id: 200 }, { id: 201 }, { id: App.WORKOUT_SNOOZE_ID }] });
+        } catch (e) {}
+      }
+    }
+    if (App.hideReminderSnoozeBanner) App.hideReminderSnoozeBanner();
+    if (App.showToast) App.showToast('Skipped for today — next reminder tomorrow ✓');
+    return;
+  }
+
+  let fireAt = null;
+  let label = '';
+  if (option === 'tonight') {
+    const d = new Date();
+    d.setHours(20, 0, 0, 0);
+    if (d.getTime() <= Date.now() + 15 * 60000) {
+      fireAt = new Date(Date.now() + 30 * 60000);
+      label = 'in 30 min';
+    } else {
+      fireAt = d;
+      label = 'at 8:00 PM';
+    }
+  } else {
+    const mins = Math.max(5, Number(option) || 30);
+    fireAt = new Date(Date.now() + mins * 60000);
+    label = mins >= 60 ? `in ${mins / 60}h` : `in ${mins} min`;
+  }
+
+  if (App.isNativeAndroid()) {
+    const LN = App.getNativePlugin('LocalNotifications');
+    if (LN) {
+      try {
+        let perm = await LN.checkPermissions();
+        if (!perm || perm.display !== 'granted') perm = await LN.requestPermissions();
+        if (perm && perm.display === 'granted') {
+          await App.registerNativeActionTypes();
+          await LN.cancel({ notifications: [{ id: App.WORKOUT_SNOOZE_ID }] });
+          await LN.schedule({
+            notifications: [{
+              id: App.WORKOUT_SNOOZE_ID,
+              title: 'Workout Reminder 💪',
+              body: 'Ready to knock out a quick move now?',
+              channelId: App.NATIVE_WORKOUT_CHANNEL,
+              actionTypeId: 'WORKOUT_REMINDER',
+              extra: { kind: 'workout' },
+              schedule: { at: fireAt, allowWhileIdle: true }
+            }]
+          });
+        }
+      } catch (e) {}
+    }
+  }
+
+  if (App.hideReminderSnoozeBanner) App.hideReminderSnoozeBanner();
+  if (App.showToast) App.showToast(`Snoozed — I'll remind you ${label} ✓`);
+};
+
+App.snoozeWaterReminder = async function (mins = 30) {
+  const m = Math.max(5, Number(mins) || 30);
+  const fireAt = new Date(Date.now() + m * 60000);
+  const cupMl = (App.state && App.state.waterCupMl) || 200;
+  if (App.isNativeAndroid()) {
+    const LN = App.getNativePlugin('LocalNotifications');
+    if (LN) {
+      try {
+        await App.registerNativeActionTypes();
+        await LN.cancel({ notifications: [{ id: App.WATER_SNOOZE_ID }] });
+        await LN.schedule({
+          notifications: [{
+            id: App.WATER_SNOOZE_ID,
+            title: 'Water Reminder 💧',
+            body: `Quick reminder to drink ${cupMl} ml!`,
+            channelId: App.NATIVE_WATER_CHANNEL,
+            actionTypeId: 'WATER_REMINDER',
+            extra: { kind: 'water' },
+            schedule: { at: fireAt, allowWhileIdle: true }
+          }]
+        });
+      } catch (e) {}
+    }
+  }
+  if (App.showToast) App.showToast(`Water reminder snoozed ${m} min 💧`);
 };
 
 // Native Android Text-to-Speech (crisper and more reliable than WebView speechSynthesis)
