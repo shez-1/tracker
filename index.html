@@ -272,16 +272,16 @@
         </div>
       </section>
 
-      <!-- RIGHT COLUMN: SIMPLIFIED QUICK TIMER & NOTES -->
+      <!-- RIGHT COLUMN: MINIMAL QUICK TIMER & NOTES -->
       <aside class="lg:col-span-5 space-y-5">
         <div id="timerCardSection" class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
           <div class="flex items-center justify-between">
             <div>
               <div class="flex items-center gap-2">
-                <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Quick Timer &amp; Voice</h3>
+                <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Quick Timer &amp; Sound</h3>
                 <span id="timerPhaseBadge" class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-sage-500/15 text-sage-600 dark:text-sage-400">WORK</span>
               </div>
-              <p id="timerActiveLabel" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">35s Strength Set</p>
+              <p id="timerActiveLabel" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Custom Countdown</p>
             </div>
             <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer select-none">
               <input id="voiceCoachToggle" type="checkbox" checked onchange="App.toggleVoicePref(this.checked)" class="rounded accent-sage-600">
@@ -290,13 +290,13 @@
           </div>
 
           <div class="flex flex-col items-center justify-center py-0.5">
-            <div class="relative w-36 h-36 flex items-center justify-center">
+            <div class="relative w-32 h-32 flex items-center justify-center">
               <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" class="text-stone-200 dark:text-stone-800" />
                 <circle id="timerProgressCircle" cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="text-sage-500 transition-all duration-300" style="stroke-dasharray: 276.46; stroke-dashoffset: 0;" />
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="timerDisplay" class="text-3xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">00:35</span>
+                <span id="timerDisplay" class="text-2xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">00:35</span>
               </div>
             </div>
             <div id="mainTimerSubPhase" class="hidden"></div>
@@ -311,19 +311,10 @@
             </div>
           </div>
 
-          <!-- Boxing Round Presets (with 10s clapper + bell) -->
-          <div class="space-y-1.5 pt-2 border-t border-stone-200 dark:border-stone-800">
-            <div class="text-[10px] font-semibold uppercase tracking-wider text-rose-500">🥊 Boxing Rounds (Bell + 10s Clapper)</div>
-            <div id="boxingRoundPresetsGrid" class="grid grid-cols-3 gap-1.5"></div>
-          </div>
-
-          <!-- Simplified Universal Quick Durations + Custom -->
-          <div class="space-y-2 pt-2 border-t border-stone-200 dark:border-stone-800">
-            <div id="quickTimerPresetsGrid" class="grid grid-cols-5 gap-1.5"></div>
-            <div class="flex items-center gap-1.5">
-              <input id="customSecondsInput" type="text" placeholder="Custom (e.g. 45 or 10m)" onkeydown="if(event.key==='Enter') App.applyCustomTimer()" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
-              <button onclick="App.applyCustomTimer()" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Set</button>
-            </div>
+          <!-- Simple Custom Countdown Input -->
+          <div class="flex items-center gap-1.5 pt-2 border-t border-stone-200 dark:border-stone-800">
+            <input id="customSecondsInput" type="text" placeholder="Set time (e.g. 45s or 10m)" onkeydown="if(event.key==='Enter') App.applyCustomTimer()" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
+            <button onclick="App.applyCustomTimer()" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Set</button>
           </div>
 
           <!-- Compact Volume, Voice Test & Background Alerts -->
@@ -334,29 +325,6 @@
             <button onclick="App.testVoice()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-500/15 hover:bg-sage-500/25 text-sage-700 dark:text-sage-300 transition shrink-0">Test Voice</button>
             <button id="notifyToggleBtn" onclick="App.requestNotifyPermission()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition shrink-0" title="Send phone notifications for Halfway, 1m left & Time's Up when in another app">🔔 Alerts</button>
           </div>
-
-          <!-- Collapsed Advanced Timer Options -->
-          <details class="pt-1 text-xs">
-            <summary class="cursor-pointer text-[11px] font-medium text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 select-none">⚙️ Timer Options (Auto-Rest, 50% Ping, Breath)</summary>
-            <div class="pt-2.5 space-y-2">
-              <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                <label class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 cursor-pointer select-none">
-                  <input id="autoRestToggle" type="checkbox" checked class="rounded accent-sage-600">
-                  <span id="autoRestLabel">+30s Auto-Rest</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 cursor-pointer select-none">
-                  <input id="halfwayChimeToggle" type="checkbox" checked class="rounded accent-sage-600">
-                  <span>50% Ping</span>
-                </label>
-                <label class="inline-flex items-center gap-1.5 text-stone-700 dark:text-stone-300 cursor-pointer select-none">
-                  <input id="restBreathToggle" type="checkbox" checked onchange="App.toggleRestBreathPref(this.checked)" class="rounded accent-sky-600">
-                  <span>Rest 4–6 Breath</span>
-                </label>
-                <button onclick="App.playChime()" class="justify-self-start px-2 py-0.5 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200">Test Chime</button>
-              </div>
-              <p class="text-[10px] text-stone-400">Phone tip: Keep the app screen open (screen stays awake automatically) and keep iPhone ringer switch ON for chimes &amp; voice cues.</p>
-            </div>
-          </details>
         </div>
 
         <div class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">

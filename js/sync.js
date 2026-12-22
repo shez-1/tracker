@@ -19,8 +19,6 @@ App.syncAudioControlsUI = function () {
   if (pct) pct.textContent = `${App.state.volume}%`;
   const mute = document.getElementById('muteToggleText');
   if (mute) mute.textContent = App.state.muted ? '🔇' : '🔊';
-  const breath = document.getElementById('restBreathToggle');
-  if (breath) breath.checked = App.state.restBreathEnabled !== false;
   const voice = document.getElementById('voiceCoachToggle');
   if (voice) voice.checked = App.state.voiceEnabled !== false;
   const wu = document.getElementById('includeWarmupToggle');

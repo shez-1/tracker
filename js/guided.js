@@ -280,7 +280,7 @@ App.resumeGuidedTimers = function () {
   if (!step || App.guided.paused) return;
   if (App.guided.phase === 'WORK' && step.tool === 'pacer') App.startGuidedPacer(step);
   if (App.guided.phase === 'WORK' && App.guided.rem >= 5 && App.scheduleNativeTimerAlerts) {
-    App.scheduleNativeTimerAlerts(step.name, App.guided.rem, !!document.getElementById('halfwayChimeToggle')?.checked);
+    App.scheduleNativeTimerAlerts(step.name, App.guided.rem, true);
   }
 
   App._guidedLastTickMs = performance.now();
@@ -327,7 +327,7 @@ App.resumeGuidedTimers = function () {
           const mod10 = App.guided.elapsed % 10;
           if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.08, 'sine', 0.45);
         }
-        if (!App.guided.halfwayDone && document.getElementById('halfwayChimeToggle')?.checked && step.sec >= 12 && App.guided.rem <= Math.floor(step.sec / 2) && App.guided.rem > 0) {
+        if (!App.guided.halfwayDone && step.sec >= 12 && App.guided.rem <= Math.floor(step.sec / 2) && App.guided.rem > 0) {
           App.guided.halfwayDone = true;
           App.playPing();
           const minsLeft = Math.round(App.guided.rem / 60);

@@ -178,7 +178,7 @@ App.toggleTimer = function () {
   App.unlockMobileAudio();
   if (App.requestAppWakeLock) App.requestAppWakeLock();
   if (App.timer.phase === 'WORK' && App.scheduleNativeTimerAlerts) {
-    App.scheduleNativeTimerAlerts(App.timer.label, App.timer.rem, !!document.getElementById('halfwayChimeToggle')?.checked);
+    App.scheduleNativeTimerAlerts(App.timer.label, App.timer.rem, true);
   }
   App.timer.running = true;
   App._timerLastTickMs = performance.now();
@@ -225,7 +225,7 @@ App.toggleTimer = function () {
           const mod10 = elapsed % 10;
           if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.08, 'sine', 0.45);
         }
-        if (!App.timer.halfwayDone && document.getElementById('halfwayChimeToggle')?.checked && App.timer.total >= 12 && App.timer.rem <= Math.floor(App.timer.total / 2) && App.timer.rem > 0) {
+        if (!App.timer.halfwayDone && App.timer.total >= 12 && App.timer.rem <= Math.floor(App.timer.total / 2) && App.timer.rem > 0) {
           App.timer.halfwayDone = true;
           App.playPing();
           const minsLeft = Math.round(App.timer.rem / 60);
@@ -331,8 +331,8 @@ App.toggleTimer = function () {
         if (App.timer.exId && App.markNextIncompleteSet) {
           App.markNextIncompleteSet(App.timer.exId, App.timer.exDay);
         }
-        // Long cardio blocks (>= 3m) finish directly without auto-rest; short sets honor Auto-Rest
-        const shouldAutoRest = document.getElementById('autoRestToggle')?.checked && App.timer.workTotal < 180;
+        // Long cardio blocks (>= 3m) finish directly; short custom/strength sets include auto-rest
+        const shouldAutoRest = !!App.timer.exId && App.timer.workTotal < 180;
         if (shouldAutoRest) {
           App.playChime();
           App.vibrate(180);
@@ -410,35 +410,5 @@ App.resetTimer = function () {
   App.updateTimerUI();
 };
 
-App.updatePresetsForLevel = function () {
-  const grid = document.getElementById('quickTimerPresetsGrid');
-  if (grid) {
-    // Simplified universal quick timer durations (since every exercise card now has its own 1-tap Play button)
-    const presets = [
-      { label: '45s', title: '45s Quick Timer', sec: 45 },
-      { label: '2m', title: '2m Quick Timer', sec: 120 },
-      { label: '5m', title: '5m Quick Timer', sec: 300 },
-      { label: '10m', title: '10m Quick Timer', sec: 600 },
-      { label: '🌬️ 2m', title: '2m Calm Breathing', sec: 120, breath: true }
-    ];
-
-    grid.innerHTML = presets.map(p => {
-      const cls = p.breath
-        ? 'bg-sky-500/10 hover:border-sky-500/50 border-sky-500/30 text-sky-700 dark:text-sky-300 font-semibold'
-        : 'bg-stone-50 dark:bg-stone-950 hover:border-sage-500/50 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 font-semibold';
-      const safeLbl = p.title.replace(/'/g, "\\'");
-      return `<button onclick="App.setTimerPreset(${p.sec}, '${safeLbl}', null, 0, ${!!p.breath})" class="px-2 py-1.5 rounded-lg text-[11px] border transition text-center ${cls}">${p.label}</button>`;
-    }).join('');
-  }
-
-  // Render Boxing Round Presets row
-  const boxGrid = document.getElementById('boxingRoundPresetsGrid');
-  if (boxGrid && App.BOXING_PRESETS) {
-    boxGrid.innerHTML = App.BOXING_PRESETS.map(b =>
-      `<button onclick="App.startBoxingRounds(${b.rounds}, ${b.workSec}, ${b.restSec})" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 dark:text-rose-300 transition truncate">${b.label}</button>`
-    ).join('');
-  }
-
-  const restEl = document.getElementById('autoRestLabel');
-  if (restEl) restEl.textContent = `+${App.getRestDuration()}s Rest`;
-};
+// Kept as a no-op hook so level/privacy callers stay clean without cluttering the Quick Timer card
+App.updatePresetsForLevel = function () {};
