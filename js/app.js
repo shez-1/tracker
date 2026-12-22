@@ -4,6 +4,7 @@ window.App = window.App || {};
 App.ALL_MODALS = [
   'clearHistoryModal', 'archiveModal', 'historyModal', 'gearModal',
   'addCustomExModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'passcodePromptModal',
+  'historyDetailModal', 'addPastModal',
   'guidedModal', 'perfLabModal', 'tapLabModal', 'syncModal'
 ];
 
@@ -1493,6 +1494,14 @@ App.closeTopOpenOverlay = function () {
   }
   if (!document.getElementById('tapLabModal')?.classList.contains('hidden')) {
     App.closeTapLabModal();
+    return true;
+  }
+  if (!document.getElementById('historyDetailModal')?.classList.contains('hidden')) {
+    App.closeModal('historyDetailModal');
+    return true;
+  }
+  if (!document.getElementById('addPastModal')?.classList.contains('hidden')) {
+    App.closeModal('addPastModal');
     return true;
   }
   if (!document.getElementById('perfLabModal')?.classList.contains('hidden')) {

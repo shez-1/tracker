@@ -796,7 +796,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Pure Progress Dashboard (plus card-launched Pacer view) -->
+  <!-- MODAL: Progress Dashboard (Overview + Editable All Activity History + Card-Launched Pacer) -->
   <div id="perfLabModal" onclick="App.handleBackdropClose(event, 'perfLabModal', App.closePerfLabModal)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
@@ -804,11 +804,17 @@
         <button onclick="App.closePerfLabModal()" class="p-1.5 text-stone-400">✕</button>
       </div>
 
-      <div id="perfPersonalBestsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
+      <!-- 2 Clean Progress Tabs (hidden in Rhythm Pacer mode) -->
+      <div id="perfTabBar" class="grid grid-cols-2 gap-1 bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200 dark:border-stone-800 mt-3">
+        <button id="perfTabOverviewBtn" onclick="App.switchProgressSubTab('overview')" class="py-1.5 rounded-lg text-xs font-semibold transition">📊 Overview</button>
+        <button id="perfTabHistoryBtn" onclick="App.switchProgressSubTab('history')" class="py-1.5 rounded-lg text-xs font-medium transition">📋 History</button>
+      </div>
 
       <div class="flex-1 overflow-y-auto my-3 pr-1">
-        <!-- Pure Progress Dashboard -->
+        <!-- TAB 1: Overview Dashboard -->
         <div id="perfViewProgress" class="space-y-3.5">
+          <div id="perfPersonalBestsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold">🗓️ Last 28 Days Activity</span>
@@ -845,21 +851,21 @@
               <div id="sparklineWater"></div>
             </div>
           </div>
+        </div>
 
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold">Recent Scored Sessions</div>
-            <div id="cardioLogList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+        <!-- TAB 2: All Activity History (Date filter + Type pills + Clean Details › rows + Add Past) -->
+        <div id="perfViewHistory" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <input id="historyDateFilter" type="date" onchange="App.setHistoryDateFilter(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
+              <button id="historyDateClearBtn" onclick="App.clearHistoryDateFilter()" class="hidden px-2 py-1.5 rounded-xl text-xs font-semibold bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-300 shrink-0" title="Show all dates">✕</button>
+            </div>
+            <button onclick="App.openAddPastModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-sm shrink-0">+ Add Past</button>
           </div>
 
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold">Recent Effort Check-Ins</div>
-            <div id="recentRpeList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
-          </div>
+          <div id="historyFilterPills" class="flex flex-wrap gap-1.5"></div>
 
-          <div class="space-y-1.5">
-            <div class="text-xs font-semibold">⏱️ Longest Holds</div>
-            <div id="progressHoldPrList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
-          </div>
+          <div id="allHistoryList" class="space-y-2"></div>
         </div>
 
         <!-- Card-launched tool: Rhythm Pacer (+ Private Glide Sensor when unlocked) -->
@@ -927,6 +933,144 @@
       <div class="pt-3 border-t border-stone-200 dark:border-stone-800 flex justify-between items-center">
         <span id="perfLabLinkedBadge" class="text-[11px] text-sky-500 font-medium"></span>
         <button onclick="App.closePerfLabModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: History Entry Details (View / Edit / Delete) -->
+  <div id="historyDetailModal" onclick="App.handleBackdropClose(event, 'historyDetailModal')" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+        <h3 id="histDetailTitle" class="text-sm font-bold truncate">Activity Details</h3>
+        <button onclick="App.closeModal('historyDetailModal')" class="p-1 text-stone-400 shrink-0">✕</button>
+      </div>
+
+      <div id="histDetailView" class="space-y-3">
+        <div id="histDetailBody" class="space-y-2"></div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-stone-200 dark:border-stone-800">
+          <button onclick="App.deleteHistoryEntry()" class="px-3.5 py-2 rounded-xl font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 transition">🗑️ Delete</button>
+          <button onclick="App.startEditHistoryEntry()" class="px-4 py-2 rounded-xl font-semibold bg-sage-600 hover:bg-sage-500 text-white transition">✏️ Edit</button>
+        </div>
+      </div>
+
+      <div id="histDetailEdit" class="hidden space-y-3">
+        <div id="histDetailEditForm" class="space-y-2.5"></div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-stone-200 dark:border-stone-800">
+          <button onclick="App.cancelEditHistoryEntry()" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">Cancel</button>
+          <button onclick="App.saveEditHistoryEntry()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white font-semibold">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Past Activity Entry -->
+  <div id="addPastModal" onclick="App.handleBackdropClose(event, 'addPastModal')" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+        <h3 class="text-sm font-bold">+ Add Past Entry</h3>
+        <button onclick="App.closeModal('addPastModal')" class="p-1 text-stone-400">✕</button>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-stone-400">Date</label>
+        <input id="addPastDateInput" type="date" class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+      </div>
+
+      <div class="grid grid-cols-4 gap-1 bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200 dark:border-stone-800">
+        <button id="addPastTypeWorkout" onclick="App.setAddPastType('workout')" class="py-1.5 rounded-lg text-[11px] font-semibold transition">💪 Move</button>
+        <button id="addPastTypeScore" onclick="App.setAddPastType('score')" class="py-1.5 rounded-lg text-[11px] font-medium transition">🥊 Score</button>
+        <button id="addPastTypeWater" onclick="App.setAddPastType('water')" class="py-1.5 rounded-lg text-[11px] font-medium transition">💧 Water</button>
+        <button id="addPastTypeNote" onclick="App.setAddPastType('note')" class="py-1.5 rounded-lg text-[11px] font-medium transition">📝 Note</button>
+      </div>
+
+      <!-- 1. Past Workout Move -->
+      <div id="addPastWorkoutFields" class="space-y-2.5">
+        <div>
+          <label class="text-[11px] text-stone-400">Focus</label>
+          <select id="addPastFocusSelect" onchange="App.populateAddPastExercises()" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold"></select>
+        </div>
+        <div>
+          <label class="text-[11px] text-stone-400">Exercise</label>
+          <select id="addPastExSelect" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-stone-400">Sets</label>
+            <input id="addPastSetsInput" type="number" min="1" max="10" value="3" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+          </div>
+          <div>
+            <label class="text-[11px] text-stone-400">Where</label>
+            <select id="addPastLocSelect" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+              <option value="out_of_bed">🏠 Out of Bed</option>
+              <option value="in_bed">🛏️ In Bed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Past Score (Boxing / Treadmill / Mini-Cycle) -->
+      <div id="addPastScoreFields" class="hidden space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-stone-400">Activity</label>
+            <select id="addPastScoreTypeSelect" onchange="App.onAddPastScoreTypeChange()" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+              <option value="boxing">🥊 Music Boxing</option>
+              <option value="treadmill">🏃 Treadmill</option>
+              <option value="cycle-legs">🚴 Mini Cycle</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-stone-400">Minutes</label>
+            <input id="addPastScoreMinInput" type="number" min="1" value="10" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+          </div>
+        </div>
+        <div id="addPastBoxRow" class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] text-stone-400">Hit Score</label><input id="addPastBoxHitsInput" type="number" placeholder="e.g. 240" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+          <div><label class="text-[11px] text-stone-400">Mode (opt.)</label><input id="addPastBoxModeInput" type="text" placeholder="Mode 3" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+        </div>
+        <div id="addPastTmRow" class="hidden grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] text-stone-400">Speed</label><input id="addPastTmSpdInput" type="number" step="0.5" placeholder="4.5" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+          <div><label class="text-[11px] text-stone-400">Incline</label><input id="addPastTmIncInput" type="number" min="0" max="12" placeholder="4" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+        </div>
+        <div id="addPastCycleRow" class="hidden">
+          <label class="text-[11px] text-stone-400">Tension</label>
+          <select id="addPastCycleResInput" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+            <option value="Light">Light</option>
+            <option value="Moderate" selected>Moderate</option>
+            <option value="Firm">Firm</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 3. Past Water -->
+      <div id="addPastWaterFields" class="hidden space-y-2">
+        <label class="text-[11px] text-stone-400">Total Water (ml)</label>
+        <div class="flex items-center gap-2">
+          <input id="addPastWaterInput" type="number" step="50" min="0" max="10000" value="1000" class="flex-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+          <button onclick="App.bumpAddPastWater(200)" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-700 dark:text-sky-300 font-bold shrink-0">+200</button>
+        </div>
+      </div>
+
+      <!-- 4. Past Note & Effort -->
+      <div id="addPastNoteFields" class="hidden space-y-2.5">
+        <div>
+          <label class="text-[11px] text-stone-400">How did it feel? (optional)</label>
+          <select id="addPastRpeSelect" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+            <option value="">No rating</option>
+            <option value="easy">😌 Easy</option>
+            <option value="right">👍 Just Right</option>
+            <option value="tough">🔥 Tough</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-stone-400">Training Note (optional)</label>
+          <textarea id="addPastNoteText" rows="3" placeholder="Any notes for that day..." class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-stone-200 dark:border-stone-800">
+        <button onclick="App.closeModal('addPastModal')" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">Cancel</button>
+        <button onclick="App.saveAddPastEntry()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white font-semibold">Save</button>
       </div>
     </div>
   </div>
