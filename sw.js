@@ -1,5 +1,5 @@
 // Offline-ready Service Worker: network-first for local app files (fresh edits immediately), cache-first for CDNs
-const CACHE_NAME = 'home-fitness-tracker-v5';
+const CACHE_NAME = 'home-fitness-tracker-v6';
 const APP_SHELL = [
   './',
   './index.html',
@@ -29,6 +29,18 @@ self.addEventListener('activate', event => {
     )
   );
   self.clients.claim();
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
+      if (self.clients.openWindow) return self.clients.openWindow('./');
+    })
+  );
 });
 
 self.addEventListener('fetch', event => {

@@ -339,6 +339,7 @@ App.launchExerciseTimerById = function (exId) {
   const subPhases = App.resolveSubPhases(v, sec);
   const isPriv = App.isExercisePrivate(ex.id, day);
   App.launchCardTimer(ex.id, sec, v.name, v.cadenceSec || 0, !!v.breathCue, day, subPhases, isPriv);
+  if (window.innerWidth < 1024) App.scrollToTimer();
 };
 
 // ---------------- IN-APP EXERCISE CUSTOMIZER ----------------
@@ -881,8 +882,9 @@ App.renderExercises = function () {
       ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">Finisher</span>`
       : '';
 
-    // Primary action button vs secondary utility buttons
-    let primaryBtn = `<button onclick="App.launchExerciseTimerById('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">${v.breathCue ? '🌬️' : '⏱️'} ${durLabel}</button>`;
+    // Primary action button opens the full-screen Player for JUST this one exercise immediately (no scrolling!)
+    const playLabel = repMode ? '▶ Play' : (v.breathCue ? `▶ 🌬️ ${durLabel}` : `▶ Play · ${durLabel}`);
+    let primaryBtn = `<button onclick="App.openGuidedWorkout('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm" title="Start just this exercise in full-screen player">${playLabel}</button>`;
     let extraLogBtn = '';
     if (v.tool === 'tapLab' && App.isPrivateVisible()) {
       primaryBtn = `<button onclick="App.openTapLabModal('${ex.id}', ${targetSec}, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white transition shadow-sm">⚡ ${durLabel} Lab</button>`;

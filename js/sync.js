@@ -25,6 +25,7 @@ App.syncAudioControlsUI = function () {
   if (voice) voice.checked = App.state.voiceEnabled !== false;
   const wu = document.getElementById('includeWarmupToggle');
   if (wu) wu.checked = !!App.state.includeWarmup;
+  if (App.updateNotifyButtonUI) App.updateNotifyButtonUI();
 };
 
 App.setBackupFeedback = function (msg, isError = false) {

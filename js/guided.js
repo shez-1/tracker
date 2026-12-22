@@ -2,9 +2,9 @@
 window.App = window.App || {};
 
 App.guided = {
-  day: 'Mon', queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0,
-  paused: false, halfwayDone: false, tenSecDone: false, lastSubIdx: -1,
-  iv: null, beatIv: null, bpm: 120, beatLeft: true,
+  day: 'Mon', singleExName: '', queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0,
+  paused: false, halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
+  lastSubIdx: -1, iv: null, beatIv: null, bpm: 120, beatLeft: true,
   completed: false, tapCount: 0, tapSplits: []
 };
 App.guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
@@ -21,8 +21,11 @@ App.requestAppWakeLock = async function () {
   } catch (e) {}
 };
 
-App.releaseAppWakeLock = function () {
+App.releaseAppWakeLock = function (force = false) {
   try {
+    const guidedActive = !document.getElementById('guidedModal')?.classList.contains('hidden') && !App.guided.completed;
+    const timerActive = !!(App.timer && App.timer.running);
+    if (!force && (guidedActive || timerActive)) return;
     if (App._wakeLockSentinel) { App._wakeLockSentinel.release(); App._wakeLockSentinel = null; }
   } catch (e) {}
 };
@@ -30,7 +33,10 @@ App.releaseAppWakeLock = function () {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
-    if (guidedOpen && !App.guided.completed) App.requestAppWakeLock();
+    if ((guidedOpen && !App.guided.completed) || (App.timer && App.timer.running)) {
+      App.requestAppWakeLock();
+      App.keepMobileAudioAlive();
+    }
   }
 });
 
@@ -39,17 +45,20 @@ App.stopGuidedIntervals = function () {
   if (App.guided.beatIv) { clearInterval(App.guided.beatIv); App.guided.beatIv = null; }
 };
 
-App.openGuidedWorkout = function () {
+// Open full-screen Guided Player for either the entire day (onlyExId = null) or just ONE exercise card
+App.openGuidedWorkout = function (onlyExId = null) {
   App.stopGuidedIntervals();
   if (App.timer && App.timer.running) App.toggleTimer();
-  App.getAudioCtx();
+  App.unlockMobileAudio();
   App.requestAppWakeLock();
   const day = App.state.activeDay;
-  const exercises = App.getDayExercises(day);
+  const allExercises = App.getDayExercises(day);
+  const exercises = onlyExId ? allExercises.filter(e => e.id === onlyExId) : allExercises;
+  const singleExName = onlyExId && exercises[0] ? App.resolveVariant(exercises[0], day).name : '';
   const queue = [];
 
-  // Optional 2-Min Warmup prepended seamlessly
-  if (App.state.includeWarmup && Array.isArray(App.WARMUP_STEPS)) {
+  // Optional 2-Min Warmup prepended seamlessly (only when playing the full day)
+  if (!onlyExId && App.state.includeWarmup && Array.isArray(App.WARMUP_STEPS)) {
     App.WARMUP_STEPS.forEach((w, idx) => {
       queue.push({
         day, exId: null, isWarmup: true, isPrivate: false,
@@ -70,9 +79,11 @@ App.openGuidedWorkout = function () {
     const isRepMode = App.isRepModeFor(ex, day);
     const arr = App.getSetArray(day, ex.id, totalSets);
     const subPhases = isRepMode ? [] : App.resolveSubPhases(v, sec);
+    // When launching a single exercise that's already ticked, allow running all its sets fresh
+    const includeAllSets = !!onlyExId && arr.every(Boolean);
 
     for (let s = 0; s < totalSets; s++) {
-      if (!arr[s]) {
+      if (includeAllSets || !arr[s]) {
         queue.push({
           day, exId: ex.id, isWarmup: false,
           isPrivate: App.isExercisePrivate(ex.id, day) || v.tool === 'tapLab',
@@ -89,9 +100,9 @@ App.openGuidedWorkout = function () {
 
   if (!queue.length) {
     App.guided = {
-      day, queue: [], idx: 0, phase: 'DONE', rem: 0, elapsed: 0, paused: false,
-      halfwayDone: false, tenSecDone: false, lastSubIdx: -1,
-      iv: null, beatIv: null, bpm: 120, beatLeft: true, completed: true, tapCount: 0, tapSplits: []
+      day, singleExName, queue: [], idx: 0, phase: 'DONE', rem: 0, elapsed: 0, paused: false,
+      halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
+      lastSubIdx: -1, iv: null, beatIv: null, bpm: 120, beatLeft: true, completed: true, tapCount: 0, tapSplits: []
     };
     App.openModal('guidedModal');
     App.renderGuidedCompleteUI();
@@ -99,9 +110,9 @@ App.openGuidedWorkout = function () {
   }
 
   App.guided = {
-    day, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
-    halfwayDone: false, tenSecDone: false, lastSubIdx: -1,
-    iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: []
+    day, singleExName, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
+    halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
+    lastSubIdx: -1, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: []
   };
   ['guidedPauseBtn', 'guidedSkipBtn', 'guidedPrevBtn'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
   App.openModal('guidedModal');
@@ -110,9 +121,12 @@ App.openGuidedWorkout = function () {
 
 App.renderGuidedCompleteUI = function () {
   App.stopGuidedIntervals();
-  App.releaseAppWakeLock();
   App.guided.completed = true;
-  App.speak('Workout complete! Great work today.');
+  App.releaseAppWakeLock();
+  App.playFinishFanfare();
+  const doneMsg = App.guided.singleExName ? `${App.guided.singleExName} complete! Great work!` : 'Workout complete! Great work today!';
+  App.speak(`Time's up! ${doneMsg}`);
+  App.sendBgNotification("Time's Up! 🎉", doneMsg, true);
 
   const bar = document.getElementById('guidedOverallProgressBar');
   if (bar) bar.style.width = '100%';
@@ -124,9 +138,18 @@ App.renderGuidedCompleteUI = function () {
   }
   document.getElementById('guidedHandBadge').classList.add('hidden');
   document.getElementById('guidedGearBadge').classList.add('hidden');
-  document.getElementById('guidedSetLabel').textContent = `${App.guided.day} Session Complete`;
-  document.getElementById('guidedExTitle').textContent = 'All Sets Completed! 🎉';
-  document.getElementById('guidedExCue').textContent = 'Awesome consistency — grab some water and rate how today felt below.';
+
+  const comp = App.getDayCompletion(App.guided.day);
+  const remMoves = Math.max(0, comp.totalEx - comp.completedEx);
+  document.getElementById('guidedSetLabel').textContent = App.guided.singleExName
+    ? `${App.guided.day} • Exercise Complete`
+    : `${App.guided.day} Session Complete`;
+  document.getElementById('guidedExTitle').textContent = App.guided.singleExName
+    ? `${App.guided.singleExName} Done! 🎉`
+    : 'All Sets Completed! 🎉';
+  document.getElementById('guidedExCue').textContent = (App.guided.singleExName && remMoves > 0)
+    ? `Awesome work! You have ${remMoves} more move${remMoves === 1 ? '' : 's'} available today if you have time, or rate your effort & wrap up.`
+    : 'Awesome consistency — grab some water and rate how today felt below.';
   document.getElementById('guidedTimerDisplay').textContent = 'DONE';
   ['guidedRepDoneWrap', 'guidedRestAdjustWrap', 'guidedSubPhaseBanner', 'guidedBreathEmbed', 'guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedCardioEmbed'].forEach(id => {
     document.getElementById(id)?.classList.add('hidden');
@@ -155,6 +178,9 @@ App.prepGuidedStep = function (withReadyBuffer = true) {
 
   App.guided.paused = false;
   App.guided.halfwayDone = false;
+  App.guided.twoMinDone = false;
+  App.guided.oneMinDone = false;
+  App.guided.thirtySecDone = false;
   App.guided.tenSecDone = false;
   App.guided.lastSubIdx = -1;
   App.guided.bpm = step.pacerBpm;
@@ -211,6 +237,9 @@ App.beginGuidedWorkNow = function () {
   App.guided.rem = step.isRepMode ? 0 : step.sec;
   App.guided.elapsed = 0;
   App.guided.halfwayDone = false;
+  App.guided.twoMinDone = false;
+  App.guided.oneMinDone = false;
+  App.guided.thirtySecDone = false;
   App.guided.tenSecDone = false;
   App.guided.lastSubIdx = -1;
   App.announceGuidedStepStart(step);
@@ -263,6 +292,7 @@ App.resumeGuidedTimers = function () {
     App._guidedAccSec -= wholeSec;
 
     App.guided.elapsed += wholeSec;
+    if (App.guided.elapsed % 15 === 0) App.keepMobileAudioAlive();
 
     if (App.guided.phase === 'REPS') {
       App.renderGuidedUI();
@@ -279,14 +309,14 @@ App.resumeGuidedTimers = function () {
     }
 
     if (App.guided.phase === 'WORK') {
-      let subSpoke = false;
+      let spokeThisTick = false;
       if (step.subPhases && step.subPhases.length && App.guided.rem > 0) {
         const curSub = App.getCurrentSubPhase(step.subPhases, App.guided.elapsed);
         if (curSub && curSub.idx !== App.guided.lastSubIdx) {
           App.guided.lastSubIdx = curSub.idx;
           App.playPing();
           App.speak(curSub.phase.label);
-          subSpoke = true;
+          spokeThisTick = true;
         }
       } else {
         if (step.breathCue) {
@@ -296,17 +326,44 @@ App.resumeGuidedTimers = function () {
         if (!App.guided.halfwayDone && document.getElementById('halfwayChimeToggle')?.checked && step.sec >= 12 && App.guided.rem <= Math.floor(step.sec / 2) && App.guided.rem > 0) {
           App.guided.halfwayDone = true;
           App.playPing();
-          App.speak('Halfway');
+          const minsLeft = Math.round(App.guided.rem / 60);
+          const msg = step.sec >= 240 && minsLeft >= 2 ? `Halfway — ${minsLeft} min left` : 'Halfway!';
+          App.speak(msg);
+          App.sendBgNotification('Halfway There!', `${step.name} • ${msg}`);
+          spokeThisTick = true;
         } else if (step.cadenceSec > 0 && App.guided.elapsed > 0 && App.guided.rem > 0 &&
           Math.floor(App.guided.elapsed / step.cadenceSec) > Math.floor((App.guided.elapsed - wholeSec) / step.cadenceSec)) {
           App.playPing();
         }
       }
 
+      // Spoken countdown milestones for longer cardio/timed blocks (2m, 1m, 30s, 10s)
+      if (!App.guided.twoMinDone && step.sec >= 480 && App.guided.rem <= 120 && App.guided.rem > 60) {
+        App.guided.twoMinDone = true;
+        App.playPing();
+        App.speak('2 minutes left', !spokeThisTick);
+        spokeThisTick = true;
+      }
+      if (!App.guided.oneMinDone && step.sec >= 120 && App.guided.rem <= 60 && App.guided.rem > 10) {
+        App.guided.oneMinDone = true;
+        App.playPing();
+        App.vibrate(120);
+        App.speak('1 minute left', !spokeThisTick);
+        App.sendBgNotification('1 Minute Left!', `${step.name} — final minute!`);
+        spokeThisTick = true;
+      }
+      if (!App.guided.thirtySecDone && !spokeThisTick && !(step.subPhases && step.subPhases.length) && step.sec >= 180 && App.guided.rem <= 30 && App.guided.rem > 10) {
+        App.guided.thirtySecDone = true;
+        App.playPing();
+        App.speak('30 seconds left', !spokeThisTick);
+        spokeThisTick = true;
+      }
+
       if (!App.guided.tenSecDone && step.sec >= 25 && App.guided.rem <= 10 && App.guided.rem > 0) {
         App.guided.tenSecDone = true;
         if (step.cardioType === 'boxing') App.playClapper();
-        App.speak('10 seconds', !subSpoke);
+        else App.playPing();
+        App.speak('10 seconds left', !spokeThisTick);
       }
       if (App.guided.rem > 0 && App.guided.rem <= 3 && step.sec >= 15) {
         App.playTone(540, 0.05, 'sine', 0.4);
@@ -345,7 +402,8 @@ App.resumeGuidedTimers = function () {
         App.guided.phase = 'REST';
         App.guided.rem = restDur;
         App.guided.elapsed = 0;
-        App.speak(`Rest ${restDur} seconds`);
+        App.vibrate(180);
+        App.speak(`Time's up! Rest ${restDur} seconds`);
       } else {
         App.guided.idx++;
         App.prepGuidedStep(false);

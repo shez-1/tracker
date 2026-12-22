@@ -6,7 +6,8 @@ App.timer = {
   total: 35, rem: 35, workTotal: 35, workLabel: '35s Strength Set',
   running: false, phase: 'WORK', label: '35s Strength Set',
   exId: null, exDay: null, cadenceSec: 0, breathCue: false,
-  halfwayDone: false, tenSecDone: false, subPhases: [], lastSubIdx: -1,
+  halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
+  subPhases: [], lastSubIdx: -1,
   isPrivate: false,
   boxing: null, // { round, totalRounds, workSec, restSec }
   iv: null
@@ -77,6 +78,21 @@ App.updateTimerUI = function () {
 
   const restAdj = document.getElementById('mainTimerRestAdjust');
   if (restAdj) restAdj.classList.toggle('hidden', !isRest);
+
+  // Live countdown indicator on Sticky Mobile Bottom Bar whenever Quick Timer is active
+  const mobBtn = document.getElementById('mobileTimerBarBtn');
+  const mobLbl = document.getElementById('mobileTimerBarLabel');
+  if (mobBtn && mobLbl) {
+    if (App.timer.running) {
+      mobLbl.textContent = App.formatTime(App.timer.rem);
+      mobBtn.className = isRest
+        ? 'flex-1 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm tabular-nums'
+        : 'flex-1 py-2 rounded-xl bg-sage-600 text-white text-xs font-bold flex items-center justify-center gap-1 shadow-sm tabular-nums';
+    } else {
+      mobLbl.textContent = 'Timer';
+      mobBtn.className = 'flex-1 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold flex items-center justify-center gap-1';
+    }
+  }
 };
 
 App.adjustMainRest = function (deltaSec) {
@@ -92,7 +108,8 @@ App.setTimerPreset = function (sec, label, exId = null, cadenceSec = 0, breathCu
     total: sec, rem: sec, workTotal: sec, workLabel: label,
     running: false, phase: 'WORK', label,
     exId, exDay: exId ? (exDay || App.state.activeDay) : null,
-    cadenceSec, breathCue, halfwayDone: false, tenSecDone: false,
+    cadenceSec, breathCue,
+    halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
     subPhases: Array.isArray(subPhases) ? subPhases : [], lastSubIdx: -1,
     isPrivate: !!(isPrivate || (exId && App.isExercisePrivate && App.isExercisePrivate(exId, exDay))),
     boxing: null, iv: null
@@ -108,7 +125,8 @@ App.startBoxingRounds = function (rounds, workSec, restSec) {
     total: workSec, rem: workSec, workTotal: workSec, workLabel: lbl,
     running: false, phase: 'WORK', label: lbl,
     exId: null, exDay: null, cadenceSec: 0, breathCue: false,
-    halfwayDone: false, tenSecDone: false, subPhases: [], lastSubIdx: -1,
+    halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
+    subPhases: [], lastSubIdx: -1,
     isPrivate: false,
     boxing: { round: 1, totalRounds: rounds, workSec, restSec }, iv: null
   };
@@ -126,11 +144,23 @@ App.startPrepTimer = function (sec, label) {
   App.closeModal('prepModal');
   App.setTimerPreset(sec, label);
   App.toggleTimer();
+  if (window.innerWidth < 1024 && App.scrollToTimer) App.scrollToTimer();
 };
 
+// Accepts either seconds ("45", "90s") or minutes ("5m", "10 min")
 App.applyCustomTimer = function () {
-  const val = parseInt(document.getElementById('customSecondsInput').value, 10);
-  if (val >= 5) App.setTimerPreset(val, `${val}s Custom Timer`);
+  const raw = String(document.getElementById('customSecondsInput')?.value || '').trim().toLowerCase();
+  if (!raw) return;
+  let sec = 0;
+  const minMatch = raw.match(/^(\d+(?:\.\d+)?)\s*m(?:in|ins|inutes?)?$/);
+  if (minMatch) {
+    sec = Math.round(parseFloat(minMatch[1]) * 60);
+  } else {
+    sec = parseInt(raw, 10);
+  }
+  if (Number.isFinite(sec) && sec >= 5 && sec <= 7200) {
+    App.setTimerPreset(sec, `${App.formatShortDur(sec)} Custom Timer`);
+  }
 };
 
 App.toggleTimer = function () {
@@ -138,11 +168,13 @@ App.toggleTimer = function () {
     clearInterval(App.timer.iv);
     App.timer.running = false;
     App.stopSpeaking();
+    if (App.releaseAppWakeLock) App.releaseAppWakeLock();
     App.updateTimerUI();
     return;
   }
   if (App.timer.rem <= 0) App.resetTimer();
-  App.getAudioCtx();
+  App.unlockMobileAudio();
+  if (App.requestAppWakeLock) App.requestAppWakeLock();
   App.timer.running = true;
   App._timerLastTickMs = performance.now();
   App._timerAccSec = 0;
@@ -170,9 +202,10 @@ App.toggleTimer = function () {
 
     App.timer.rem = Math.max(0, App.timer.rem - wholeSec);
     const elapsed = App.timer.total - App.timer.rem;
+    if (elapsed % 15 === 0) App.keepMobileAudioAlive();
 
     if (App.timer.phase === 'WORK') {
-      let subSpoke = false;
+      let spokeThisTick = false;
       // Sub-phase transition chimes & voice callouts
       if (App.timer.subPhases.length && App.timer.rem > 0) {
         const curSub = App.getCurrentSubPhase(App.timer.subPhases, elapsed);
@@ -180,7 +213,7 @@ App.toggleTimer = function () {
           App.timer.lastSubIdx = curSub.idx;
           App.playPing();
           App.speak(curSub.phase.label);
-          subSpoke = true;
+          spokeThisTick = true;
         }
       } else {
         if (App.timer.breathCue) {
@@ -190,18 +223,45 @@ App.toggleTimer = function () {
         if (!App.timer.halfwayDone && document.getElementById('halfwayChimeToggle')?.checked && App.timer.total >= 12 && App.timer.rem <= Math.floor(App.timer.total / 2) && App.timer.rem > 0) {
           App.timer.halfwayDone = true;
           App.playPing();
-          App.speak('Halfway');
+          const minsLeft = Math.round(App.timer.rem / 60);
+          const msg = App.timer.total >= 240 && minsLeft >= 2 ? `Halfway — ${minsLeft} min left` : 'Halfway!';
+          App.speak(msg);
+          App.sendBgNotification('Halfway There!', `${App.timer.label} • ${msg}`);
+          spokeThisTick = true;
         } else if (App.timer.cadenceSec > 0 && elapsed > 0 && App.timer.rem > 0 &&
           Math.floor(elapsed / App.timer.cadenceSec) > Math.floor((elapsed - wholeSec) / App.timer.cadenceSec)) {
           App.playPing();
         }
       }
 
+      // Spoken countdown milestones for longer workouts (2m, 1m, 30s, 10s)
+      if (!App.timer.twoMinDone && App.timer.total >= 480 && App.timer.rem <= 120 && App.timer.rem > 60) {
+        App.timer.twoMinDone = true;
+        App.playPing();
+        App.speak('2 minutes left', !spokeThisTick);
+        spokeThisTick = true;
+      }
+      if (!App.timer.oneMinDone && App.timer.total >= 120 && App.timer.rem <= 60 && App.timer.rem > 10) {
+        App.timer.oneMinDone = true;
+        App.playPing();
+        App.vibrate(120);
+        App.speak('1 minute left', !spokeThisTick);
+        App.sendBgNotification('1 Minute Left!', `${App.timer.label} — final minute!`);
+        spokeThisTick = true;
+      }
+      if (!App.timer.thirtySecDone && !spokeThisTick && !App.timer.subPhases.length && App.timer.total >= 180 && App.timer.rem <= 30 && App.timer.rem > 10) {
+        App.timer.thirtySecDone = true;
+        App.playPing();
+        App.speak('30 seconds left', !spokeThisTick);
+        spokeThisTick = true;
+      }
+
       // 10-second warning (boxing clapper or voice callout)
       if (!App.timer.tenSecDone && App.timer.total >= 25 && App.timer.rem <= 10 && App.timer.rem > 0) {
         App.timer.tenSecDone = true;
         if (App.timer.boxing) App.playClapper();
-        App.speak('10 seconds', !subSpoke);
+        else App.playPing();
+        App.speak('10 seconds left', !spokeThisTick);
       }
       if (App.timer.rem > 0 && App.timer.rem <= 3 && App.timer.total >= 15) {
         App.playTone(540, 0.05, 'sine', 0.4);
@@ -225,9 +285,15 @@ App.toggleTimer = function () {
             App.timer.total = bx.workSec;
             App.timer.rem = bx.workSec;
             App.timer.halfwayDone = false;
+            App.timer.twoMinDone = false;
+            App.timer.oneMinDone = false;
+            App.timer.thirtySecDone = false;
             App.timer.tenSecDone = false;
             App.timer.label = `Boxing Complete (${bx.totalRounds} Rounds!)`;
+            App.vibrate([220, 100, 220, 100, 380]);
             App.speak('All boxing rounds complete! Great work!');
+            App.sendBgNotification('Boxing Rounds Complete! 🥊', `Finished all ${bx.totalRounds} rounds — great work!`, true);
+            if (App.releaseAppWakeLock) App.releaseAppWakeLock();
             App.recordActivityToday(2);
             App.saveState();
           } else {
@@ -244,6 +310,9 @@ App.toggleTimer = function () {
           App.timer.total = bx.workSec;
           App.timer.rem = bx.workSec;
           App.timer.halfwayDone = false;
+          App.timer.twoMinDone = false;
+          App.timer.oneMinDone = false;
+          App.timer.thirtySecDone = false;
           App.timer.tenSecDone = false;
           App.timer.label = `Boxing Round ${bx.round}/${bx.totalRounds} (${App.formatShortDur(bx.workSec)})`;
           App.speak(`Round ${bx.round}, go!`);
@@ -252,18 +321,21 @@ App.toggleTimer = function () {
         return;
       }
 
-      App.playChime();
       if (App.timer.phase === 'WORK') {
         if (App.timer.exId && App.markNextIncompleteSet) {
           App.markNextIncompleteSet(App.timer.exId, App.timer.exDay);
         }
-        if (document.getElementById('autoRestToggle')?.checked) {
+        // Long cardio blocks (>= 3m) finish directly without auto-rest; short sets honor Auto-Rest
+        const shouldAutoRest = document.getElementById('autoRestToggle')?.checked && App.timer.workTotal < 180;
+        if (shouldAutoRest) {
+          App.playChime();
+          App.vibrate(180);
           const r = App.getRestDuration();
           App.timer.phase = 'REST';
           App.timer.total = r;
           App.timer.rem = r;
           App.timer.label = `${r}s Auto-Rest`;
-          App.speak(`Rest ${r} seconds`);
+          App.speak(`Time's up! Rest ${r} seconds`);
         } else {
           clearInterval(App.timer.iv);
           App.timer.running = false;
@@ -271,9 +343,15 @@ App.toggleTimer = function () {
           App.timer.rem = App.timer.workTotal;
           App.timer.label = App.timer.workLabel;
           App.timer.halfwayDone = false;
+          App.timer.twoMinDone = false;
+          App.timer.oneMinDone = false;
+          App.timer.thirtySecDone = false;
           App.timer.tenSecDone = false;
           App.timer.lastSubIdx = -1;
-          App.speak('Set complete');
+          App.playFinishFanfare();
+          App.speak("Time's up! Great work!");
+          App.sendBgNotification("Time's Up! 🎉", `${App.timer.workLabel} complete — great work!`, true);
+          if (App.releaseAppWakeLock) App.releaseAppWakeLock();
         }
       } else {
         clearInterval(App.timer.iv);
@@ -283,9 +361,15 @@ App.toggleTimer = function () {
         App.timer.rem = App.timer.workTotal;
         App.timer.label = App.timer.workLabel;
         App.timer.halfwayDone = false;
+        App.timer.twoMinDone = false;
+        App.timer.oneMinDone = false;
+        App.timer.thirtySecDone = false;
         App.timer.tenSecDone = false;
         App.timer.lastSubIdx = -1;
+        App.playChime();
+        App.vibrate(150);
         App.speak('Rest complete, ready for next set');
+        if (App.releaseAppWakeLock) App.releaseAppWakeLock();
       }
     }
     App.updateTimerUI();
@@ -308,44 +392,34 @@ App.resetTimer = function () {
     App.timer.label = App.timer.workLabel || App.timer.label;
   }
   App.timer.halfwayDone = false;
+  App.timer.twoMinDone = false;
+  App.timer.oneMinDone = false;
+  App.timer.thirtySecDone = false;
   App.timer.tenSecDone = false;
   App.timer.lastSubIdx = -1;
   App._timerAccSec = 0;
+  if (App.releaseAppWakeLock) App.releaseAppWakeLock();
   App.updateTimerUI();
 };
 
 App.updatePresetsForLevel = function () {
-  const idx = App.state.level - 1;
   const grid = document.getElementById('quickTimerPresetsGrid');
   if (grid) {
-    const strS = [35, 45, 55][idx];
-    const plkS = [25, 35, 45][idx];
-    const trdS = [600, 840, 1080][idx];
-    const cycS = [240, 300, 360][idx];
-
+    // Simplified universal quick timer durations (since every exercise card now has its own 1-tap Play button)
     const presets = [
-      { label: `${strS}s Strength`, sec: strS },
-      { label: `${plkS}s Plank`, sec: plkS },
-      { label: `${Math.round(trdS / 60)}m Treadmill`, sec: trdS },
-      { label: `${Math.round(cycS / 60)}m Mini-Cycle`, sec: cycS },
-      { label: '🌬️ 2m Breath', sec: 120, breath: true }
+      { label: '45s', title: '45s Quick Timer', sec: 45 },
+      { label: '2m', title: '2m Quick Timer', sec: 120 },
+      { label: '5m', title: '5m Quick Timer', sec: 300 },
+      { label: '10m', title: '10m Quick Timer', sec: 600 },
+      { label: '🌬️ 2m', title: '2m Calm Breathing', sec: 120, breath: true }
     ];
-
-    if (App.isPrivateVisible()) {
-      const tapS = [20, 30, 40][idx];
-      const gldS = [25, 35, 45][idx];
-      presets.unshift(
-        { label: `${tapS}s Reflex Taps`, sec: tapS },
-        { label: `${gldS}s Tempo Glides`, sec: gldS }
-      );
-    }
 
     grid.innerHTML = presets.map(p => {
       const cls = p.breath
         ? 'bg-sky-500/10 hover:border-sky-500/50 border-sky-500/30 text-sky-700 dark:text-sky-300 font-semibold'
-        : 'bg-stone-50 dark:bg-stone-950 hover:border-sage-500/50 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 font-medium';
-      const safeLbl = p.label.replace(/'/g, "\\'");
-      return `<button onclick="App.setTimerPreset(${p.sec}, '${safeLbl}', null, 0, ${!!p.breath})" class="px-2.5 py-1.5 rounded-lg text-[11px] border transition truncate ${cls}">${p.label}</button>`;
+        : 'bg-stone-50 dark:bg-stone-950 hover:border-sage-500/50 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 font-semibold';
+      const safeLbl = p.title.replace(/'/g, "\\'");
+      return `<button onclick="App.setTimerPreset(${p.sec}, '${safeLbl}', null, 0, ${!!p.breath})" class="px-2 py-1.5 rounded-lg text-[11px] border transition text-center ${cls}">${p.label}</button>`;
     }).join('');
   }
 

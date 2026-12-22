@@ -36,9 +36,117 @@ App.playTone = function (freq = 660, dur = 0.14, type = 'sine', gainMult = 1) {
   } catch (e) {}
 };
 
+App.vibrate = function (pattern = 180) {
+  try {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+    }
+  } catch (e) {}
+};
+
+// Call synchronously inside user tap handlers (Start / Play) to unlock iOS Safari & Android Chrome audio + speech
+App.unlockMobileAudio = function () {
+  try {
+    const ctx = App.getAudioCtx();
+    if (ctx) {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      g.gain.value = 0.0001;
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.01);
+    }
+  } catch (e) {}
+  try {
+    if ('speechSynthesis' in window) window.speechSynthesis.resume();
+  } catch (e) {}
+};
+
+App.keepMobileAudioAlive = function () {
+  try {
+    if (App._audioCtx && App._audioCtx.state === 'suspended') {
+      App._audioCtx.resume().catch(() => {});
+    }
+  } catch (e) {}
+};
+
 App.playChime = function () {
-  App.playTone(587.33, 0.12);
-  setTimeout(() => App.playTone(880, 0.22), 110);
+  App.playTone(587.33, 0.14, 'sine', 1.1);
+  setTimeout(() => App.playTone(880, 0.24, 'sine', 1.1), 115);
+};
+
+// Loud, unmistakable 3-note completion fanfare + phone vibration
+App.playFinishFanfare = function () {
+  App.vibrate([220, 100, 220, 100, 380]);
+  App.playTone(587.33, 0.16, 'triangle', 1.25);
+  setTimeout(() => App.playTone(783.99, 0.16, 'triangle', 1.25), 160);
+  setTimeout(() => App.playTone(1046.5, 0.42, 'sine', 1.3), 320);
+};
+
+// Android / Pixel Background Notification Alerts (works over fullscreen YouTube when granted)
+App.updateNotifyButtonUI = function () {
+  const btn = document.getElementById('notifyToggleBtn');
+  if (!btn) return;
+  if (!('Notification' in window)) {
+    btn.classList.add('hidden');
+    return;
+  }
+  const perm = Notification.permission;
+  if (perm === 'granted') {
+    btn.textContent = '🔔 Alerts ON';
+    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition shrink-0';
+  } else if (perm === 'denied') {
+    btn.textContent = '🔕 Blocked';
+    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-400 transition shrink-0';
+  } else {
+    btn.textContent = '🔔 Alerts';
+    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition shrink-0';
+  }
+};
+
+App.requestNotifyPermission = async function () {
+  if (!('Notification' in window)) {
+    if (App.showToast) App.showToast('Notifications not supported in this browser.');
+    return;
+  }
+  if (Notification.permission === 'granted') {
+    App.sendBgNotification('Fitness Alerts Ready ✓', 'You will get Pixel pings for Halfway, 1 min left & Time\'s Up when in another app.', false, true);
+    if (App.showToast) App.showToast('Background alerts are ON ✓');
+    return;
+  }
+  try {
+    const res = await Notification.requestPermission();
+    App.updateNotifyButtonUI();
+    if (res === 'granted') {
+      App.sendBgNotification('Fitness Alerts Enabled ✓', 'Halfway, 1 min left & Time\'s Up will ping you even over YouTube!', false, true);
+      if (App.showToast) App.showToast('Pixel background alerts enabled ✓');
+    } else {
+      if (App.showToast) App.showToast('Notifications blocked — enable in Chrome Site Settings.');
+    }
+  } catch (e) {}
+};
+
+App.sendBgNotification = function (title, body, isFinal = false, forceEvenVisible = false) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (!forceEvenVisible && !document.hidden) return;
+    const opts = {
+      body,
+      tag: 'fitness-tracker-timer',
+      renotify: true,
+      silent: false,
+      vibrate: isFinal ? [250, 120, 250, 120, 400] : [180, 80, 180]
+    };
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.ready.then(reg => {
+        if (reg && reg.showNotification) reg.showNotification(title, opts);
+      }).catch(() => {});
+    } else {
+      new Notification(title, opts);
+    }
+  } catch (e) {}
 };
 
 App.playPing = function () {
@@ -83,11 +191,15 @@ App.speak = function (text, interrupt = true) {
         window.speechSynthesis.cancel();
         // Small defer prevents iOS Safari & Chrome from silently dropping speak() right after cancel()
         App._speakTimer = setTimeout(() => {
-          try { window.speechSynthesis.speak(utter); } catch (e) {}
+          try {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utter);
+          } catch (e) {}
         }, 45);
         return;
       }
     }
+    window.speechSynthesis.resume();
     window.speechSynthesis.speak(utter);
   } catch (e) {}
 };
