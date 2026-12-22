@@ -27,11 +27,7 @@ App.syncAudioControlsUI = function () {
 };
 
 App.setBackupFeedback = function (msg, isError = false) {
-  const el = document.getElementById('backupFeedback');
-  if (!el) return;
-  el.textContent = msg;
-  el.className = `text-[11px] font-medium ${isError ? 'text-rose-500' : 'text-sage-500'}`;
-  el.classList.remove('hidden');
+  App.setSyncFeedback(msg, isError);
 };
 
 App.setSyncFeedback = function (msg, isError = false) {

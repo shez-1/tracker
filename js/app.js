@@ -138,7 +138,17 @@ App.selectDay = function (d) { App.state.activeDay = d; App.saveState(); App.ren
 App.jumpToToday = function () { App.selectDay(App.getTodayDayName()); };
 
 App.scrollToTimer = function () {
+  const det = document.getElementById('customTimerDetails');
+  if (det) det.open = true;
   document.getElementById('timerCardSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+App.toggleDayCustomizePanel = function () {
+  const panel = document.getElementById('dayCustomizePanel');
+  const btn = document.getElementById('dayCustomizeToggleBtn');
+  if (!panel) return;
+  const open = panel.classList.toggle('hidden') === false;
+  if (btn) btn.textContent = open ? 'Customize ▴' : 'Customize ▾';
 };
 
 App.setWeeklyPreset = function (presetId) {
@@ -151,14 +161,59 @@ App.setWeeklyPreset = function (presetId) {
   App.renderAll();
 };
 
+App._pendingPrivateFocus = null;
+
 App.overrideDayFocus = function (focusId) {
   const day = App.state.activeDay;
   if (!App.FOCUSES[focusId]) return;
+  if (App.FOCUSES[focusId].privateModule && !App.isPrivateVisible()) {
+    App._pendingPrivateFocus = { day, focusId };
+    // Keep dropdown on current unlocked focus until passcode succeeds
+    const sel = document.getElementById('dayFocusOverrideSelect');
+    if (sel) sel.value = App.getDayConfig(day).focusId;
+    const inp = document.getElementById('quickAccessCodeInput');
+    if (inp) inp.value = '';
+    const err = document.getElementById('quickAccessCodeError');
+    if (err) { err.textContent = ''; err.classList.add('hidden'); }
+    App.openModal('passcodePromptModal');
+    setTimeout(() => inp?.focus(), 60);
+    return;
+  }
   const cfg = App.getDayConfig(day);
   if (focusId === cfg.presetFocusId) delete App.state.dayOverrides[day];
   else App.state.dayOverrides[day] = focusId;
   App.saveState();
   App.renderAll();
+};
+
+App.cancelPasscodePrompt = function () {
+  App._pendingPrivateFocus = null;
+  App.closeModal('passcodePromptModal');
+};
+
+App.submitQuickAccessCode = function () {
+  const inp = document.getElementById('quickAccessCodeInput');
+  const err = document.getElementById('quickAccessCodeError');
+  const val = inp ? inp.value : '';
+  if (App.unlockPrivateModule(val)) {
+    const pending = App._pendingPrivateFocus;
+    App._pendingPrivateFocus = null;
+    if (inp) inp.value = '';
+    App.closeModal('passcodePromptModal');
+    if (pending && App.FOCUSES[pending.focusId]) {
+      const cfg = App.getDayConfig(pending.day);
+      if (pending.focusId === cfg.presetFocusId) delete App.state.dayOverrides[pending.day];
+      else App.state.dayOverrides[pending.day] = pending.focusId;
+      App.saveState();
+    }
+    App.playPing();
+    App.updatePresetsForLevel();
+    App.renderAll();
+    App.showToast('Unlocked for this session ✓');
+  } else if (err) {
+    err.textContent = 'Incorrect access code.';
+    err.classList.remove('hidden');
+  }
 };
 
 App.overrideDayFinisher = function (finisherId) {
@@ -679,13 +734,17 @@ App.renderControls = function () {
     document.getElementById(`btnLevel${l}`).className = `flex-1 px-2 py-1.5 rounded-lg text-xs transition ${App.state.level === l ? activePill : inactivePill}`;
   });
 
-  // Compact Setup & Balance summary pill
+  // Compact Setup & Balance summary pill (shows non-default Body Check or Express flags right on the pill)
   const preset = App.getEffectivePreset();
   const sumEl = document.getElementById('setupSummaryLabel');
   if (sumEl) {
     const loc = App.state.mode === 'bed' ? '🛏️ Bed' : '🏠 Home';
     const sty = App.state.strengthStyle === 'reps' ? 'Reps' : 'Timed';
-    sumEl.textContent = `${loc} · ${sty} · Lv.${App.state.level} · ${preset.name.split(' ')[0]}`;
+    const parts = [loc, sty, `Lv.${App.state.level}`, preset.name.split(' ')[0]];
+    if (App.state.readiness === 'tired') parts.push('Low Energy');
+    if (App.state.readiness === 'tight') parts.push('Wrists Tight');
+    if (App.state.expressMode) parts.push('⚡ Express');
+    sumEl.textContent = parts.join(' · ');
   }
   const chev = document.getElementById('setupSummaryChevron');
   if (chev) chev.textContent = App.state.setupExpanded ? '▴' : '▾';
@@ -819,9 +878,11 @@ App.renderExercises = function () {
 
   const focusSel = document.getElementById('dayFocusOverrideSelect');
   if (focusSel) {
-    focusSel.innerHTML = App.getVisibleFocusIds().map(id => {
+    const privOpen = App.isPrivateVisible();
+    focusSel.innerHTML = App.FOCUS_ORDER.map(id => {
       const f = App.FOCUSES[id];
-      return `<option value="${id}" ${id === cfg.focusId ? 'selected' : ''}>${f.icon} ${f.name}</option>`;
+      const prefix = (f.privateModule && !privOpen) ? '🔒' : f.icon;
+      return `<option value="${id}" ${id === cfg.focusId ? 'selected' : ''}>${prefix} ${f.name}</option>`;
     }).join('');
   }
 
@@ -1153,7 +1214,7 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  const otherModals = ['confirmModal', 'archiveModal', 'historyModal', 'prepModal', 'gearModal', 'customizeExModal', 'addCustomExModal', 'syncModal', 'shortcutsModal'];
+  const otherModals = ['confirmModal', 'passcodePromptModal', 'archiveModal', 'historyModal', 'prepModal', 'gearModal', 'customizeExModal', 'addCustomExModal', 'syncModal', 'shortcutsModal'];
   const anyOtherModalOpen = otherModals.some(id => !document.getElementById(id)?.classList.contains('hidden'));
   if (anyOtherModalOpen) {
     if (e.code === 'Escape') {

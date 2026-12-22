@@ -84,7 +84,7 @@
               <span id="archivedWeeksBadge" class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-[10px] font-bold">0</span>
             </button>
             <button onclick="App.openSyncModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>☁️</span><span>Sync &amp; Backup</span></button>
-            <button onclick="App.openModal('shortcutsModal')" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>⌨️</span><span>Keyboard Shortcuts</span></button>
+            <button onclick="App.openModal('shortcutsModal')" class="hidden sm:flex w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 items-center gap-2"><span>⌨️</span><span>Keyboard Shortcuts</span></button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <button onclick="App.toggleTheme(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🌓</span><span id="themeLabel">Switch to Light Mode</span></button>
           </div>
@@ -118,30 +118,27 @@
       </div>
     </div>
 
-    <!-- COMPACT DAILY CHECK + COLLAPSIBLE SETUP & BALANCE BAR -->
-    <section class="mt-3 bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-3 shadow-sm space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <!-- Always-accessible Today's Body Check + 10m Express -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mr-0.5 hidden sm:inline">Today:</span>
-          <button id="readinessFreshBtn" onclick="App.setReadiness('fresh')" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold border transition">Fresh</button>
-          <button id="readinessTiredBtn" onclick="App.setReadiness('tired')" class="px-2 py-1.5 rounded-lg text-[11px] font-medium border transition">Low Energy</button>
-          <button id="readinessTightBtn" onclick="App.setReadiness('tight')" class="px-2 py-1.5 rounded-lg text-[11px] font-medium border transition">Wrists Tight</button>
-          <button id="expressModeBtn" onclick="App.toggleExpressMode()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition" title="Trims today to top 2 moves (~10 min)">⚡ 10m Express</button>
-        </div>
-
-        <!-- Collapsible Setup & Weekly Balance Summary Trigger -->
-        <button onclick="App.toggleSetupPanel()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-950 hover:bg-stone-200/70 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-200 transition">
-          <span id="setupSummaryLabel">🏠 Home · Reps · Lv.1 · Balanced</span>
-          <span id="setupSummaryChevron" class="text-stone-400">▾</span>
-        </button>
-      </div>
+    <!-- SLIM 1-LINE SETUP, BODY CHECK & WEEKLY BALANCE PILL (starts collapsed) -->
+    <section class="mt-2.5 space-y-2">
+      <button onclick="App.toggleSetupPanel()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-stone-900/90 hover:bg-stone-50 dark:hover:bg-stone-800/80 border border-stone-200 dark:border-stone-800/80 text-xs font-semibold text-stone-700 dark:text-stone-200 shadow-sm transition">
+        <span id="setupSummaryLabel" class="truncate">🏠 Home · Reps · Lv.1 · Balanced</span>
+        <span id="setupSummaryChevron" class="text-stone-400 shrink-0">▾</span>
+      </button>
 
       <div id="readinessHintBanner" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2"></div>
 
-      <!-- EXPANDABLE SETUP & WEEKLY BALANCE PANEL -->
-      <div id="setupBalancePanel" class="hidden pt-2.5 border-t border-stone-200 dark:border-stone-800 space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+      <!-- EXPANDABLE SETUP, BODY CHECK & WEEKLY BALANCE PANEL -->
+      <div id="setupBalancePanel" class="hidden bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-3.5 shadow-sm space-y-3">
+        <!-- Body Check + 10m Express -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mr-1">Today:</span>
+          <button id="readinessFreshBtn" onclick="App.setReadiness('fresh')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition">Fresh</button>
+          <button id="readinessTiredBtn" onclick="App.setReadiness('tired')" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition">Low Energy</button>
+          <button id="readinessTightBtn" onclick="App.setReadiness('tight')" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition">Wrists Tight</button>
+          <button id="expressModeBtn" onclick="App.toggleExpressMode()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition" title="Trims today to top 2 moves (~10 min)">⚡ 10m Express</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-stone-200 dark:border-stone-800">
           <div class="md:col-span-5 space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Location &amp; Style</span>
@@ -197,8 +194,8 @@
     <main class="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <!-- LEFT COLUMN: DAILY EXERCISES -->
       <section class="lg:col-span-7 bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-3 border-b border-stone-200 dark:border-stone-800">
-          <div>
+        <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-stone-200 dark:border-stone-800">
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h2 id="dayFocusTitle" class="text-base sm:text-lg font-bold text-stone-900 dark:text-stone-100">Mon • Upper Body &amp; Arms</h2>
               <span id="dayEstDurationBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sage-500/15 text-sage-700 dark:text-sage-300 border border-sage-500/30">⏱️ ~16 min</span>
@@ -206,11 +203,12 @@
             <p id="dayFocusSubtitle" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Balanced push + pull work tailored to your gear.</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button onclick="App.openGuidedWorkout()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="App.openGuidedWorkout()" class="hidden lg:inline-flex px-3.5 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm items-center gap-1.5">
               <span>▶ Play All Today</span>
             </button>
-            <!-- Day Actions Overflow Menu (Reset Day/Week tucked safely out of accidental tap reach) -->
+            <button id="dayCustomizeToggleBtn" onclick="App.toggleDayCustomizePanel()" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Change today's focus, finisher, or warmup">Customize ▾</button>
+            <!-- Day Actions Overflow Menu -->
             <div class="relative">
               <button onclick="App.toggleDropdown(event, 'dayActionsMenu')" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Day & Week actions">⋯</button>
               <div id="dayActionsMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-1.5 w-44 rounded-xl bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 shadow-xl py-1.5 z-40 text-xs">
@@ -224,31 +222,31 @@
           </div>
         </div>
 
-        <!-- PROGRESS BAR + OPTIONAL 2-MIN WARMUP TOGGLE -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2.5 flex-1 min-w-[180px]">
-            <div class="flex-1 h-2 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
-              <div id="dayProgressBar" class="h-full bg-sage-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <span id="dayProgressText" class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 shrink-0 tabular-nums">0/12 sets</span>
+        <!-- PROGRESS BAR -->
+        <div class="flex items-center gap-2.5 text-xs">
+          <div class="flex-1 h-2 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
+            <div id="dayProgressBar" class="h-full bg-sage-500 transition-all duration-300" style="width: 0%"></div>
           </div>
-          <label class="inline-flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-stone-300 cursor-pointer select-none">
-            <input id="includeWarmupToggle" type="checkbox" onchange="App.toggleIncludeWarmup(this.checked)" class="rounded accent-sage-600">
-            <span>Include 2m Warmup in Play</span>
-          </label>
+          <span id="dayProgressText" class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 shrink-0 tabular-nums">0/12 sets</span>
         </div>
 
-        <!-- PER-DAY FOCUS & QUICK FINISHER OVERRIDE BAR -->
-        <div class="flex flex-wrap items-center gap-2 bg-stone-50 dark:bg-stone-950/80 border border-stone-200 dark:border-stone-800 rounded-xl p-2 text-xs">
-          <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
-            <label for="dayFocusOverrideSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Focus:</label>
-            <select id="dayFocusOverrideSelect" onchange="App.overrideDayFocus(this.value)" class="flex-1 px-2 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
+        <!-- COLLAPSIBLE DAY CUSTOMIZE PANEL (Focus, Finisher & 2m Warmup — hidden until tapped) -->
+        <div id="dayCustomizePanel" class="hidden space-y-2 bg-stone-50 dark:bg-stone-950/80 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 flex-1 min-w-[150px]">
+              <label for="dayFocusOverrideSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Focus:</label>
+              <select id="dayFocusOverrideSelect" onchange="App.overrideDayFocus(this.value)" class="flex-1 px-2 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
+            </div>
+            <div class="flex items-center gap-1.5 flex-1 min-w-[150px]">
+              <label for="dayFinisherSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Finisher:</label>
+              <select id="dayFinisherSelect" onchange="App.overrideDayFinisher(this.value)" class="flex-1 px-2 py-1 rounded-lg text-xs font-medium bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
+            </div>
+            <button id="dayOverrideResetBtn" onclick="App.resetDayOverride()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition shrink-0">↺ Suggested</button>
           </div>
-          <div class="flex items-center gap-1.5 flex-1 min-w-[160px]">
-            <label for="dayFinisherSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Finisher:</label>
-            <select id="dayFinisherSelect" onchange="App.overrideDayFinisher(this.value)" class="flex-1 px-2 py-1 rounded-lg text-xs font-medium bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
-          </div>
-          <button id="dayOverrideResetBtn" onclick="App.resetDayOverride()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition shrink-0">↺ Suggested</button>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-stone-300 cursor-pointer select-none pt-1 border-t border-stone-200/70 dark:border-stone-800/70 w-full">
+            <input id="includeWarmupToggle" type="checkbox" onchange="App.toggleIncludeWarmup(this.checked)" class="rounded accent-sage-600">
+            <span>Include 2-min Warmup when pressing Play Day</span>
+          </label>
         </div>
 
         <!-- END-OF-DAY COMPLETION BANNER + TOMORROW PREVIEW + 1-TAP RPE -->
@@ -266,71 +264,65 @@
 
         <div id="exerciseListContainer" class="space-y-3"></div>
 
-        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <button onclick="App.openAddCustomExModal()" class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 hover:underline">+ Add custom move to this focus</button>
-          <button id="restoreHiddenMovesBtn" onclick="App.restoreHiddenExercisesForDay()" class="hidden text-[11px] font-medium text-stone-500 hover:text-stone-200 underline">Restore hidden (0)</button>
-        </div>
+        <button id="restoreHiddenMovesBtn" onclick="App.restoreHiddenExercisesForDay()" class="hidden text-[11px] font-medium text-stone-500 hover:text-stone-200 underline">Restore hidden (0)</button>
       </section>
 
-      <!-- RIGHT COLUMN: MINIMAL QUICK TIMER & NOTES -->
-      <aside class="lg:col-span-5 space-y-5">
-        <div id="timerCardSection" class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="flex items-center gap-2">
-                <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Quick Timer &amp; Sound</h3>
-                <span id="timerPhaseBadge" class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-sage-500/15 text-sage-600 dark:text-sage-400">WORK</span>
-              </div>
-              <p id="timerActiveLabel" class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Custom Countdown</p>
-            </div>
-            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer select-none">
-              <input id="voiceCoachToggle" type="checkbox" checked onchange="App.toggleVoicePref(this.checked)" class="rounded accent-sage-600">
-              <span>🗣️ Voice</span>
-            </label>
-          </div>
-
-          <div class="flex flex-col items-center justify-center py-0.5">
-            <div class="relative w-32 h-32 flex items-center justify-center">
-              <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" class="text-stone-200 dark:text-stone-800" />
-                <circle id="timerProgressCircle" cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" class="text-sage-500 transition-all duration-300" style="stroke-dasharray: 276.46; stroke-dashoffset: 0;" />
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="timerDisplay" class="text-2xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">00:35</span>
-              </div>
-            </div>
-            <div id="mainTimerSubPhase" class="hidden"></div>
-            <div id="mainTimerBreathCue" class="hidden mt-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 transition-transform duration-300">Inhale 1</div>
-            <div id="mainTimerRestAdjust" class="hidden flex items-center gap-1.5 mt-2">
-              <button onclick="App.adjustMainRest(-10)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">-10s</button>
-              <button onclick="App.adjustMainRest(15)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">+15s Rest</button>
-            </div>
-            <div class="flex items-center gap-2.5 mt-3">
-              <button id="timerToggleBtn" onclick="App.toggleTimer()" class="px-6 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Start</button>
-              <button onclick="App.resetTimer()" class="px-4 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Reset</button>
+      <!-- RIGHT COLUMN: SLIM SOUND & ALERTS + COLLAPSIBLE CUSTOM TIMER + CLEAN NOTES -->
+      <aside class="lg:col-span-5 space-y-4">
+        <div id="timerCardSection" class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-stone-900 dark:text-stone-100">🔊 Sound &amp; Alerts</span>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 dark:text-stone-200 cursor-pointer select-none">
+                <input id="voiceCoachToggle" type="checkbox" checked onchange="App.toggleVoicePref(this.checked)" class="rounded accent-sage-600">
+                <span>🗣️ Voice</span>
+              </label>
+              <button id="notifyToggleBtn" onclick="App.requestNotifyPermission()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition shrink-0" title="Send phone notifications for Halfway, 1m left & Time's Up when in another app">🔔 Alerts</button>
             </div>
           </div>
 
-          <!-- Simple Custom Countdown Input -->
-          <div class="flex items-center gap-1.5 pt-2 border-t border-stone-200 dark:border-stone-800">
-            <input id="customSecondsInput" type="text" placeholder="Set time (e.g. 45s or 10m)" onkeydown="if(event.key==='Enter') App.applyCustomTimer()" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
-            <button onclick="App.applyCustomTimer()" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Set</button>
-          </div>
-
-          <!-- Compact Volume, Voice Test & Background Alerts -->
-          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200 dark:border-stone-800 text-xs">
+          <div class="flex items-center gap-2 text-xs">
             <button onclick="App.toggleMute()" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 transition font-medium" id="muteToggleText">🔊</button>
             <input id="volumeSlider" type="range" min="0" max="100" value="70" oninput="App.updateVolume(this.value)" class="flex-1 min-w-[60px] accent-sage-600 cursor-pointer">
             <span id="volumePercentText" class="text-[11px] text-stone-500 dark:text-stone-400 w-8 text-right tabular-nums">70%</span>
-            <button onclick="App.testVoice()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-500/15 hover:bg-sage-500/25 text-sage-700 dark:text-sage-300 transition shrink-0">Test Voice</button>
-            <button id="notifyToggleBtn" onclick="App.requestNotifyPermission()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition shrink-0" title="Send phone notifications for Halfway, 1m left & Time's Up when in another app">🔔 Alerts</button>
+            <button onclick="App.testVoice()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sage-500/15 hover:bg-sage-500/25 text-sage-700 dark:text-sage-300 transition shrink-0">Test</button>
           </div>
+
+          <!-- Collapsible Ad-Hoc Custom Timer (only open when you want a manual countdown) -->
+          <details id="customTimerDetails" class="pt-2 border-t border-stone-200 dark:border-stone-800 text-xs">
+            <summary class="cursor-pointer font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200 select-none flex items-center justify-between">
+              <span>⏱️ Custom Countdown Timer</span>
+              <span id="timerPhaseBadge" class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-sage-500/15 text-sage-600 dark:text-sage-400">WORK</span>
+            </summary>
+            <div class="pt-3 space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div id="timerDisplay" class="text-3xl font-bold tracking-tight tabular-nums text-stone-900 dark:text-stone-50">00:35</div>
+                  <div id="timerActiveLabel" class="text-[11px] text-stone-500 dark:text-stone-400 truncate">Custom Countdown</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="timerToggleBtn" onclick="App.toggleTimer()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Start</button>
+                  <button onclick="App.resetTimer()" class="px-3 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Reset</button>
+                </div>
+              </div>
+              <div id="mainTimerSubPhase" class="hidden"></div>
+              <div id="mainTimerBreathCue" class="hidden px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 text-center">Inhale 1</div>
+              <div id="mainTimerRestAdjust" class="hidden flex items-center gap-1.5">
+                <button onclick="App.adjustMainRest(-10)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 dark:bg-stone-800">-10s</button>
+                <button onclick="App.adjustMainRest(15)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-100 dark:bg-stone-800">+15s Rest</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input id="customSecondsInput" type="text" placeholder="Set time (e.g. 45s or 10m)" onkeydown="if(event.key==='Enter') App.applyCustomTimer()" class="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100">
+                <button onclick="App.applyCustomTimer()" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Set</button>
+              </div>
+            </div>
+          </details>
         </div>
 
-        <div class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <h3 class="text-sm font-bold text-stone-900 dark:text-stone-100">Training Notes</h3>
+              <h3 class="text-xs font-bold text-stone-900 dark:text-stone-100">📝 Training Notes</h3>
               <span id="noteSavedStatus" class="text-[10px] text-stone-400">Auto-saved</span>
             </div>
             <div class="inline-flex bg-stone-100 dark:bg-stone-950 p-0.5 rounded-lg border border-stone-200 dark:border-stone-800">
@@ -339,18 +331,6 @@
             </div>
           </div>
           <textarea id="trainingNotesTextarea" rows="3" oninput="App.handleNoteInput()" placeholder="Jot down treadmill pace, music boxing score, kettlebell feel, or recovery notes..." class="w-full rounded-xl p-3 text-xs bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-200 placeholder-stone-400 focus:outline-none focus:border-sage-500 transition"></textarea>
-          <div id="backupFeedback" class="hidden text-[11px] font-medium"></div>
-          <div class="pt-2 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span class="text-stone-500 dark:text-stone-400">Progress Backup:</span>
-            <div class="flex items-center gap-1.5">
-              <button onclick="App.shareBackupToDrive()" class="px-2.5 py-1 rounded-lg font-semibold bg-sage-500/15 text-sage-700 dark:text-sage-300 hover:bg-sage-500/25 transition">☁️ Save to Drive</button>
-              <button onclick="App.openSyncModal()" class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">Auto-Backup</button>
-              <label class="px-2.5 py-1 rounded-lg font-medium bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 cursor-pointer transition">
-                <span>Restore</span>
-                <input type="file" accept=".json" onchange="App.importBackupJSON(event)" class="hidden">
-              </label>
-            </div>
-          </div>
         </div>
       </aside>
     </main>
@@ -491,6 +471,23 @@
 
       <div class="flex justify-end pt-1">
         <button onclick="App.closeModal('gearModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Passcode Prompt (when selecting locked focus from dropdown) -->
+  <div id="passcodePromptModal" onclick="App.handleBackdropClose(event, 'passcodePromptModal', App.cancelPasscodePrompt)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">🔒 Access Code Required</h3>
+        <button onclick="App.cancelPasscodePrompt()" class="p-1 text-stone-400">✕</button>
+      </div>
+      <p class="text-[11px] text-stone-500 dark:text-stone-400">Enter your access code to unlock this focus for the current session.</p>
+      <input id="quickAccessCodeInput" type="password" inputmode="numeric" placeholder="Enter access code..." onkeydown="if(event.key==='Enter') App.submitQuickAccessCode()" class="w-full px-3 py-2 rounded-xl text-xs bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-sage-500">
+      <div id="quickAccessCodeError" class="hidden text-[11px] font-medium text-rose-500"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="App.cancelPasscodePrompt()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800">Cancel</button>
+        <button onclick="App.submitQuickAccessCode()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white">Unlock</button>
       </div>
     </div>
   </div>

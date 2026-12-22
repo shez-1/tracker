@@ -33,7 +33,6 @@ App.updateTimerUI = function () {
   document.getElementById('timerActiveLabel').textContent = App.timer.label;
 
   const badge = document.getElementById('timerPhaseBadge');
-  const ring = document.getElementById('timerProgressCircle');
   const isRest = App.timer.phase === 'REST';
   if (badge) {
     badge.textContent = App.timer.boxing
@@ -42,11 +41,6 @@ App.updateTimerUI = function () {
     badge.className = `text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full ${
       isRest ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300' : 'bg-sage-500/15 text-sage-600 dark:text-sage-400'
     }`;
-  }
-  if (ring) {
-    ring.classList.toggle('text-sky-500', isRest);
-    ring.classList.toggle('text-sage-500', !isRest);
-    ring.style.strokeDashoffset = App.RING_CIRC * (1 - (App.timer.rem / Math.max(1, App.timer.total)));
   }
 
   document.getElementById('timerToggleBtn').textContent = App.timer.running ? 'Pause' : 'Start';
@@ -143,6 +137,8 @@ App.launchCardTimer = function (exId, sec, label, cadenceSec = 0, breathCue = fa
 
 App.startPrepTimer = function (sec, label) {
   App.closeModal('prepModal');
+  const det = document.getElementById('customTimerDetails');
+  if (det) det.open = true;
   App.setTimerPreset(sec, label);
   App.toggleTimer();
   if (window.innerWidth < 1024 && App.scrollToTimer) App.scrollToTimer();
