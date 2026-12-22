@@ -505,10 +505,10 @@ App.FOCUS_EXERCISES = {
           name: 'In-Bed Flutter Kicks + Seated Air Punches',
           sets: [3, 4, 4], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'core',
-          cue: 'Small controlled kicks until the 50% ping, then sit up for brisk, relaxed air punches.',
+          cue: 'Lie on your back with straight legs lifted a few inches and kick up and down until halfway, then sit up and throw quick air punches.',
           steps: [
-            'Keep your core gently braced so lower back stays comfortable.',
-            'Use the rest period to follow the 4–6 breath cue.'
+            'First half (lying on your back): Tuck hands under your lower back or hips, lift straight legs a few inches off the bed, and do small, gentle up-and-down kicks.',
+            'Second half (after the halfway ping): Sit upright and throw light, brisk straight punches into the air until time runs out.'
           ]
         }
       ]
@@ -1276,7 +1276,7 @@ App.FINISHER_EXERCISES = {
         cue: 'Sit tall and throw brisk, relaxed straight punches forward with quick exhales.',
         steps: [
           'Elevates heart rate gently right from bed.',
-          'Drop shoulders during the 4–6 breath rest.'
+          'Shake out your arms and drop your shoulders during rest.'
         ]
       }
     ]

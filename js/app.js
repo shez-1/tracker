@@ -42,11 +42,9 @@ App.handleBackdropClose = function (e, id, customCloseFn = null) {
   }
 };
 
-// Dropdown Menus (Header '⋯' and Day '⋯')
+// Dropdown Menu (Header '⋯')
 App.closeAllDropdowns = function () {
-  ['headerMoreMenu', 'dayActionsMenu'].forEach(id => {
-    document.getElementById(id)?.classList.add('hidden');
-  });
+  document.getElementById('headerMoreMenu')?.classList.add('hidden');
 };
 
 App.toggleDropdown = function (e, id) {
@@ -1483,8 +1481,7 @@ App.renderAll = function () {
 
 // Close top-most open overlay (used by Escape key & Pixel hardware swipe-back)
 App.closeTopOpenOverlay = function () {
-  const openDropdown = ['headerMoreMenu', 'dayActionsMenu'].some(id => !document.getElementById(id)?.classList.contains('hidden'));
-  if (openDropdown) {
+  if (!document.getElementById('headerMoreMenu')?.classList.contains('hidden')) {
     App.closeAllDropdowns();
     return true;
   }
