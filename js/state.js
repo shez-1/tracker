@@ -82,10 +82,14 @@ App.DEFAULT_STATE = {
   muted: false,
   restBreathEnabled: true,
   updatedAt: 0,
+  lastActiveDate: App.getIsoDate(),
   lastBackupAt: 0,
   backupReminderDismissedAt: 0,
   gistToken: '',
   gistId: '',
+  lastBoxingMode: '',
+  setHistory: [],          // [ { date, day, time, focus, exId, name, gear, location, energy, level, sec, reps, source, isPrivate } ]
+  noteHistory: {},         // { "2026-12-22": "..." }
   waterCupMl: 200,
   waterGoalMl: 2000,
   waterLogs: {},           // { "2026-12-22": 1200 }
@@ -108,6 +112,7 @@ App.cloneDefaultState = function () {
     ...App.DEFAULT_STATE,
     activeDay: App.getTodayDayName(),
     weekStartDate: App.getCurrentWeekStartIso(),
+    lastActiveDate: App.getIsoDate(),
     dayOverrides: {},
     dayFinishers: {},
     dayVariantSwaps: {},
@@ -125,6 +130,8 @@ App.cloneDefaultState = function () {
     activityDates: {},
     sessionLogs: [],
     lastPerformance: {},
+    setHistory: [],
+    noteHistory: {},
     waterLogs: {},
     reminders: {
       ...App.DEFAULT_STATE.reminders,
@@ -238,14 +245,14 @@ App.sanitizeImportedState = function (raw) {
   if (raw.noteScope === 'daily' || raw.noteScope === 'weekly') clean.noteScope = raw.noteScope;
   if (Number.isFinite(Number(raw.streak))) clean.streak = Math.max(0, Math.floor(Number(raw.streak)));
   const validObj = x => x && typeof x === 'object' && !Array.isArray(x);
-  if (Array.isArray(raw.history)) clean.history = raw.history.filter(validObj).slice(0, 50);
-  if (Array.isArray(raw.tapHistory)) clean.tapHistory = raw.tapHistory.filter(validObj).slice(0, 20);
-  if (Array.isArray(raw.holdPrs)) clean.holdPrs = raw.holdPrs.filter(validObj).slice(0, 20);
+  if (Array.isArray(raw.history)) clean.history = raw.history.filter(validObj).slice(0, 260);
+  if (Array.isArray(raw.tapHistory)) clean.tapHistory = raw.tapHistory.filter(validObj).slice(0, 500);
+  if (Array.isArray(raw.holdPrs)) clean.holdPrs = raw.holdPrs.filter(validObj).slice(0, 500);
 
   if (Array.isArray(raw.cardioLogs)) {
-    clean.cardioLogs = raw.cardioLogs.filter(validObj).slice(0, 30);
+    clean.cardioLogs = raw.cardioLogs.filter(validObj).slice(0, 1000);
   } else if (Array.isArray(raw.fitbitLogs)) {
-    clean.cardioLogs = raw.fitbitLogs.filter(validObj).slice(0, 30).map(f => ({
+    clean.cardioLogs = raw.fitbitLogs.filter(validObj).slice(0, 1000).map(f => ({
       date: f.date || '',
       type: 'treadmill',
       min: f.min || 20,
@@ -262,7 +269,17 @@ App.sanitizeImportedState = function (raw) {
       }
     });
   }
-  if (Array.isArray(raw.sessionLogs)) clean.sessionLogs = raw.sessionLogs.filter(validObj).slice(0, 40);
+  if (Array.isArray(raw.sessionLogs)) clean.sessionLogs = raw.sessionLogs.filter(validObj).slice(0, 1000);
+  if (Array.isArray(raw.setHistory)) clean.setHistory = raw.setHistory.filter(validObj).slice(0, 5000);
+  if (raw.noteHistory && typeof raw.noteHistory === 'object' && !Array.isArray(raw.noteHistory)) {
+    Object.entries(raw.noteHistory).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'string') clean.noteHistory[k] = v.slice(0, 1000);
+    });
+  }
+  if (typeof raw.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.lastActiveDate)) {
+    clean.lastActiveDate = raw.lastActiveDate;
+  }
+  if (typeof raw.lastBoxingMode === 'string') clean.lastBoxingMode = raw.lastBoxingMode.slice(0, 40);
   if (raw.lastPerformance && typeof raw.lastPerformance === 'object' && !Array.isArray(raw.lastPerformance)) {
     Object.entries(raw.lastPerformance).forEach(([k, v]) => {
       if (typeof v === 'string') clean.lastPerformance[k] = v.slice(0, 80);
@@ -345,9 +362,29 @@ App.saveState = function () {
   if (App.pushCloudSyncDebounced) App.pushCloudSyncDebounced();
 };
 
+App.getTimeHHMM = function (d = new Date()) {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+// Map Mon..Sun of the active week to its ISO date YYYY-MM-DD
+App.getIsoDateForDay = function (day) {
+  const startIso = App.state.weekStartDate || App.getCurrentWeekStartIso();
+  const idx = App.DAYS.indexOf(day);
+  if (idx === -1) return App.getIsoDate();
+  const [y, m, da] = startIso.split('-').map(Number);
+  const dt = new Date(y, (m || 1) - 1, (da || 1) + idx);
+  return App.getIsoDate(dt);
+};
+
 App.recordActivityToday = function (points = 1) {
   const iso = App.getIsoDate();
-  App.state.activityDates[iso] = (App.state.activityDates[iso] || 0) + points;
+  const next = Math.max(0, ((App.state.activityDates && App.state.activityDates[iso]) || 0) + points);
+  if (next === 0) {
+    if (App.state.activityDates) delete App.state.activityDates[iso];
+  } else {
+    if (!App.state.activityDates) App.state.activityDates = {};
+    App.state.activityDates[iso] = next;
+  }
 };
 
 App.getTodayWaterMl = function () {
@@ -496,10 +533,18 @@ App.getTargetReps = function (ex, day = null) {
   return v.reps[App.state.level - 1] || v.reps[0] || '';
 };
 
-App.isRepModeFor = function (ex, day = null) {
-  const v = App.resolveVariant(ex, day);
-  return App.state.strengthStyle === 'reps' && Array.isArray(v.reps) && v.reps.length > 0;
+// Parse target rep count (e.g. "8–10 reps" -> 10, "10 reps/side" -> 10) for hands-free rep-pace beeps
+App.getRepTargetCount = function (ex, day = null) {
+  const raw = App.getTargetReps(ex, day);
+  if (!raw) return 0;
+  const nums = String(raw).match(/\d+/g);
+  if (!nums || !nums.length) return 0;
+  const val = parseInt(nums[nums.length - 1], 10);
+  return Number.isFinite(val) && val > 0 ? val : 0;
 };
+
+// Every exercise runs hands-free timed (with gentle pace beeps when a rep target exists)
+App.isRepModeFor = function () { return false; };
 
 App.getHandLeadLabel = function (ex, setIdx) {
   if (!ex || !ex.unilateral) return '';
@@ -587,6 +632,7 @@ App.hasMeaningfulLocalData = function () {
     || (App.state.cardioLogs || []).length > 0
     || (App.state.holdPrs || []).length > 0
     || (App.state.sessionLogs || []).length > 0
+    || (App.state.setHistory || []).length > 0
     || Object.keys(App.state.activityDates || {}).length > 0;
 };
 

@@ -185,6 +185,15 @@ App.openSyncModal = function () {
 };
 
 // ---------------- GITHUB GIST AUTO-BACKUP (Free, Private, Zero Server) ----------------
+App.readGistFileContent = async function (file) {
+  if (!file) return null;
+  if (file.truncated && file.raw_url) {
+    const rawRes = await fetch(file.raw_url, { cache: 'no-store' });
+    if (rawRes.ok) return await rawRes.text();
+  }
+  return file.content || null;
+};
+
 App.saveAndConnectGist = async function () {
   const token = (document.getElementById('gistTokenInput')?.value || '').trim();
   const gistId = (document.getElementById('gistIdInput')?.value || '').trim();
@@ -247,8 +256,9 @@ App.saveAndConnectGist = async function () {
     App.state.gistToken = token;
     App.state.gistId = gistId;
 
-    if (file && file.content) {
-      const remote = JSON.parse(file.content);
+    const gistContent = await App.readGistFileContent(file);
+    if (gistContent) {
+      const remote = JSON.parse(gistContent);
       const remoteState = remote.state || remote;
       const localTs = Number(App.state.updatedAt || 0);
       const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
@@ -266,6 +276,7 @@ App.saveAndConnectGist = async function () {
           lastBackupAt: Date.now()
         };
         App.syncWeekStartIfClean();
+        if (App.performNewDayRolloverIfNeeded) App.performNewDayRolloverIfNeeded();
         localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
         App.applyTheme();
         App.syncAudioControlsUI();
@@ -359,8 +370,9 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
     const gist = await res.json();
     const file = gist.files && gist.files[App.GIST_FILENAME];
-    if (!file || !file.content) throw new Error('Backup file missing in Gist');
-    const remote = JSON.parse(file.content);
+    const gistContent = await App.readGistFileContent(file);
+    if (!gistContent) throw new Error('Backup file missing in Gist');
+    const remote = JSON.parse(gistContent);
     const remoteState = remote.state || remote;
     const localTs = Number(App.state.updatedAt || 0);
     const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
@@ -384,6 +396,7 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
       lastBackupAt: Date.now()
     };
     App.syncWeekStartIfClean();
+    if (App.performNewDayRolloverIfNeeded) App.performNewDayRolloverIfNeeded();
     localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
     App.applyTheme();
     App.syncAudioControlsUI();

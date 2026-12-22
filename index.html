@@ -47,19 +47,21 @@
         </span>
         <div class="min-w-0">
           <h1 class="text-base font-bold tracking-tight text-stone-900 dark:text-stone-50 truncate">Home Fitness</h1>
-          <div class="flex items-center gap-2 text-[11px] text-stone-500 dark:text-stone-400">
-            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span><strong id="activeDaysCount" class="text-stone-800 dark:text-stone-200">0/7</strong> days</span>
+          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-stone-500 dark:text-stone-400">
+            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span><strong id="activeDaysCount" class="text-stone-800 dark:text-stone-200">0/7</strong></span>
             <span>•</span>
             <span class="inline-flex items-center gap-0.5">🔥 <strong id="weekStreakCount" class="text-amber-600 dark:text-amber-400">0w</strong></span>
+            <span>•</span>
+            <strong id="headerLevelLabel" class="text-stone-700 dark:text-stone-300">Lv.1</strong>
+            <span id="headerStatusFlags" class="hidden font-semibold text-amber-600 dark:text-amber-400"></span>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="headerMuteBtn" onclick="App.toggleMute()" class="flex items-center justify-center bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Mute / Unmute Sound">🔊</button>
-        <button onclick="App.openPerfLabModal('cardio')" class="flex items-center gap-1 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-300 transition" title="Progress &amp; Activity Log">
-          <span>📊</span><span>Log</span>
-        </button>
+        <button onclick="App.openPerfLabModal('progress')" class="flex items-center justify-center bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-300 transition" title="Progress">📊</button>
+        <button onclick="App.openGearModal()" class="flex items-center justify-center bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Gear &amp; Settings">⚙️</button>
         <button id="headerReflexLabBtn" onclick="App.openTapLabModal()" class="hidden flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-amber-800 dark:text-amber-300 transition" title="Reflex Tap Lab">
           <span>⚡</span>
         </button>
@@ -75,7 +77,6 @@
             <span>⋯</span>
           </button>
           <div id="headerMoreMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 shadow-xl py-1.5 z-40 text-xs">
-            <button onclick="App.openGearModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 font-semibold"><span>⚙️</span><span>Gear &amp; Settings</span></button>
             <button onclick="App.openHistoryModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-between">
               <span class="flex items-center gap-2"><span>📅</span><span>Weekly History</span></span>
               <span id="archivedWeeksBadge" class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-[10px] font-bold">0</span>
@@ -85,7 +86,7 @@
             <button onclick="App.toggleTheme(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🌓</span><span id="themeLabel">Switch to Light Mode</span></button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.0</span>
+              <span id="menuVersionLabel">v4.2</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -136,15 +137,7 @@
       </div>
     </div>
 
-    <!-- SLIM 1-LINE SETUP INFO BAR (tap to edit in Settings) -->
-    <section class="mt-2.5 space-y-2">
-      <button onclick="App.openGearModal()" class="w-full flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900/90 hover:bg-stone-50 dark:hover:bg-stone-800/80 border border-stone-200 dark:border-stone-800/80 text-xs font-medium text-stone-600 dark:text-stone-300 shadow-sm transition" title="Tap to edit workout settings">
-        <span id="setupSummaryLabel" class="truncate">🏠 Home · Reps · Lv.1</span>
-        <span class="text-stone-400 text-[11px] shrink-0">⚙️</span>
-      </button>
-
-      <div id="readinessHintBanner" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200"></div>
-    </section>
+    <div id="readinessHintBanner" class="hidden mt-2.5 p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-900 dark:text-amber-200"></div>
 
     <!-- DAY TABS ROW -->
     <section class="mt-3">
@@ -177,8 +170,7 @@
                 <button onclick="App.openAddCustomExModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800">➕ Add Custom Move</button>
                 <button onclick="App.openArchiveModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 text-sage-600 dark:text-sage-400 font-semibold">✓ Archive Week</button>
                 <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
-                <button onclick="App.openResetModal('day')" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 text-rose-500">↺ Reset Today</button>
-                <button onclick="App.openResetModal('week')" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 text-rose-500">↺ Reset Entire Week</button>
+                <button onclick="App.openClearHistoryModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 text-rose-500">🗑️ Clear History…</button>
               </div>
             </div>
           </div>
@@ -316,25 +308,8 @@
 
         <div class="space-y-1.5 pt-2 border-t border-stone-200 dark:border-stone-800">
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Location &amp; Style</span>
-            <span id="modeBadge" class="text-[11px] font-medium text-sage-600 dark:text-sage-400">6/6 Gear Active</span>
-          </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <div class="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200/80 dark:border-stone-800/80">
-              <button id="btnFullMode" onclick="App.setMode('full')" class="flex-1 px-2 py-1.5 rounded-lg text-xs transition">🏠 Home</button>
-              <button id="btnBedMode" onclick="App.setMode('bed')" class="flex-1 px-2 py-1.5 rounded-lg text-xs transition">🛏️ Bed</button>
-            </div>
-            <div class="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200/80 dark:border-stone-800/80">
-              <button id="btnStyleReps" onclick="App.setStrengthStyle('reps')" class="flex-1 px-2 py-1.5 rounded-lg text-xs transition">Reps</button>
-              <button id="btnStyleTimed" onclick="App.setStrengthStyle('timed')" class="flex-1 px-2 py-1.5 rounded-lg text-xs transition">Timed</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="space-y-1.5 pt-2 border-t border-stone-200 dark:border-stone-800">
-          <div class="flex items-center justify-between">
             <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Progression Level</span>
-            <span class="text-[11px] text-stone-500 dark:text-stone-400">~15m • ~25m • ~35m</span>
+            <span id="modeBadge" class="text-[11px] font-medium text-sage-600 dark:text-sage-400">6/6 Gear Active</span>
           </div>
           <div class="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200/80 dark:border-stone-800/80">
             <button id="btnLevel1" onclick="App.setLevel(1)" class="flex-1 px-2 py-1.5 rounded-lg text-xs font-semibold transition">Lv.1 Starter</button>
@@ -504,6 +479,69 @@
     </div>
   </div>
 
+  <!-- MODAL: Swap Exercise (Simple 2-Button Popup) -->
+  <div id="swapModal" onclick="App.handleBackdropClose(event, 'swapModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold">↻ Swap Move</h3>
+          <p id="swapModalSubtitle" class="text-[11px] text-stone-500 dark:text-stone-400 truncate">Choose how to swap this exercise.</p>
+        </div>
+        <button onclick="App.closeModal('swapModal')" class="p-1 text-stone-400 shrink-0">✕</button>
+      </div>
+      <div class="space-y-2">
+        <button id="swapAnotherMoveBtn" onclick="App.swapToAnotherOutOfBed()" class="w-full py-3 px-4 rounded-xl text-xs font-bold bg-stone-100 dark:bg-stone-900 hover:bg-stone-200 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-stone-100 transition">🔄 Another Move</button>
+        <button id="swapBedToggleBtn" onclick="App.toggleSwapInBed()" class="w-full py-3 px-4 rounded-xl text-xs font-bold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-800 dark:text-sky-200 transition">🛏️ In-Bed Version</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Score Prompt (Boxing / Treadmill / Mini-Cycle after checking off) -->
+  <div id="quickScoreModal" onclick="App.handleBackdropClose(event, 'quickScoreModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+        <h3 id="quickScoreTitle" class="text-sm font-bold">Save Score?</h3>
+        <button onclick="App.closeModal('quickScoreModal')" class="p-1 text-stone-400">✕</button>
+      </div>
+
+      <div id="qsBoxingFields" class="hidden space-y-2.5">
+        <div>
+          <label class="text-[11px] text-stone-400">Hit Score</label>
+          <input id="qsBoxHitsInput" type="number" inputmode="numeric" placeholder="e.g. 240" class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm font-semibold">
+        </div>
+        <div>
+          <label class="text-[11px] text-stone-400">Mode / Speed (optional)</label>
+          <input id="qsBoxModeInput" type="text" placeholder="e.g. Mode 3" class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+        </div>
+      </div>
+
+      <div id="qsTreadmillFields" class="hidden grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-stone-400">Speed</label>
+          <input id="qsTmSpeedInput" type="number" step="0.5" class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+        </div>
+        <div>
+          <label class="text-[11px] text-stone-400">Incline (1–12)</label>
+          <input id="qsTmInclineInput" type="number" min="0" max="12" class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+        </div>
+      </div>
+
+      <div id="qsCycleFields" class="hidden">
+        <label class="text-[11px] text-stone-400">Tension Level</label>
+        <select id="qsCycleResInput" class="w-full mt-1 px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+          <option value="Light">Light</option>
+          <option value="Moderate" selected>Moderate</option>
+          <option value="Firm">Firm</option>
+        </select>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="App.closeModal('quickScoreModal')" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">Skip</button>
+        <button onclick="App.saveQuickScore()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white font-semibold">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Quick 3–4 Min Boost (Short on time? Do 1 quick move!) -->
   <div id="quickBoostModal" onclick="App.handleBackdropClose(event, 'quickBoostModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
@@ -535,14 +573,35 @@
     </div>
   </div>
 
-  <!-- MODAL: Confirm Day / Week Reset -->
-  <div id="confirmModal" onclick="App.handleBackdropClose(event, 'confirmModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <h3 id="confirmModalTitle" class="text-base font-bold">Reset Checklist?</h3>
-      <p id="confirmModalDesc" class="text-xs text-stone-600 dark:text-stone-300">Are you sure you want to clear these checkmarks?</p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="App.closeModal('confirmModal')" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200">Cancel</button>
-        <button onclick="App.executeConfirmedReset()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Yes, Reset</button>
+  <!-- MODAL: Clear History (Today / This Week / All History + 2-Step Confirmation) -->
+  <div id="clearHistoryModal" onclick="App.handleBackdropClose(event, 'clearHistoryModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+        <h3 class="text-base font-bold">🗑️ Clear History</h3>
+        <button onclick="App.closeModal('clearHistoryModal')" class="p-1 text-stone-400">✕</button>
+      </div>
+
+      <div id="clearHistoryChoices" class="space-y-2 text-xs">
+        <button onclick="App.selectClearHistoryScope('today')" class="w-full text-left p-3 rounded-xl bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 transition">
+          <div class="font-bold text-stone-900 dark:text-stone-100">Today</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Clear today's checkmarks, heatmap, effort, water &amp; logs.</div>
+        </button>
+        <button onclick="App.selectClearHistoryScope('week')" class="w-full text-left p-3 rounded-xl bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 transition">
+          <div class="font-bold text-stone-900 dark:text-stone-100">This Week</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Clear Mon–Sun checkmarks, swaps &amp; this week's logs.</div>
+        </button>
+        <button onclick="App.selectClearHistoryScope('all')" class="w-full text-left p-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/15 border border-rose-500/30 transition">
+          <div class="font-bold text-rose-600 dark:text-rose-400">All History</div>
+          <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">Fresh start on all logs &amp; streak (keeps Settings &amp; Gist).</div>
+        </button>
+      </div>
+
+      <div id="clearHistoryConfirmBox" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 font-medium" id="clearHistoryConfirmDesc">Are you sure?</div>
+        <div class="flex justify-end gap-2">
+          <button onclick="App.cancelClearHistoryConfirm()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200">Back</button>
+          <button onclick="App.executeClearHistory()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Yes, Clear</button>
+        </div>
       </div>
     </div>
   </div>
@@ -608,14 +667,11 @@
       <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 text-center space-y-3">
         <div id="guidedTimerDisplay" onclick="App.toggleGuidedPause()" class="text-4xl sm:text-5xl font-bold tabular-nums text-stone-900 dark:text-stone-50 cursor-pointer select-none active:scale-95 transition-transform" title="Tap to Pause / Resume">00:30</div>
 
+        <!-- Live Hands-Free Rep Counter (for strength moves with pace beeps) -->
+        <div id="guidedRepCounter" class="hidden inline-block px-3 py-1 rounded-full bg-sage-500/15 border border-sage-500/30 text-xs font-bold text-sage-700 dark:text-sage-300 tabular-nums">Rep 1 of 10</div>
+
         <!-- Live Sub-Phase Callout Banner -->
         <div id="guidedSubPhaseBanner" class="hidden"></div>
-
-        <!-- Reps Mode Action Button -->
-        <div id="guidedRepDoneWrap" class="hidden space-y-2 pt-1">
-          <div id="guidedRepElapsed" class="text-[11px] text-stone-400 tabular-nums">Set time: 00:00</div>
-          <button onclick="App.completeGuidedRepSet()" class="w-full py-3 rounded-xl text-sm font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-md transition">✓ Set Complete — Start Rest</button>
-        </div>
 
         <!-- Embedded Reflex Tap Lab (2 big hand pads, private unlocked only) -->
         <div id="guidedTapEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2.5 text-left select-none">
@@ -648,18 +704,18 @@
           </div>
         </div>
 
-        <!-- Embedded Quick Hold PR -->
-        <div id="guidedHoldEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-2 text-xs">
-          <span class="text-stone-500 dark:text-stone-400">Holding strong? Save this hold as a PR:</span>
-          <button id="guidedSaveHoldBtn" onclick="App.saveGuidedHoldPr()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-semibold">🏆 Save Hold PR</button>
-        </div>
-
-        <!-- Embedded Quick Activity Logger (also shown on Done! screen for Cardio/Boxing/Cycle) -->
-        <div id="guidedCardioEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2 text-left text-xs">
-          <div id="guidedCardioTitle" class="font-semibold text-rose-500">🏃 Quick Activity Log</div>
+        <!-- End-of-Workout Optional Score Logger (shown ONLY on Done! screen for Boxing / Treadmill / Cycle) -->
+        <div id="guidedCardioEmbed" class="hidden pt-2.5 border-t border-stone-200 dark:border-stone-800 space-y-2 text-left text-xs">
+          <div id="guidedCardioTitle" class="font-semibold text-rose-500">🏃 Save Workout Details (optional)</div>
           <div class="flex items-center gap-2">
-            <input id="guidedCardioMetric" type="text" placeholder="Speed / Score" class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
-            <button id="guidedCardioSaveBtn" onclick="App.saveGuidedCardio()" class="px-4 py-2 rounded-lg bg-rose-600 text-white font-semibold shrink-0">Save Log</button>
+            <input id="guidedCardioExtra" type="text" placeholder="Mode / Incline" class="hidden w-28 px-2.5 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
+            <input id="guidedCardioMetric" type="text" placeholder="Speed / Score" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
+            <select id="guidedCardioSelect" class="hidden flex-1 px-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
+              <option value="Light">Light</option>
+              <option value="Moderate" selected>Moderate</option>
+              <option value="Firm">Firm</option>
+            </select>
+            <button id="guidedCardioSaveBtn" onclick="App.saveGuidedCardio()" class="px-3.5 py-2 rounded-lg bg-rose-600 text-white font-semibold shrink-0">Save</button>
           </div>
         </div>
 
@@ -743,80 +799,35 @@
     </div>
   </div>
 
-  <!-- MODAL: Progress & Activity Log (2 Clean Tabs) -->
+  <!-- MODAL: Pure Progress Dashboard (plus card-launched Pacer view) -->
   <div id="perfLabModal" onclick="App.handleBackdropClose(event, 'perfLabModal', App.closePerfLabModal)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
-        <h3 class="text-base font-semibold">📊 Progress &amp; Activity Log</h3>
+        <h3 id="perfModalTitle" class="text-base font-semibold">📊 Progress</h3>
         <button onclick="App.closePerfLabModal()" class="p-1.5 text-stone-400">✕</button>
       </div>
 
       <div id="perfPersonalBestsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
 
-      <div class="grid grid-cols-2 gap-1 bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200 dark:border-stone-800 mt-3">
-        <button id="perfTabCardioBtn" onclick="App.switchPerfTab('cardio')" class="py-1.5 rounded-lg text-xs font-semibold transition">❤️ Log</button>
-        <button id="perfTabProgressBtn" onclick="App.switchPerfTab('progress')" class="py-1.5 rounded-lg text-xs font-medium transition">📊 Progress</button>
-      </div>
-
       <div class="flex-1 overflow-y-auto my-3 pr-1">
-        <!-- TAB 1: Cardio, Boxing, Cycle & Step Logger -->
-        <div id="perfViewCardio" class="space-y-3">
-          <div class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3 text-xs">
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[11px] text-stone-400">Activity</label>
-                <select id="cardioTypeSelect" onchange="App.onCardioTypeChange()" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
-                  <option value="treadmill">🏃 Treadmill</option>
-                  <option value="boxing">🥊 Music Boxing Machine</option>
-                  <option value="cycle-legs">🚴 Mini Cycle (Legs)</option>
-                  <option value="cycle-arms">💪 Mini Cycle (Arms)</option>
-                  <option value="step">🪜 Step-Up Cardio</option>
-                </select>
-              </div>
-              <div>
-                <label class="text-[11px] text-stone-400">Minutes</label>
-                <input id="cardioDurationInput" type="number" value="15" min="1" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-              </div>
-            </div>
-
-            <div id="cardioTreadmillFields" class="grid grid-cols-2 gap-2">
-              <div><label class="text-[11px] text-stone-400">Speed</label><input id="cardioSpeedInput" type="number" step="0.5" placeholder="4.5 or 6.0" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-              <div><label class="text-[11px] text-stone-400">Incline (1–12)</label><input id="cardioInclineInput" type="number" min="0" max="12" placeholder="4" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-            </div>
-
-            <div id="cardioBoxingFields" class="hidden grid grid-cols-2 gap-2">
-              <div><label class="text-[11px] text-stone-400">Machine Speed / Mode</label><input id="cardioBoxLevelInput" type="text" placeholder="e.g. Mode 3" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-              <div><label class="text-[11px] text-stone-400">Hit Score / Count</label><input id="cardioBoxHitsInput" type="number" placeholder="e.g. 240" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-            </div>
-
-            <div id="cardioCycleFields" class="hidden">
-              <label class="text-[11px] text-stone-400">Tension Level</label>
-              <select id="cardioCycleResInput" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                <option value="Light">Light (Recovery / Flush)</option>
-                <option value="Moderate" selected>Moderate (Steady Cardio)</option>
-                <option value="Firm">Firm (Strength / Endurance)</option>
-              </select>
-            </div>
-
-            <div class="flex justify-end">
-              <button id="cardioSaveBtn" onclick="App.saveCardioLog()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">Save Session</button>
-            </div>
-          </div>
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-semibold">Recent Sessions</span>
-            <button onclick="App.clearCardioLogs()" class="text-[11px] text-rose-500">Clear</button>
-          </div>
-          <div id="cardioLogList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-        </div>
-
-        <!-- TAB 2: Visual Progress (28-Day Heatmap + Sparklines + RPE + Best Holds) -->
-        <div id="perfViewProgress" class="hidden space-y-3.5">
+        <!-- Pure Progress Dashboard -->
+        <div id="perfViewProgress" class="space-y-3.5">
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold">🗓️ Last 28 Days Activity Heatmap</span>
+              <span class="font-bold">🗓️ Last 28 Days Activity</span>
               <span id="progressHeatmapSummary" class="text-[11px] font-semibold text-sage-500">0 active days</span>
             </div>
             <div id="progressHeatmapGrid" class="grid grid-cols-14 gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+            <div class="text-xs font-bold">🎯 Focus Mix</div>
+            <div id="progressFocusMix" class="space-y-1.5"></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+            <div class="text-xs font-bold">🏆 Most-Done Activities</div>
+            <div id="progressTopActivities" class="space-y-1.5"></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -829,7 +840,7 @@
               <div id="sparklineCardio"></div>
             </div>
             <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <div class="text-[11px] font-bold text-sage-500 mb-1">⏱️ Hold PR Seconds</div>
+              <div class="text-[11px] font-bold text-sage-500 mb-1">⏱️ Longest Holds (s)</div>
               <div id="sparklineHold"></div>
             </div>
             <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
@@ -839,36 +850,22 @@
           </div>
 
           <div class="space-y-1.5">
+            <div class="text-xs font-semibold">Recent Scored Sessions</div>
+            <div id="cardioLogList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+          </div>
+
+          <div class="space-y-1.5">
             <div class="text-xs font-semibold">Recent Effort Check-Ins</div>
             <div id="recentRpeList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-xs font-semibold">🏆 Best Holds</div>
+            <div class="text-xs font-semibold">⏱️ Longest Holds</div>
             <div id="progressHoldPrList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
           </div>
         </div>
 
-        <!-- Card-launched tool: Max Hold PR Stopwatch -->
-        <div id="perfViewHold" class="hidden space-y-3">
-          <div class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center space-y-3">
-            <select id="holdExerciseSelect" class="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-medium">
-              <option value="Forearm / Step Incline Plank">Forearm / Step Incline Plank</option>
-              <option value="Hollow-Body Core Hold">Hollow-Body Core Hold</option>
-              <option id="holdKbOption" value="6 kg Kettlebell Grip Hold">6 kg Kettlebell Grip Hold</option>
-              <option value="Pillow Isometric Squeeze">Pillow Isometric Squeeze</option>
-            </select>
-            <div id="holdStopwatchDisplay" class="text-4xl font-bold tabular-nums">00.0s</div>
-            <div class="flex justify-center gap-2">
-              <button id="holdToggleBtn" onclick="App.toggleHoldStopwatch()" class="px-6 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Start Hold</button>
-              <button onclick="App.saveHoldBenchmark()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300">Save PR</button>
-              <button onclick="App.resetHoldStopwatch()" class="px-4 py-2 rounded-xl text-xs font-medium bg-stone-200 dark:bg-stone-800">Reset</button>
-            </div>
-          </div>
-          <div id="holdPrList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
-        </div>
-
-        <!-- TAB 4: Rhythm Pacer (+ Private Glide Sensor when unlocked) -->
+        <!-- Card-launched tool: Rhythm Pacer (+ Private Glide Sensor when unlocked) -->
         <div id="perfViewRhythm" class="hidden space-y-3">
           <div class="p-4 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center space-y-3">
             <div class="flex justify-center items-center gap-6">

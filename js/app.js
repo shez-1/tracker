@@ -2,8 +2,8 @@
 window.App = window.App || {};
 
 App.ALL_MODALS = [
-  'confirmModal', 'archiveModal', 'historyModal', 'gearModal',
-  'addCustomExModal', 'quickBoostModal', 'passcodePromptModal',
+  'clearHistoryModal', 'archiveModal', 'historyModal', 'gearModal',
+  'addCustomExModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'passcodePromptModal',
   'guidedModal', 'perfLabModal', 'tapLabModal', 'syncModal'
 ];
 
@@ -104,8 +104,6 @@ App.applyTheme = function () {
   if (lbl) lbl.textContent = App.state.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
 };
 
-App.setMode = function (m) { App.state.mode = m; App.saveState(); App.renderAll(); };
-App.setStrengthStyle = function (s) { App.state.strengthStyle = s; App.saveState(); App.renderAll(); };
 App.setLevel = function (l) { App.state.level = l; App.saveState(); App.renderAll(); };
 
 App.setReadiness = function (r) {
@@ -225,27 +223,92 @@ App.overrideDayFinisher = function (finisherId) {
   App.renderAll();
 };
 
-App.swapExerciseVariant = function (exId) {
+// Simple 2-Button Swap Popup (Option 2: Another Move / In-Bed Version)
+App._swapTargetExId = null;
+
+App.openSwapModal = function (exId) {
   const day = App.state.activeDay;
   const ex = App.getDayExercises(day).find(e => e.id === exId);
   if (!ex) return;
   const compat = App.getCompatibleVariants(ex);
   if (compat.length <= 1) return;
+
+  App._swapTargetExId = exId;
+  const key = App.getSetKey(day, exId);
+  const curIdx = ((App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0) % compat.length;
+  const curV = compat[curIdx] || compat[0];
+  const fullIdxs = compat.map((v, i) => v.mode !== 'bed' ? i : -1).filter(i => i !== -1);
+  const bedIdxs = compat.map((v, i) => v.mode === 'bed' ? i : -1).filter(i => i !== -1);
+
+  const sub = document.getElementById('swapModalSubtitle');
+  if (sub) sub.textContent = App.formatCue(curV.name);
+
+  const anotherBtn = document.getElementById('swapAnotherMoveBtn');
+  if (anotherBtn) {
+    anotherBtn.classList.toggle('hidden', fullIdxs.length <= 1);
+  }
+  const bedBtn = document.getElementById('swapBedToggleBtn');
+  if (bedBtn) {
+    bedBtn.classList.toggle('hidden', bedIdxs.length === 0);
+    bedBtn.textContent = curV.mode === 'bed' ? '🏠 Normal Version' : '🛏️ In-Bed Version';
+  }
+
+  App.openModal('swapModal');
+};
+
+App.applySwapVariantIdx = function (exId, nextIdx) {
+  const day = App.state.activeDay;
+  const ex = App.getDayExercises(day).find(e => e.id === exId);
+  if (!ex) return;
   const key = App.getSetKey(day, exId);
   const prev = (App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0;
-  const next = (prev + 1) % compat.length;
-  if (next === 0) delete App.state.dayVariantSwaps[key];
-  else App.state.dayVariantSwaps[key] = next;
+  if (nextIdx === 0) delete App.state.dayVariantSwaps[key];
+  else App.state.dayVariantSwaps[key] = nextIdx;
   App.saveState();
+  App.closeModal('swapModal');
   App.renderAll();
 
-  const newV = App.resolveVariant(ex, day);
-  App.showToast(`Swapped to ${newV.name}`, () => {
-    if (prev === 0) delete App.state.dayVariantSwaps[key];
-    else App.state.dayVariantSwaps[key] = prev;
-    App.saveState();
-    App.renderAll();
-  });
+  if (nextIdx !== prev) {
+    const newV = App.resolveVariant(ex, day);
+    App.showToast(`Swapped to ${newV.name}`, () => {
+      if (prev === 0) delete App.state.dayVariantSwaps[key];
+      else App.state.dayVariantSwaps[key] = prev;
+      App.saveState();
+      App.renderAll();
+    });
+  }
+};
+
+App.swapToAnotherOutOfBed = function () {
+  const exId = App._swapTargetExId;
+  const day = App.state.activeDay;
+  const ex = App.getDayExercises(day).find(e => e.id === exId);
+  if (!ex) return;
+  const compat = App.getCompatibleVariants(ex);
+  const fullIdxs = compat.map((v, i) => v.mode !== 'bed' ? i : -1).filter(i => i !== -1);
+  if (fullIdxs.length <= 1) return;
+  const key = App.getSetKey(day, exId);
+  const curIdx = ((App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0) % compat.length;
+  const pos = fullIdxs.indexOf(curIdx);
+  const nextIdx = pos === -1 ? fullIdxs[0] : fullIdxs[(pos + 1) % fullIdxs.length];
+  App.applySwapVariantIdx(exId, nextIdx);
+};
+
+App.toggleSwapInBed = function () {
+  const exId = App._swapTargetExId;
+  const day = App.state.activeDay;
+  const ex = App.getDayExercises(day).find(e => e.id === exId);
+  if (!ex) return;
+  const compat = App.getCompatibleVariants(ex);
+  const key = App.getSetKey(day, exId);
+  const curIdx = ((App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0) % compat.length;
+  const curV = compat[curIdx] || compat[0];
+  if (curV.mode === 'bed') {
+    App.applySwapVariantIdx(exId, 0);
+  } else {
+    const bedIdx = compat.findIndex(v => v.mode === 'bed');
+    if (bedIdx !== -1) App.applySwapVariantIdx(exId, bedIdx);
+  }
 };
 
 App.resetDayOverride = function () {
@@ -274,12 +337,14 @@ App.archiveAndStartNewWeek = function () {
   App.state.streak++;
   App.state.history.unshift({
     date: App.state.weekStartDate || new Date().toLocaleDateString(),
+    isoDate: App.getIsoDate(),
     activeDays: activeCount,
     level: App.state.level,
     preset: App.getEffectivePreset().name,
-    note: 'Auto-archived on new week'
+    note: App.state.weeklyNote || 'Auto-archived on new week'
   });
   App.state.completedSets = {};
+  App.state.dayVariantSwaps = {};
   App.state.weekStartDate = App.getCurrentWeekStartIso();
   App.state.activeDay = App.getTodayDayName();
   if (!App.hasCloudSync()) {
@@ -322,8 +387,11 @@ App.logDayRpe = function (rpe) {
   const cfg = App.getDayConfig(day);
   const min = App.estimateDayMinutes(day);
   const todayStr = new Date().toLocaleDateString();
+  const iso = App.getIsoDate();
   const entry = {
     date: todayStr,
+    isoDate: iso,
+    time: App.getTimeHHMM(),
     day,
     focusId: cfg.focusId,
     focus: cfg.focus.short,
@@ -331,14 +399,14 @@ App.logDayRpe = function (rpe) {
     rpe,
     min
   };
-  const existingIdx = (App.state.sessionLogs || []).findIndex(s => s && s.date === todayStr && s.day === day);
+  const existingIdx = (App.state.sessionLogs || []).findIndex(s => s && (s.isoDate === iso || s.date === todayStr) && s.day === day);
   if (existingIdx !== -1) {
     App.state.sessionLogs[existingIdx] = entry;
   } else {
     App.state.sessionLogs.unshift(entry);
     App.recordActivityToday(2);
   }
-  App.state.sessionLogs = App.state.sessionLogs.slice(0, 40);
+  App.state.sessionLogs = App.state.sessionLogs.slice(0, 1000);
   App.saveState();
   App.playPing();
   const labels = { easy: '😌 Easy', right: '👍 Just Right', tough: '🔥 Tough' };
@@ -347,23 +415,73 @@ App.logDayRpe = function (rpe) {
   App.showToast(`Logged feel: ${labels[rpe]}`);
 };
 
-// Exercise Set Tracking (preserves sets beyond temporary Express/Tired counts)
+// Detailed per-set analytics logging + exact undo on uncheck
+App.logCompletedSetEntry = function (day, ex, source = 'manual') {
+  if (!ex) return;
+  const cfg = App.getDayConfig(day);
+  const v = App.resolveVariant(ex, day);
+  const entry = {
+    date: App.getIsoDate(),
+    day,
+    time: App.getTimeHHMM(),
+    focus: cfg.focusId,
+    exId: ex.id,
+    name: v.name,
+    gear: v.gearTag || (v.mode === 'bed' ? 'In-Bed' : 'Bodyweight'),
+    location: v.mode === 'bed' ? 'in_bed' : 'out_of_bed',
+    energy: App.state.readiness === 'tired' ? 'low_energy' : 'fresh',
+    level: App.state.level,
+    sec: App.getTargetSec(ex, day),
+    reps: App.getTargetReps(ex, day) || '',
+    source,
+    isPrivate: App.isExercisePrivate(ex.id, day)
+  };
+  if (!Array.isArray(App.state.setHistory)) App.state.setHistory = [];
+  App.state.setHistory.unshift(entry);
+  App.state.setHistory = App.state.setHistory.slice(0, 5000);
+  App.recordActivityToday(1);
+};
+
+App.unlogCompletedSetEntry = function (day, exId) {
+  const iso = App.getIsoDate();
+  if (Array.isArray(App.state.setHistory)) {
+    const idx = App.state.setHistory.findIndex(s => s && s.date === iso && s.day === day && s.exId === exId);
+    if (idx !== -1) App.state.setHistory.splice(idx, 1);
+  }
+  App.recordActivityToday(-1);
+};
+
+// Exercise Set Tracking (auto-logs detailed setHistory; unchecking cleanly reverses it; prompts Quick Score on final set of Boxing/Treadmill/Cycle)
 App.toggleSet = function (exId, idx, totalSets) {
   const day = App.state.activeDay;
+  const ex = App.getDayExercises(day).find(e => e.id === exId);
   const key = App.getSetKey(day, exId);
   const existing = Array.isArray(App.state.completedSets[key]) ? App.state.completedSets[key] : [];
   const arr = App.getSetArray(day, exId, Math.max(existing.length, totalSets));
+  const wasAllDone = arr.slice(0, totalSets).every(Boolean);
   arr[idx] = !arr[idx];
   App.state.completedSets[key] = arr;
+
   if (arr[idx]) {
-    App.recordActivityToday(1);
-    if (App.syncNativeReminders) App.syncNativeReminders(false);
+    App.logCompletedSetEntry(day, ex, 'manual');
+  } else {
+    App.unlogCompletedSetEntry(day, exId);
   }
   App.saveState();
   App.renderAll();
+  if (App.syncNativeReminders) App.syncNativeReminders(false);
+
+  // If checking this set just completed a Boxing / Treadmill / Mini-Cycle exercise, prompt for optional score
+  const nowAllDone = arr.slice(0, totalSets).every(Boolean);
+  if (arr[idx] && !wasAllDone && nowAllDone && ex) {
+    const v = App.resolveVariant(ex, day);
+    if (v.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(v.cardioType)) {
+      App.openQuickScoreModal(ex.id, day);
+    }
+  }
 };
 
-App.markNextIncompleteSet = function (exId, targetDay = null) {
+App.markNextIncompleteSet = function (exId, targetDay = null, source = 'player') {
   const day = targetDay || App.state.activeDay;
   const exercises = App.getDayExercises(day);
   const ex = exercises.find(e => e.id === exId);
@@ -376,11 +494,89 @@ App.markNextIncompleteSet = function (exId, targetDay = null) {
   if (nextIdx !== -1) {
     arr[nextIdx] = true;
     App.state.completedSets[key] = arr;
-    App.recordActivityToday(1);
+    App.logCompletedSetEntry(day, ex, source);
     App.saveState();
     App.renderAll();
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   }
+};
+
+// ---------------- QUICK SCORE POPUP (Boxing / Treadmill / Mini-Cycle) ----------------
+App._quickScoreCtx = null;
+
+App.openQuickScoreModal = function (exId, day = null) {
+  const targetDay = day || App.state.activeDay;
+  const ex = App.getDayExercises(targetDay).find(e => e.id === exId);
+  if (!ex) return;
+  const v = App.resolveVariant(ex, targetDay);
+  const type = v.cardioType || 'treadmill';
+  const totalSets = App.getTargetSets(ex, targetDay);
+  const totalMin = Math.max(1, Math.round((App.getTargetSec(ex, targetDay) * totalSets) / 60));
+  App._quickScoreCtx = { exId, day: targetDay, type, min: totalMin };
+
+  const titleEl = document.getElementById('quickScoreTitle');
+  const boxEl = document.getElementById('qsBoxingFields');
+  const tmEl = document.getElementById('qsTreadmillFields');
+  const cycEl = document.getElementById('qsCycleFields');
+  boxEl?.classList.toggle('hidden', type !== 'boxing');
+  tmEl?.classList.toggle('hidden', type !== 'treadmill');
+  cycEl?.classList.toggle('hidden', type !== 'cycle-legs' && type !== 'cycle-arms');
+
+  if (type === 'boxing') {
+    if (titleEl) titleEl.textContent = '🥊 Save Boxing Score?';
+    const hitsInp = document.getElementById('qsBoxHitsInput');
+    const modeInp = document.getElementById('qsBoxModeInput');
+    if (hitsInp) hitsInp.value = '';
+    if (modeInp) modeInp.value = App.state.lastBoxingMode || '';
+    setTimeout(() => hitsInp?.focus(), 60);
+  } else if (type === 'treadmill') {
+    if (titleEl) titleEl.textContent = `🏃 Save Treadmill (${App.state.treadmill.unit})?`;
+    const spdInp = document.getElementById('qsTmSpeedInput');
+    const incInp = document.getElementById('qsTmInclineInput');
+    if (spdInp) spdInp.value = App.state.treadmill.inclineWalkSpeed;
+    if (incInp) incInp.value = App.state.treadmill.inclineLevel;
+  } else {
+    if (titleEl) titleEl.textContent = '🚴 Save Mini-Cycle Tension?';
+    const resSel = document.getElementById('qsCycleResInput');
+    if (resSel) resSel.value = 'Moderate';
+  }
+  App.openModal('quickScoreModal');
+};
+
+App.saveQuickScore = function () {
+  const ctx = App._quickScoreCtx;
+  if (!ctx) { App.closeModal('quickScoreModal'); return; }
+  const entry = {
+    date: new Date().toLocaleDateString(),
+    isoDate: App.getIsoDate(),
+    time: App.getTimeHHMM(),
+    type: ctx.type,
+    min: ctx.min
+  };
+  let summary = `${ctx.min}m`;
+  if (ctx.type === 'boxing') {
+    const hits = (document.getElementById('qsBoxHitsInput')?.value || '').trim();
+    const mode = (document.getElementById('qsBoxModeInput')?.value || '').trim();
+    entry.hits = hits || '—';
+    entry.level = mode || '—';
+    if (mode) App.state.lastBoxingMode = mode;
+    summary = [mode, hits ? `${hits} hits` : ''].filter(Boolean).join(' • ') || `${ctx.min}m Boxing`;
+  } else if (ctx.type === 'treadmill') {
+    entry.speed = document.getElementById('qsTmSpeedInput')?.value || App.state.treadmill.inclineWalkSpeed;
+    entry.incline = document.getElementById('qsTmInclineInput')?.value || App.state.treadmill.inclineLevel;
+    summary = `Spd ${entry.speed} • Inc ${entry.incline}`;
+  } else {
+    entry.resistance = document.getElementById('qsCycleResInput')?.value || 'Moderate';
+    summary = `${ctx.min}m (${entry.resistance})`;
+  }
+  App.state.cardioLogs.unshift(entry);
+  App.state.cardioLogs = App.state.cardioLogs.slice(0, 1000);
+  if (ctx.exId) App.recordLastPerformance(ctx.exId, summary);
+  App.saveState();
+  App.closeModal('quickScoreModal');
+  App.renderExercises();
+  App.playPing();
+  App.showToast(`Saved: ${summary} ✓`);
 };
 
 // ---------------- WATER TRACKER & REMINDER SNOOZE ----------------
@@ -779,33 +975,29 @@ App.renderControls = function () {
   const activePill = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold';
   const inactivePill = 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 font-medium';
 
-  const bFull = document.getElementById('btnFullMode');
-  const bBed = document.getElementById('btnBedMode');
-  const bReps = document.getElementById('btnStyleReps');
-  const bTimed = document.getElementById('btnStyleTimed');
-  if (bFull) bFull.className = `flex-1 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition ${App.state.mode === 'full' ? activePill : inactivePill}`;
-  if (bBed) bBed.className = `flex-1 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition ${App.state.mode === 'bed' ? activePill : inactivePill}`;
-  if (bReps) bReps.className = `flex-1 px-2.5 py-1.5 rounded-lg text-xs transition ${App.state.strengthStyle === 'reps' ? activePill : inactivePill}`;
-  if (bTimed) bTimed.className = `flex-1 px-2.5 py-1.5 rounded-lg text-xs transition ${App.state.strengthStyle === 'timed' ? activePill : inactivePill}`;
-
   const activeGearCount = Object.values(App.state.equipment).filter(Boolean).length;
   const modeBadge = document.getElementById('modeBadge');
-  if (modeBadge) modeBadge.textContent = App.state.mode === 'bed' ? 'In-Bed Only' : `${activeGearCount}/6 Gear Active`;
+  if (modeBadge) modeBadge.textContent = `${activeGearCount}/6 Gear Active`;
 
   [1, 2, 3].forEach(l => {
     const btn = document.getElementById(`btnLevel${l}`);
     if (btn) btn.className = `flex-1 px-2 py-1.5 rounded-lg text-xs transition ${App.state.level === l ? activePill : inactivePill}`;
   });
 
-  // Compact 1-line read-only info strip (tap opens Settings)
-  const sumEl = document.getElementById('setupSummaryLabel');
-  if (sumEl) {
-    const loc = App.state.mode === 'bed' ? '🛏️ Bed' : '🏠 Home';
-    const sty = App.state.strengthStyle === 'reps' ? 'Reps' : 'Timed';
-    const parts = [loc, sty, `Lv.${App.state.level}`];
-    if (App.state.readiness === 'tired') parts.push('Low Energy');
-    if (App.state.reminders && App.state.reminders.scheduleMode === 'holiday') parts.push('🌴 Holiday');
-    sumEl.textContent = parts.join(' · ');
+  // Header Level + Active Low Energy / Holiday flags (Option B)
+  const lvEl = document.getElementById('headerLevelLabel');
+  if (lvEl) lvEl.textContent = `Lv.${App.state.level}`;
+  const flagsEl = document.getElementById('headerStatusFlags');
+  if (flagsEl) {
+    const flags = [];
+    if (App.state.readiness === 'tired') flags.push('🪫 Low');
+    if (App.state.reminders && App.state.reminders.scheduleMode === 'holiday') flags.push('🌴 Holiday');
+    if (flags.length) {
+      flagsEl.textContent = `• ${flags.join(' • ')}`;
+      flagsEl.classList.remove('hidden');
+    } else {
+      flagsEl.classList.add('hidden');
+    }
   }
 };
 
@@ -932,18 +1124,18 @@ App.renderExercises = function () {
     const lastPerf = (App.state.lastPerformance && App.state.lastPerformance[ex.id]) || '';
 
     const durLabel = App.formatShortDur(targetSec);
-    const volLabel = repMode ? `${totalSets} × ${targetReps}` : `${totalSets} × ${durLabel}`;
-    const cadenceTag = !repMode
-      ? (v.breathCue ? ' • 4–6 breath' : v.subPhases ? ' • live intervals' : v.cadenceSec ? ` • ${v.cadenceSec}s cue` : v.pacerBpm ? ` • ${v.pacerBpm} BPM` : '')
+    const volLabel = targetReps ? `${totalSets} × ${durLabel} · ~${targetReps}` : `${totalSets} × ${durLabel}`;
+    const cadenceTag = !targetReps
+      ? (v.breathCue ? ' • 4–6 breath' : v.subPhases ? ' • live intervals' : v.pacerBpm ? ` • ${v.pacerBpm} BPM` : '')
       : '';
 
     const gearPill = v.gearTag
       ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-stone-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300">${App.escapeHtml(v.gearTag)}</span>`
       : '';
-    const swapPill = v.manualSwapped
-      ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30">Alt Move</span>`
-      : v.swappedForWrist
-        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">Wrist-Safe Swap</span>`
+    const swapPill = v.mode === 'bed'
+      ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">🛏️ In Bed</span>`
+      : v.manualSwapped
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30">Alt Move</span>`
         : v.swappedForGear
           ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Gear Swap</span>`
           : '';
@@ -951,24 +1143,21 @@ App.renderExercises = function () {
       ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">Finisher</span>`
       : '';
 
-    // Primary action button opens the full-screen Player for JUST this one exercise immediately (no scrolling!)
-    const playLabel = repMode ? '▶ Play' : (v.breathCue ? `▶ 🌬️ ${durLabel}` : `▶ Play · ${durLabel}`);
+    // Primary action button opens the full-screen Player for JUST this one exercise immediately
+    const playLabel = v.breathCue ? `▶ 🌬️ ${durLabel}` : `▶ Play · ${durLabel}`;
     let primaryBtn = `<button onclick="App.openGuidedWorkout('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm" title="Start just this exercise in full-screen player">${playLabel}</button>`;
     let extraLogBtn = '';
     if (v.tool === 'tapLab' && App.isPrivateVisible()) {
       primaryBtn = `<button onclick="App.openTapLabModal('${ex.id}', ${targetSec}, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white transition shadow-sm">⚡ ${durLabel} Lab</button>`;
     } else if (v.tool === 'pacer') {
       primaryBtn = `<button onclick="App.openPerfLabModal('rhythm', '${ex.id}', ${targetSec}, ${v.pacerBpm || 120}, ${!!v.pacerRamp}, null, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm">🎵 ${durLabel} Pacer</button>`;
-    } else if (v.tool === 'hold') {
-      extraLogBtn = `<button onclick="App.openPerfLabModal('hold', '${ex.id}', ${targetSec}, null, false, null, '${day}')" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition">🏆 PR</button>`;
-    } else if (v.tool === 'cardio') {
-      const cType = v.cardioType || 'treadmill';
-      const icon = cType === 'boxing' ? '🥊' : cType.startsWith('cycle') ? '🚴' : '🏃';
-      extraLogBtn = `<button onclick="App.openPerfLabModal('cardio', '${ex.id}', ${targetSec}, null, false, '${cType}', '${day}')" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition">${icon} Log</button>`;
+    } else if (v.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(v.cardioType)) {
+      const icon = v.cardioType === 'boxing' ? '🥊' : v.cardioType === 'treadmill' ? '🏃' : '🚴';
+      extraLogBtn = `<button onclick="App.openQuickScoreModal('${ex.id}', '${day}')" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition">${icon} Score</button>`;
     }
 
     const swapBtn = v.canSwap
-      ? `<button onclick="App.swapExerciseVariant('${ex.id}')" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Swap to another compatible move">↻ Swap</button>`
+      ? `<button onclick="App.openSwapModal('${ex.id}')" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Swap to another out-of-bed or in-bed move">↻ Swap</button>`
       : '';
 
     const setPills = setsArr.map((checked, idx) => {
@@ -1070,8 +1259,15 @@ App.renderNotes = function () {
 App._noteSavedTimer = null;
 App.handleNoteInput = function () {
   const val = document.getElementById('trainingNotesTextarea').value;
-  if (App.state.noteScope === 'daily') App.state.dailyNotes[App.state.activeDay] = val;
-  else App.state.weeklyNote = val;
+  if (App.state.noteScope === 'daily') {
+    App.state.dailyNotes[App.state.activeDay] = val;
+    if (!App.state.noteHistory) App.state.noteHistory = {};
+    const isoForDay = App.getIsoDateForDay(App.state.activeDay);
+    if (val.trim()) App.state.noteHistory[isoForDay] = val;
+    else delete App.state.noteHistory[isoForDay];
+  } else {
+    App.state.weeklyNote = val;
+  }
   App.saveState();
   const badge = document.getElementById('noteSavedStatus');
   if (badge) {
@@ -1085,35 +1281,95 @@ App.handleNoteInput = function () {
   }
 };
 
-// Reset, Archive & History (with Undo support!)
-App._pendingResetType = 'day';
-App.openResetModal = function (type) {
-  App._pendingResetType = type;
-  document.getElementById('confirmModalTitle').textContent = type === 'day' ? `Reset ${App.state.activeDay}?` : 'Reset Entire Week?';
-  document.getElementById('confirmModalDesc').textContent = type === 'day'
-    ? `Clear all set checkmarks for ${App.state.activeDay}?`
-    : 'Clear all set checkmarks across Monday–Sunday?';
-  App.openModal('confirmModal');
+// ---------------- UNIFIED CLEAR HISTORY (Today / This Week / All History + 2-Step Confirmation) ----------------
+App._pendingClearScope = null;
+
+App.openClearHistoryModal = function () {
+  App._pendingClearScope = null;
+  document.getElementById('clearHistoryChoices')?.classList.remove('hidden');
+  document.getElementById('clearHistoryConfirmBox')?.classList.add('hidden');
+  App.openModal('clearHistoryModal');
 };
 
-App.executeConfirmedReset = function () {
-  const prevSets = JSON.parse(JSON.stringify(App.state.completedSets));
-  const label = App._pendingResetType === 'day' ? `${App.state.activeDay} checkmarks cleared` : 'Week checkmarks cleared';
-  if (App._pendingResetType === 'day') {
-    const prefix = `${App.state.activeDay}:`;
-    Object.keys(App.state.completedSets).forEach(k => {
-      if (k.startsWith(prefix)) delete App.state.completedSets[k];
-    });
-  } else {
+App.selectClearHistoryScope = function (scope) {
+  App._pendingClearScope = scope;
+  const msgs = {
+    today: `Are you sure? This will clear today's (${App.getTodayDayName()}) checkmarks, heatmap, effort rating, water, and today's logs — and update your cloud backup.`,
+    week: 'Are you sure? This will clear Mon–Sun checkmarks, swaps, and all logs from this week — and update your cloud backup.',
+    all: 'Are you sure? This will clear ALL workout history, heatmap, scores, water logs, and streak (your Settings, Gear, Reminders & GitHub Gist stay connected).'
+  };
+  const desc = document.getElementById('clearHistoryConfirmDesc');
+  if (desc) desc.textContent = msgs[scope] || 'Are you sure?';
+  document.getElementById('clearHistoryChoices')?.classList.add('hidden');
+  document.getElementById('clearHistoryConfirmBox')?.classList.remove('hidden');
+};
+
+App.cancelClearHistoryConfirm = function () {
+  App._pendingClearScope = null;
+  document.getElementById('clearHistoryChoices')?.classList.remove('hidden');
+  document.getElementById('clearHistoryConfirmBox')?.classList.add('hidden');
+};
+
+App.executeClearHistory = function () {
+  const scope = App._pendingClearScope;
+  if (!scope) return;
+  const prevStateJson = JSON.stringify(App.state);
+  const todayIso = App.getIsoDate();
+  const todayStr = new Date().toLocaleDateString();
+  const todayDay = App.getTodayDayName();
+  const weekStartIso = App.state.weekStartDate || App.getCurrentWeekStartIso();
+
+  let toastMsg = 'History cleared';
+  if (scope === 'today') {
+    toastMsg = `Cleared today's (${todayDay}) logs`;
+    const prefix = `${todayDay}:`;
+    Object.keys(App.state.completedSets || {}).forEach(k => { if (k.startsWith(prefix)) delete App.state.completedSets[k]; });
+    if (App.state.activityDates) delete App.state.activityDates[todayIso];
+    if (App.state.waterLogs) delete App.state.waterLogs[todayIso];
+    App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date !== todayIso);
+    App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate !== todayIso && s.date !== todayStr);
+    App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => c && c.isoDate !== todayIso && c.date !== todayStr);
+  } else if (scope === 'week') {
+    toastMsg = 'Cleared this week’s logs';
     App.state.completedSets = {};
+    App.state.dayVariantSwaps = {};
+    Object.keys(App.state.activityDates || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.activityDates[iso]; });
+    Object.keys(App.state.waterLogs || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogs[iso]; });
+    App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date < weekStartIso);
+    App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate && s.isoDate < weekStartIso);
+    App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => c && c.isoDate && c.isoDate < weekStartIso);
+  } else if (scope === 'all') {
+    toastMsg = 'All workout history cleared';
+    App.state.completedSets = {};
+    App.state.dayVariantSwaps = {};
+    App.state.activityDates = {};
+    App.state.waterLogs = {};
+    App.state.setHistory = [];
+    App.state.sessionLogs = [];
+    App.state.cardioLogs = [];
+    App.state.holdPrs = [];
+    App.state.tapHistory = [];
+    App.state.history = [];
+    App.state.streak = 0;
+    App.state.lastPerformance = {};
+    App.state.dailyNotes = {};
+    App.state.noteHistory = {};
+    App.state.weeklyNote = '';
   }
+
   App.saveState();
-  App.closeModal('confirmModal');
+  if (App.pushGistSyncNow && App.hasCloudSync()) App.pushGistSyncNow(true);
+  if (App.syncNativeReminders) App.syncNativeReminders(false);
+  App.closeModal('clearHistoryModal');
   App.renderAll();
-  App.showToast(label, () => {
-    App.state.completedSets = prevSets;
-    App.saveState();
-    App.renderAll();
+  App.showToast(toastMsg, () => {
+    try {
+      App.state = App.sanitizeImportedState(JSON.parse(prevStateJson));
+      App.saveState();
+      if (App.pushGistSyncNow && App.hasCloudSync()) App.pushGistSyncNow(true);
+      if (App.syncNativeReminders) App.syncNativeReminders(false);
+      App.renderAll();
+    } catch (e) {}
   });
 };
 
@@ -1137,12 +1393,16 @@ App.confirmArchiveWeek = function () {
   App.state.streak++;
   App.state.history.unshift({
     date: new Date().toLocaleDateString(),
+    isoDate: App.getIsoDate(),
     activeDays: activeCount,
     level: App.state.level,
     preset: App.getEffectivePreset().name,
-    note: document.getElementById('archiveSummaryNote').value.trim()
+    note: document.getElementById('archiveSummaryNote').value.trim() || App.state.weeklyNote || ''
   });
-  if (document.getElementById('archiveResetCheck').checked) App.state.completedSets = {};
+  if (document.getElementById('archiveResetCheck').checked) {
+    App.state.completedSets = {};
+    App.state.dayVariantSwaps = {};
+  }
   App.state.weekStartDate = App.getCurrentWeekStartIso();
   document.getElementById('archiveSummaryNote').value = '';
   if (!App.hasCloudSync()) {
@@ -1219,7 +1479,7 @@ App.closeTopOpenOverlay = function () {
     App.cancelPasscodePrompt();
     return true;
   }
-  const simpleModals = ['confirmModal', 'quickBoostModal', 'archiveModal', 'historyModal', 'gearModal', 'addCustomExModal', 'syncModal'];
+  const simpleModals = ['clearHistoryModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'archiveModal', 'historyModal', 'gearModal', 'addCustomExModal', 'syncModal'];
   for (const id of simpleModals) {
     if (!document.getElementById(id)?.classList.contains('hidden')) {
       App.closeModal(id);
@@ -1288,14 +1548,38 @@ App.forceAppRefresh = async function () {
 
 App._lastActiveIsoDate = '';
 
-// Auto-switch to Today whenever the app is resumed on a new calendar day
+// Daily rollover: auto-reset Low Energy -> Fresh & clear In-Bed swaps each new morning (keeps all logs intact!)
+App.performNewDayRolloverIfNeeded = function () {
+  const todayIso = App.getIsoDate();
+  if (App.state.lastActiveDate !== todayIso) {
+    App.state.lastActiveDate = todayIso;
+    App.state.readiness = 'fresh';
+    // Clear any in-bed swaps so every new day opens on normal Out-of-Bed workouts
+    if (App.state.dayVariantSwaps && typeof App.state.dayVariantSwaps === 'object') {
+      Object.entries({ ...App.state.dayVariantSwaps }).forEach(([key, swapIdx]) => {
+        const [d, exId] = key.split(':');
+        const ex = d && exId ? App.getDayExercises(d, true).find(e => e.id === exId) : null;
+        if (ex) {
+          const compat = App.getCompatibleVariants(ex);
+          const v = compat[swapIdx % compat.length];
+          if (v && v.mode === 'bed') delete App.state.dayVariantSwaps[key];
+        }
+      });
+    }
+    try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state)); } catch (e) {}
+  }
+  App._lastActiveIsoDate = todayIso;
+  App.state.activeDay = App.getTodayDayName();
+  if (App.state.readiness === 'tight') App.state.readiness = 'fresh';
+};
+
+// Auto-switch to Today & run daily resets whenever the app is resumed on a new calendar day
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     const todayIso = App.getIsoDate();
     if (App._lastActiveIsoDate && todayIso !== App._lastActiveIsoDate) {
-      App._lastActiveIsoDate = todayIso;
+      App.performNewDayRolloverIfNeeded();
       App.syncWeekStartIfClean();
-      App.state.activeDay = App.getTodayDayName();
       App.renderAll();
       if (App.syncNativeReminders) App.syncNativeReminders(false);
     }
@@ -1308,10 +1592,7 @@ App.init = function () {
   if (App.initNativeAndroid) App.initNativeAndroid();
   App.renderVersionBadge();
   App.syncWeekStartIfClean();
-  // Always open on Today's day (and normalize any legacy 'tight' state to 'fresh')
-  App._lastActiveIsoDate = App.getIsoDate();
-  App.state.activeDay = App.getTodayDayName();
-  if (App.state.readiness === 'tight') App.state.readiness = 'fresh';
+  App.performNewDayRolloverIfNeeded();
   App.applyTheme();
   App.syncAudioControlsUI();
   App.renderAll();

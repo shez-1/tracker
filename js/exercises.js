@@ -1452,20 +1452,17 @@ App.formatCue = function (text) {
     .replace(/\b6 kg\b/g, `${kb} kg`);
 };
 
-// Return all variants compatible with current Location Mode, Readiness, and enabled Equipment
+// Return all compatible variants: Out of Bed (enabled gear) first, then In Bed alternatives
 App.getCompatibleVariants = function (ex) {
   const s = App.state;
   const variants = ex.variants || [];
-  if (s.mode === 'bed') {
-    const bedVariants = variants.filter(v => v.mode === 'bed');
-    return bedVariants.length ? bedVariants : [variants[variants.length - 1]];
-  }
-  const isTight = s.readiness === 'tight';
   const fullVariants = variants.filter(v => v.mode === 'full');
+  const bedVariants = variants.filter(v => v.mode === 'bed');
   const hasGear = (v) => (v.requires || []).every(req => s.equipment && s.equipment[req] !== false);
-  const compatible = fullVariants.filter(v => hasGear(v) && !(isTight && v.highWristImpact));
-  if (compatible.length) return compatible;
-  return [fullVariants[fullVariants.length - 1] || variants[0]];
+  const compatFull = fullVariants.filter(v => hasGear(v));
+  const outOfBed = compatFull.length ? compatFull : (fullVariants.length ? [fullVariants[fullVariants.length - 1]] : []);
+  const combined = [...outOfBed, ...bedVariants];
+  return combined.length ? combined : [variants[0]].filter(Boolean);
 };
 
 // Resolve concrete sub-phase intervals for an exercise given its total duration
@@ -1494,7 +1491,7 @@ App.resolveSubPhases = function (v, totalSec) {
   return out;
 };
 
-// Pick the active variant (respecting Location Mode, Readiness, Equipment, quick swap, and user overrides)
+// Pick the active variant (respecting enabled Equipment, per-exercise Out-of-Bed / In-Bed swap, and overrides)
 App.resolveVariant = function (ex, day = null) {
   const s = App.state;
   const targetDay = day || s.activeDay;
@@ -1504,8 +1501,6 @@ App.resolveVariant = function (ex, day = null) {
   const swapIdx = (s.dayVariantSwaps && Number.isInteger(s.dayVariantSwaps[swapKey])) ? s.dayVariantSwaps[swapKey] : 0;
   const chosen = compatible[swapIdx % compatible.length] || compatible[0];
 
-  const isBed = s.mode === 'bed';
-  const isTight = s.readiness === 'tight';
   const fullVariants = variants.filter(v => v.mode === 'full');
   const firstFull = fullVariants[0];
   const hasGear = (v) => (v.requires || []).every(req => s.equipment && s.equipment[req] !== false);
@@ -1516,8 +1511,8 @@ App.resolveVariant = function (ex, day = null) {
     name: App.formatCue((ov && ov.name) || chosen.name),
     gearTag: App.formatCue(chosen.gearTag || ''),
     personalNote: (ov && ov.note) || '',
-    swappedForWrist: !isBed && !!(isTight && firstFull && hasGear(firstFull) && firstFull.highWristImpact && chosen !== firstFull),
-    swappedForGear: !isBed && !!(firstFull && !hasGear(firstFull) && chosen !== firstFull),
+    swappedForWrist: false,
+    swappedForGear: chosen.mode !== 'bed' && !!(firstFull && !hasGear(firstFull) && chosen !== firstFull),
     canSwap: compatible.length > 1,
     manualSwapped: (swapIdx % compatible.length) !== 0
   };

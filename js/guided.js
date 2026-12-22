@@ -4,7 +4,7 @@ window.App = window.App || {};
 App.guided = {
   day: 'Mon', singleExName: '', queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0,
   paused: false, halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
-  lastSubIdx: -1, iv: null, beatIv: null, bpm: 120, beatLeft: true,
+  lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: 120, beatLeft: true,
   completed: false, tapCount: 0, tapSplits: [], lastCardioStep: null
 };
 App.guidedGlide = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0 };
@@ -61,9 +61,10 @@ App.openGuidedWorkout = function (onlyExId = null) {
     const totalSets = App.getTargetSets(ex, day);
     const sec = App.getTargetSec(ex, day);
     const reps = App.getTargetReps(ex, day);
-    const isRepMode = App.isRepModeFor(ex, day);
+    const repCount = App.getRepTargetCount ? App.getRepTargetCount(ex, day) : 0;
+    const repPaceSec = repCount > 0 ? Math.max(2.5, sec / repCount) : 0;
     const arr = App.getSetArray(day, ex.id, totalSets);
-    const subPhases = isRepMode ? [] : App.resolveSubPhases(v, sec);
+    const subPhases = App.resolveSubPhases(v, sec);
     // When launching a single exercise that's already ticked, allow running all its sets fresh
     const includeAllSets = !!onlyExId && arr.every(Boolean);
 
@@ -73,7 +74,7 @@ App.openGuidedWorkout = function (onlyExId = null) {
           day, exId: ex.id, isWarmup: false,
           isPrivate: App.isExercisePrivate(ex.id, day) || v.tool === 'tapLab',
           name: v.name, cue: App.formatCue(v.cue), gearTag: v.gearTag || '',
-          setNum: s + 1, totalSets, sec, reps, isRepMode,
+          setNum: s + 1, totalSets, sec, reps, repCount, repPaceSec,
           tool: v.tool || 'timer', cardioType: v.cardioType || 'treadmill',
           cadenceSec: v.cadenceSec || 0, breathCue: !!v.breathCue,
           handLead: App.getHandLeadLabel(ex, s), pacerBpm: v.pacerBpm || 120,
@@ -87,18 +88,18 @@ App.openGuidedWorkout = function (onlyExId = null) {
     App.guided = {
       day, singleExName, queue: [], idx: 0, phase: 'DONE', rem: 0, elapsed: 0, paused: false,
       halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
-      lastSubIdx: -1, iv: null, beatIv: null, bpm: 120, beatLeft: true, completed: true, tapCount: 0, tapSplits: [], lastCardioStep: null
+      lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: 120, beatLeft: true, completed: true, tapCount: 0, tapSplits: [], lastCardioStep: null
     };
     App.openModal('guidedModal');
     App.renderGuidedCompleteUI();
     return;
   }
 
-  const lastCardioStep = queue.find(s => s.tool === 'cardio') || null;
+  const lastCardioStep = queue.find(s => s.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(s.cardioType)) || null;
   App.guided = {
     day, singleExName, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
     halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
-    lastSubIdx: -1, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [], lastCardioStep
+    lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [], lastCardioStep
   };
   document.getElementById('guidedPauseBtn')?.classList.remove('hidden');
   App.openModal('guidedModal');
@@ -120,8 +121,9 @@ App.startQuickBoost = function (finId) {
   const totalSets = App.getTargetSets(ex, day);
   const sec = App.getTargetSec(ex, day);
   const reps = App.getTargetReps(ex, day);
-  const isRepMode = App.isRepModeFor(ex, day);
-  const subPhases = isRepMode ? [] : App.resolveSubPhases(v, sec);
+  const repCount = App.getRepTargetCount ? App.getRepTargetCount(ex, day) : 0;
+  const repPaceSec = repCount > 0 ? Math.max(2.5, sec / repCount) : 0;
+  const subPhases = App.resolveSubPhases(v, sec);
   const queue = [];
 
   for (let s = 0; s < totalSets; s++) {
@@ -129,7 +131,7 @@ App.startQuickBoost = function (finId) {
       day, exId: null, isWarmup: false, isBoost: true,
       isPrivate: finId === 'dexterity' || v.tool === 'tapLab',
       name: v.name, cue: App.formatCue(v.cue), gearTag: v.gearTag || '',
-      setNum: s + 1, totalSets, sec, reps, isRepMode,
+      setNum: s + 1, totalSets, sec, reps, repCount, repPaceSec,
       tool: v.tool || 'timer', cardioType: v.cardioType || 'treadmill',
       cadenceSec: v.cadenceSec || 0, breathCue: !!v.breathCue,
       handLead: App.getHandLeadLabel(ex, s), pacerBpm: v.pacerBpm || 120,
@@ -137,11 +139,11 @@ App.startQuickBoost = function (finId) {
     });
   }
 
-  const lastCardioStep = queue.find(s => s.tool === 'cardio') || null;
+  const lastCardioStep = queue.find(s => s.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(s.cardioType)) || null;
   App.guided = {
     day, singleExName: v.name, isBoost: true, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
     halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
-    lastSubIdx: -1, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [], lastCardioStep
+    lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [], lastCardioStep
   };
   document.getElementById('guidedPauseBtn')?.classList.remove('hidden');
   App.openModal('guidedModal');
@@ -151,19 +153,50 @@ App.startQuickBoost = function (finId) {
 App.configureGuidedCardioBox = function (step) {
   if (!step) return;
   const title = document.getElementById('guidedCardioTitle');
+  const extraInput = document.getElementById('guidedCardioExtra');
   const metricInput = document.getElementById('guidedCardioMetric');
+  const selectInput = document.getElementById('guidedCardioSelect');
+  const saveBtn = document.getElementById('guidedCardioSaveBtn');
+  if (saveBtn) { saveBtn.textContent = 'Save'; saveBtn.disabled = false; }
+
   if (step.cardioType === 'boxing') {
-    if (title) title.textContent = '🥊 Quick Music Boxing Log';
-    if (metricInput) metricInput.placeholder = 'Hit Score (e.g. 240)';
+    if (title) title.textContent = '🥊 Save Boxing Score (optional)';
+    if (extraInput) {
+      extraInput.classList.remove('hidden');
+      extraInput.type = 'text';
+      extraInput.placeholder = 'Mode';
+      extraInput.value = App.state.lastBoxingMode || '';
+    }
+    if (metricInput) {
+      metricInput.classList.remove('hidden');
+      metricInput.type = 'number';
+      metricInput.placeholder = 'Hit Score (e.g. 240)';
+      metricInput.value = '';
+    }
+    if (selectInput) selectInput.classList.add('hidden');
   } else if (step.cardioType === 'treadmill') {
-    if (title) title.textContent = '🏃 Quick Treadmill Log';
-    if (metricInput) metricInput.placeholder = `Speed (${App.state.treadmill.unit})`;
-  } else if (step.cardioType === 'step') {
-    if (title) title.textContent = '🪜 Quick Step Cardio Log';
-    if (metricInput) metricInput.placeholder = 'Pace / Note';
+    if (title) title.textContent = `🏃 Save Treadmill (${App.state.treadmill.unit} & Incline)`;
+    if (extraInput) {
+      extraInput.classList.remove('hidden');
+      extraInput.type = 'number';
+      extraInput.placeholder = 'Incline';
+      extraInput.value = App.state.treadmill.inclineLevel;
+    }
+    if (metricInput) {
+      metricInput.classList.remove('hidden');
+      metricInput.type = 'number';
+      metricInput.placeholder = `Speed (${App.state.treadmill.unit})`;
+      metricInput.value = App.state.treadmill.inclineWalkSpeed;
+    }
+    if (selectInput) selectInput.classList.add('hidden');
   } else {
-    if (title) title.textContent = '🚴 Quick Mini-Cycle Log';
-    if (metricInput) metricInput.placeholder = 'Tension (Light / Med / Firm)';
+    if (title) title.textContent = '🚴 Save Mini-Cycle Tension (optional)';
+    if (extraInput) extraInput.classList.add('hidden');
+    if (metricInput) metricInput.classList.add('hidden');
+    if (selectInput) {
+      selectInput.classList.remove('hidden');
+      selectInput.value = 'Moderate';
+    }
   }
 };
 
@@ -203,11 +236,11 @@ App.renderGuidedCompleteUI = function () {
     ? `Nice work! ${remMoves} more move${remMoves === 1 ? '' : 's'} left today whenever you're ready.`
     : 'Awesome consistency — grab some water and enjoy the rest of your day.';
   document.getElementById('guidedTimerDisplay').textContent = 'DONE';
-  ['guidedRepDoneWrap', 'guidedSubPhaseBanner', 'guidedTapEmbed', 'guidedPacerEmbed', 'guidedHoldEmbed', 'guidedNextPreview'].forEach(id => {
+  ['guidedRepCounter', 'guidedSubPhaseBanner', 'guidedTapEmbed', 'guidedPacerEmbed', 'guidedNextPreview'].forEach(id => {
     document.getElementById(id)?.classList.add('hidden');
   });
 
-  // Show Quick Activity Log right on the completion screen for cardio / boxing / cycle / step
+  // Show optional score logger ONLY on the Done! screen for Boxing / Treadmill / Cycle
   const cardioEmbed = document.getElementById('guidedCardioEmbed');
   if (cardioEmbed) {
     if (App.guided.lastCardioStep) {
@@ -233,6 +266,7 @@ App.prepGuidedStep = function (withReadyBuffer = true) {
   App.guided.thirtySecDone = false;
   App.guided.tenSecDone = false;
   App.guided.lastSubIdx = -1;
+  App.guided.lastRepBeat = 1;
   App.guided.bpm = step.pacerBpm;
   App.guided.tapCount = 0;
   App.guided.tapSplits = Array(Math.ceil(step.sec / 4)).fill(0);
@@ -240,20 +274,14 @@ App.prepGuidedStep = function (withReadyBuffer = true) {
 
   const glideEl = document.getElementById('guidedGlideMetrics');
   if (glideEl) glideEl.textContent = '0 BPM • Width: — • 0 glides';
-  const holdBtn = document.getElementById('guidedSaveHoldBtn');
-  if (holdBtn) { holdBtn.textContent = '🏆 Save Hold PR'; holdBtn.disabled = false; }
-  const cBtn = document.getElementById('guidedCardioSaveBtn');
-  if (cBtn) { cBtn.textContent = 'Save Log'; cBtn.disabled = false; }
-  const cMetric = document.getElementById('guidedCardioMetric');
-  if (cMetric) cMetric.value = '';
 
   if (withReadyBuffer) {
     App.guided.phase = 'READY';
     App.guided.rem = 3;
     App.speak(`Get ready. ${step.name}`);
   } else {
-    App.guided.phase = step.isRepMode ? 'REPS' : 'WORK';
-    App.guided.rem = step.isRepMode ? 0 : step.sec;
+    App.guided.phase = 'WORK';
+    App.guided.rem = step.sec;
     App.announceGuidedStepStart(step);
   }
   App.guided.elapsed = 0;
@@ -263,7 +291,7 @@ App.prepGuidedStep = function (withReadyBuffer = true) {
 
 App.announceGuidedStepStart = function (step) {
   if (!step) return;
-  const targetText = step.isRepMode ? step.reps : App.formatShortDur(step.sec);
+  const targetText = App.formatShortDur(step.sec);
   const lead = step.handLead ? `, ${step.handLead}` : '';
   if (step.subPhases && step.subPhases.length) {
     App.guided.lastSubIdx = 0;
@@ -279,8 +307,8 @@ App.beginGuidedWorkNow = function () {
   if (step.cardioType === 'boxing') App.playBell();
   else App.playPing();
   App.guided.paused = false;
-  App.guided.phase = step.isRepMode ? 'REPS' : 'WORK';
-  App.guided.rem = step.isRepMode ? 0 : step.sec;
+  App.guided.phase = 'WORK';
+  App.guided.rem = step.sec;
   App.guided.elapsed = 0;
   App.guided.halfwayDone = false;
   App.guided.twoMinDone = false;
@@ -288,27 +316,8 @@ App.beginGuidedWorkNow = function () {
   App.guided.thirtySecDone = false;
   App.guided.tenSecDone = false;
   App.guided.lastSubIdx = -1;
+  App.guided.lastRepBeat = 1;
   App.announceGuidedStepStart(step);
-  App.renderGuidedUI();
-  App.resumeGuidedTimers();
-};
-
-App.completeGuidedRepSet = function () {
-  const step = App.guided.queue[App.guided.idx];
-  if (!step || App.guided.phase !== 'REPS') return;
-  App.stopGuidedIntervals();
-  App.playChime();
-  if (step.exId) App.markNextIncompleteSet(step.exId, step.day);
-  if (App.guided.idx >= App.guided.queue.length - 1) {
-    App.renderGuidedCompleteUI();
-    return;
-  }
-  const restDur = App.getRestDuration();
-  App.guided.paused = false;
-  App.guided.phase = 'REST';
-  App.guided.rem = restDur;
-  App.guided.elapsed = 0;
-  App.speak(`Set done. Rest ${restDur} seconds`);
   App.renderGuidedUI();
   App.resumeGuidedTimers();
 };
@@ -374,6 +383,12 @@ App.resumeGuidedTimers = function () {
           App.speak(msg);
           App.sendBgNotification('Halfway There!', `${step.name} • ${msg}`);
           spokeThisTick = true;
+        } else if (step.repCount > 0 && step.repPaceSec > 0 && App.guided.rem > 0) {
+          const curRep = Math.min(step.repCount, Math.floor(App.guided.elapsed / step.repPaceSec) + 1);
+          if (curRep > App.guided.lastRepBeat) {
+            App.guided.lastRepBeat = curRep;
+            App.playTone(620, 0.055, 'sine', 0.45);
+          }
         } else if (step.cadenceSec > 0 && App.guided.elapsed > 0 && App.guided.rem > 0 &&
           Math.floor(App.guided.elapsed / step.cadenceSec) > Math.floor((App.guided.elapsed - wholeSec) / step.cadenceSec)) {
           App.playPing();
@@ -427,7 +442,18 @@ App.resumeGuidedTimers = function () {
           const stats = App.recordTapBenchmark('Both Hands', step.sec, App.guided.tapCount, App.guided.tapSplits);
           if (step.exId) App.recordLastPerformance(step.exId, `${App.guided.tapCount} taps (${stats.tps}/s)`);
         }
-        if (step.exId) App.markNextIncompleteSet(step.exId, step.day);
+        if (step.tool === 'hold' && step.sec >= 10) {
+          App.state.holdPrs.unshift({
+            date: new Date().toLocaleDateString(),
+            isoDate: App.getIsoDate(),
+            time: App.getTimeHHMM(),
+            name: step.name,
+            sec: step.sec
+          });
+          App.state.holdPrs = App.state.holdPrs.slice(0, 500);
+          if (step.exId) App.recordLastPerformance(step.exId, `${step.sec}s hold`);
+        }
+        if (step.exId) App.markNextIncompleteSet(step.exId, step.day, 'player');
         if (App.guided.beatIv) { clearInterval(App.guided.beatIv); App.guided.beatIv = null; }
         if (App.guided.idx >= App.guided.queue.length - 1) { App.renderGuidedCompleteUI(); return; }
 
@@ -504,46 +530,35 @@ App.registerGuidedTap = function (side, skipGuard = false) {
   App.renderGuidedUI();
 };
 
-App.saveGuidedHoldPr = function () {
-  const step = App.guided.queue[App.guided.idx];
-  if (!step) return;
-  App.state.holdPrs.unshift({ date: new Date().toLocaleDateString(), name: step.name, sec: step.sec });
-  App.state.holdPrs = App.state.holdPrs.slice(0, 15);
-  if (step.exId) App.recordLastPerformance(step.exId, `${step.sec}s Hold PR`);
-  App.recordActivityToday(1);
-  App.saveState();
-  const btn = document.getElementById('guidedSaveHoldBtn');
-  if (btn) { btn.textContent = '✓ Saved PR'; btn.disabled = true; }
-  App.playPing();
-};
-
 App.saveGuidedCardio = function () {
-  const step = App.guided.queue[App.guided.idx] || App.guided.lastCardioStep;
+  const step = App.guided.lastCardioStep || App.guided.queue[App.guided.idx];
   if (!step) return;
   const entry = {
     date: new Date().toLocaleDateString(),
+    isoDate: App.getIsoDate(),
+    time: App.getTimeHHMM(),
     type: step.cardioType || 'treadmill',
-    min: Math.max(1, Math.round(step.sec / 60)),
-    avgHr: '—',
-    peakHr: '—',
-    azm: '—'
+    min: Math.max(1, Math.round((step.sec * (step.totalSets || 1)) / 60))
   };
   let summary = `${entry.min}m`;
   if (entry.type === 'boxing') {
-    entry.hits = document.getElementById('guidedCardioMetric')?.value || '—';
-    summary = entry.hits !== '—' ? `${entry.hits} hits` : `${entry.min}m Boxing`;
+    const modeVal = (document.getElementById('guidedCardioExtra')?.value || '').trim();
+    const hitsVal = (document.getElementById('guidedCardioMetric')?.value || '').trim();
+    entry.level = modeVal || '—';
+    entry.hits = hitsVal || '—';
+    if (modeVal) App.state.lastBoxingMode = modeVal;
+    summary = [modeVal, hitsVal ? `${hitsVal} hits` : ''].filter(Boolean).join(' • ') || `${entry.min}m Boxing`;
   } else if (entry.type === 'treadmill') {
     entry.speed = document.getElementById('guidedCardioMetric')?.value || App.state.treadmill.inclineWalkSpeed;
-    entry.incline = App.state.treadmill.inclineLevel;
+    entry.incline = document.getElementById('guidedCardioExtra')?.value || App.state.treadmill.inclineLevel;
     summary = `Spd ${entry.speed} • Inc ${entry.incline}`;
   } else {
-    entry.resistance = document.getElementById('guidedCardioMetric')?.value || 'Moderate';
+    entry.resistance = document.getElementById('guidedCardioSelect')?.value || 'Moderate';
     summary = `${entry.min}m (${entry.resistance})`;
   }
   App.state.cardioLogs.unshift(entry);
-  App.state.cardioLogs = App.state.cardioLogs.slice(0, 30);
+  App.state.cardioLogs = App.state.cardioLogs.slice(0, 1000);
   if (step.exId) App.recordLastPerformance(step.exId, summary);
-  App.recordActivityToday(2);
   App.saveState();
   App.renderExercises();
   const btn = document.getElementById('guidedCardioSaveBtn');
@@ -664,12 +679,22 @@ App.renderGuidedUI = function () {
   document.getElementById('guidedExCue').textContent = App.guided.phase === 'REST'
     ? 'Shake out your arms and legs, catch your breath, and get ready for the next set.' : step.cue;
 
-  if (App.guided.phase === 'REPS') {
-    document.getElementById('guidedTimerDisplay').textContent = step.reps || 'Complete Set';
-  } else if (App.guided.phase === 'READY') {
+  if (App.guided.phase === 'READY') {
     document.getElementById('guidedTimerDisplay').textContent = `00:0${App.guided.rem}`;
   } else {
     document.getElementById('guidedTimerDisplay').textContent = App.formatTime(App.guided.rem);
+  }
+
+  // Live hands-free rep counter (synced to gentle pace beeps)
+  const repCounterEl = document.getElementById('guidedRepCounter');
+  if (repCounterEl) {
+    if (App.guided.phase === 'WORK' && step.repCount > 0 && step.repPaceSec > 0) {
+      const curRep = Math.min(step.repCount, Math.floor(App.guided.elapsed / step.repPaceSec) + 1);
+      repCounterEl.textContent = `Rep ${curRep} of ${step.repCount}`;
+      repCounterEl.classList.remove('hidden');
+    } else {
+      repCounterEl.classList.add('hidden');
+    }
   }
 
   // Live sub-phase banner inside Guided Player
@@ -690,13 +715,6 @@ App.renderGuidedUI = function () {
     } else {
       subEl.className = 'hidden';
     }
-  }
-
-  const repWrap = document.getElementById('guidedRepDoneWrap');
-  if (repWrap) {
-    repWrap.classList.toggle('hidden', App.guided.phase !== 'REPS');
-    const elEl = document.getElementById('guidedRepElapsed');
-    if (elEl && App.guided.phase === 'REPS') elEl.textContent = `Set time: ${App.formatTime(App.guided.elapsed)}`;
   }
 
   document.getElementById('guidedPauseBtn').textContent = App.guided.paused ? 'Resume ▶' : 'Pause ⏸';
@@ -732,12 +750,8 @@ App.renderGuidedUI = function () {
   document.getElementById('guidedPacerEmbed').classList.toggle('hidden', !(App.guided.phase === 'WORK' && step.tool === 'pacer'));
   const gPad = document.getElementById('guidedGlidePad');
   if (gPad) gPad.classList.toggle('hidden', !(priv && step.pacerBpm >= 180));
-  document.getElementById('guidedHoldEmbed').classList.toggle('hidden', !(App.guided.phase === 'WORK' && step.tool === 'hold'));
-  document.getElementById('guidedCardioEmbed').classList.toggle('hidden', !(App.guided.phase === 'WORK' && step.tool === 'cardio'));
-
-  if (App.guided.phase === 'WORK' && step.tool === 'cardio') {
-    App.configureGuidedCardioBox(step);
-  }
+  // Never show cardio score box mid-workout — only on Done! screen
+  document.getElementById('guidedCardioEmbed')?.classList.add('hidden');
 
   if (priv && showInteractive && step.tool === 'tapLab') {
     document.getElementById('guidedTapCount').textContent = App.guided.tapCount;
