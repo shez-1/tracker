@@ -1,7 +1,7 @@
 // Core constants, equipment catalog, focus modules, weekly presets, and inline SVG form diagrams
 window.App = window.App || {};
 
-App.APP_VERSION = 'v3.0';
+App.APP_VERSION = 'v3.1';
 App.DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 App.STORAGE_KEY = 'home_fitness_stamina_tracker_v4';
 App.LEGACY_STORAGE_KEY = 'stamina_stability_tracker_v3';
@@ -28,7 +28,7 @@ App.EQUIPMENT = {
   treadmill: { id: 'treadmill', label: 'Treadmill', short: 'Treadmill', icon: '🏃' },
   boxing: { id: 'boxing', label: 'Music Boxing', short: 'Boxing', icon: '🥊' },
   cycle: { id: 'cycle', label: 'Mini Cycle', short: 'Cycle', icon: '🚴' },
-  stepBands: { id: 'stepBands', label: 'Step + Bands', short: 'Step & Bands', icon: '🪜' },
+  stepBands: { id: 'stepBands', label: 'Step Box & Bands', short: 'Step & Bands', icon: '🪜' },
   kettlebell: { id: 'kettlebell', label: '6 kg Kettlebell', short: '6 kg KB', icon: '🏋️' },
   mat: { id: 'mat', label: 'Yoga Mat', short: 'Yoga Mat', icon: '🧘' }
 };
@@ -43,18 +43,6 @@ App.DEFAULT_TREADMILL = {
 
 App.DEFAULT_KB_KG = 6;
 
-App.WARMUP_STEPS = [
-  { id: 'wu-1', name: 'Warmup: Arm Swings & Shoulder Circles', sec: 30, cue: 'Loosen upper back and shoulders smoothly before training.', gearTag: 'Warmup' },
-  { id: 'wu-2', name: 'Warmup: Wrist Circles & Tendon Glides', sec: 30, cue: 'Gentle palm-up/down stretches and smooth finger opens.', gearTag: 'Warmup' },
-  { id: 'wu-3', name: 'Warmup: Hip Circles & Light March', sec: 60, cue: 'Wake up ankles, knees, and hips for strength or cardio.', gearTag: 'Warmup' }
-];
-
-App.BOXING_PRESETS = [
-  { id: 'box-3x2', label: '🥊 3 × 2m (45s rest)', rounds: 3, workSec: 120, restSec: 45 },
-  { id: 'box-4x3', label: '🥊 4 × 3m (60s rest)', rounds: 4, workSec: 180, restSec: 60 },
-  { id: 'box-5x2', label: '🥊 5 × 2m (30s rest)', rounds: 5, workSec: 120, restSec: 30 }
-];
-
 App.FOCUSES = {
   upper: {
     id: 'upper',
@@ -62,7 +50,7 @@ App.FOCUSES = {
     short: 'Upper',
     icon: '💪',
     pillCls: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-    subtitle: 'Balanced push + pull work with step incline push-ups, bands, 6 kg KB & tabletop arm cycling.',
+    subtitle: 'Push, pull & arm stamina with step bands, kettlebell & mini-cycle.',
     pillars: ['upper'],
     heavyMuscles: ['upper']
   },
@@ -72,7 +60,7 @@ App.FOCUSES = {
     short: 'Legs',
     icon: '🦵',
     pillCls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
-    subtitle: 'Lower-body strength, hip drive & ankle stability using your step box and 6 kg kettlebell.',
+    subtitle: 'Leg strength & balance using your step box and kettlebell.',
     pillars: ['legs'],
     heavyMuscles: ['legs']
   },
@@ -82,7 +70,7 @@ App.FOCUSES = {
     short: 'Cardio',
     icon: '❤️',
     pillCls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
-    subtitle: 'Beginner-calibrated aerobic endurance across treadmill, music boxing rounds & mini-cycle.',
+    subtitle: 'Treadmill, wall boxing & mini-cycle stamina.',
     pillars: ['cardio'],
     heavyMuscles: []
   },
@@ -92,7 +80,7 @@ App.FOCUSES = {
     short: 'Core',
     icon: '🎯',
     pillCls: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30',
-    subtitle: 'Anti-extension core strength, posture support & rhythmic hip stability on the mat.',
+    subtitle: 'Abs, back support & posture on your yoga mat.',
     pillars: ['core'],
     heavyMuscles: ['core']
   },
@@ -103,7 +91,7 @@ App.FOCUSES = {
     icon: '⚡',
     privateModule: true,
     pillCls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
-    subtitle: 'Cadence endurance, tempo mobility glides, grip holds & wrist/tendon conditioning.',
+    subtitle: 'Tap speed, tempo glides, grip holds & wrist care.',
     pillars: ['dexterity'],
     heavyMuscles: ['dexterity']
   },
@@ -113,17 +101,17 @@ App.FOCUSES = {
     short: 'Full-Body',
     icon: '🔥',
     pillCls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
-    subtitle: 'Energizing circuit blending boxing/cycle cardio, legs, upper push/pull & core.',
+    subtitle: 'All-in-one mix of boxing, legs, upper body & core.',
     pillars: ['cardio', 'upper', 'legs'],
     heavyMuscles: ['upper', 'legs']
   },
   recovery: {
     id: 'recovery',
-    name: 'Recovery, Posture & Mobility',
+    name: 'Recovery & Mobility',
     short: 'Recovery',
     icon: '🌬️',
     pillCls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
-    subtitle: 'Downshifts your nervous system with 4–6 breathing, posture work & low-tension flush.',
+    subtitle: 'Easy stretching, posture & light cycling to recover.',
     pillars: ['recovery'],
     heavyMuscles: []
   }

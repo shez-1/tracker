@@ -36,17 +36,17 @@
   <script defer src="js/sync.js"></script>
   <script defer src="js/app.js"></script>
 </head>
-<body class="bg-stone-100 dark:bg-[#131514] text-stone-900 dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-sage-500/30 pb-8">
-  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+<body class="bg-stone-100 dark:bg-[#131514] text-stone-900 dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-sage-500/30 pb-6">
+  <div class="max-w-xl mx-auto px-3.5 py-3">
 
-    <!-- SLIM HEADER BAR -->
-    <header class="flex items-center justify-between gap-2 pb-3.5 border-b border-stone-200 dark:border-stone-800/80">
+    <!-- SLIM PHONE HEADER BAR -->
+    <header class="flex items-center justify-between gap-2 pb-3 border-b border-stone-200 dark:border-stone-800/80">
       <div class="flex items-center gap-2 min-w-0">
         <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-sage-500/20 text-sage-600 dark:text-sage-400 shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </span>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-xl font-bold tracking-tight text-stone-900 dark:text-stone-50 truncate">Home Fitness &amp; Stamina</h1>
+          <h1 class="text-base font-bold tracking-tight text-stone-900 dark:text-stone-50 truncate">Home Fitness</h1>
           <div class="flex items-center gap-2 text-[11px] text-stone-500 dark:text-stone-400">
             <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span><strong id="activeDaysCount" class="text-stone-800 dark:text-stone-200">0/7</strong> days</span>
             <span>•</span>
@@ -56,14 +56,11 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="App.openGearModal()" class="hidden sm:flex items-center gap-1 bg-sage-500/15 hover:bg-sage-500/25 border border-sage-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sage-700 dark:text-sage-300 transition" title="Gear & Settings (G)">
-          <span>⚙️ Gear</span>
+        <button onclick="App.openPerfLabModal('cardio')" class="flex items-center gap-1 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-300 transition" title="Progress &amp; Activity Log">
+          <span>📊</span><span>Log</span>
         </button>
-        <button onclick="App.openPerfLabModal('cardio')" class="flex items-center gap-1 bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-300 transition" title="Progress &amp; Session Logger (P)">
-          <span>📊</span><span class="hidden sm:inline">Progress</span>
-        </button>
-        <button id="headerReflexLabBtn" onclick="App.openTapLabModal()" class="hidden flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-amber-800 dark:text-amber-300 transition" title="Reflex Tap Lab (T)">
-          <span>⚡ Reflex</span>
+        <button id="headerReflexLabBtn" onclick="App.openTapLabModal()" class="hidden flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-amber-800 dark:text-amber-300 transition" title="Reflex Tap Lab">
+          <span>⚡</span>
         </button>
         <button id="headerLockPrivateBtn" onclick="App.handleLockNow()" class="hidden flex items-center bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition" title="Lock private module">
           <span>🔒</span>
@@ -71,21 +68,20 @@
 
         <!-- Clean ⋯ Overflow Menu -->
         <div class="relative">
-          <button onclick="App.toggleDropdown(event, 'headerMoreMenu')" class="flex items-center gap-1.5 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="More menu">
+          <button onclick="App.toggleDropdown(event, 'headerMoreMenu')" class="flex items-center gap-1.5 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Menu">
             <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            <span id="syncStatusLabel" class="hidden sm:inline">Menu</span>
+            <span id="syncStatusLabel" class="hidden">Menu</span>
             <span>⋯</span>
           </button>
           <div id="headerMoreMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-48 rounded-xl bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 shadow-xl py-1.5 z-40 text-xs">
             <button onclick="App.openGearModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 font-semibold"><span>⚙️</span><span>Gear &amp; Settings</span></button>
-            <button onclick="App.openModal('prepModal')" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🙌</span><span>2-Min Warmup Prep</span></button>
+            <button onclick="App.openModal('prepModal')" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🙌</span><span>Quick Stretch &amp; Warmup</span></button>
             <button onclick="App.openPerfLabModal('progress')" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>📊</span><span>Progress &amp; Heatmap</span></button>
             <button onclick="App.openHistoryModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-between">
               <span class="flex items-center gap-2"><span>📅</span><span>Weekly History</span></span>
               <span id="archivedWeeksBadge" class="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-[10px] font-bold">0</span>
             </button>
             <button onclick="App.openSyncModal()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>☁️</span><span>Sync &amp; Backup</span></button>
-            <button onclick="App.openModal('shortcutsModal')" class="hidden sm:flex w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 items-center gap-2"><span>⌨️</span><span>Keyboard Shortcuts</span></button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <button onclick="App.toggleTheme(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🌓</span><span id="themeLabel">Switch to Light Mode</span></button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
@@ -197,10 +193,10 @@
       </div>
     </section>
 
-    <!-- MAIN TWO-COLUMN WORKSPACE -->
-    <main class="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-      <!-- LEFT COLUMN: DAILY EXERCISES -->
-      <section class="lg:col-span-7 bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+    <!-- PHONE-FIRST SINGLE-COLUMN WORKSPACE -->
+    <main class="mt-3 space-y-3.5">
+      <!-- DAILY EXERCISES -->
+      <section class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-3 border-b border-stone-200 dark:border-stone-800">
           <div class="min-w-0">
             <div class="flex items-center justify-between sm:justify-start gap-2">
@@ -267,8 +263,8 @@
         <button id="restoreHiddenMovesBtn" onclick="App.restoreHiddenExercisesForDay()" class="hidden text-[11px] font-medium text-stone-500 hover:text-stone-200 underline">Restore hidden (0)</button>
       </section>
 
-      <!-- RIGHT COLUMN: SLIM SOUND & ALERTS + COLLAPSIBLE CUSTOM TIMER + CLEAN NOTES -->
-      <aside class="lg:col-span-5 space-y-4">
+      <!-- SOUND, CUSTOM TIMER & NOTES -->
+      <aside class="space-y-3.5">
         <div id="timerCardSection" class="bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-4 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-stone-900 dark:text-stone-100">🔊 Sound &amp; Alerts</span>
@@ -427,7 +423,7 @@
           </div>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-stone-800 dark:text-stone-100">🏃 Beginner Treadmill Calibration</span>
+          <span class="text-xs font-bold text-stone-800 dark:text-stone-100">🏃 Treadmill Speeds</span>
           <select id="tmUnitSelect" class="px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             <option value="km/h">km/h (1–12)</option>
             <option value="mph">mph (1–12)</option>
@@ -604,8 +600,7 @@
         <!-- Reps Mode Action Button -->
         <div id="guidedRepDoneWrap" class="hidden space-y-2 pt-1">
           <div id="guidedRepElapsed" class="text-[11px] text-stone-400 tabular-nums">Set time: 00:00</div>
-          <button onclick="App.completeGuidedRepSet()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-md transition">✓ Set Complete — Start Rest</button>
-          <div class="text-[10px] text-stone-400">Tip: Press Enter when you finish your reps</div>
+          <button onclick="App.completeGuidedRepSet()" class="w-full py-3 rounded-xl text-sm font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-md transition">✓ Set Complete — Start Rest</button>
         </div>
 
         <!-- Rest Timer Quick Adjust Buttons -->
@@ -636,14 +631,14 @@
         <!-- Embedded Reflex Tap Lab (private unlocked only) -->
         <div id="guidedTapEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2.5 text-left">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-amber-600 dark:text-amber-400">⚡ Reflex Tap Lab (D F / J K or Pads)</span>
+            <span class="font-bold text-amber-600 dark:text-amber-400">⚡ Tap Pads (Left / Right)</span>
             <span class="font-bold tabular-nums text-sage-600 dark:text-sage-400"><span id="guidedTapCount">0</span> taps (<span id="guidedTapTps">0.0</span>/s)</span>
           </div>
           <div class="grid grid-cols-4 gap-2">
-            <button id="guidedPadKeyD" onmousedown="App.registerGuidedTap('KeyD')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyD')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">D</button>
-            <button id="guidedPadKeyF" onmousedown="App.registerGuidedTap('KeyF')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyF')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">F</button>
-            <button id="guidedPadKeyJ" onmousedown="App.registerGuidedTap('KeyJ')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyJ')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">J</button>
-            <button id="guidedPadKeyK" onmousedown="App.registerGuidedTap('KeyK')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyK')" class="py-3.5 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">K</button>
+            <button id="guidedPadKeyD" onmousedown="App.registerGuidedTap('KeyD')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyD')" class="py-4 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">L1</button>
+            <button id="guidedPadKeyF" onmousedown="App.registerGuidedTap('KeyF')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyF')" class="py-4 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">L2</button>
+            <button id="guidedPadKeyJ" onmousedown="App.registerGuidedTap('KeyJ')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyJ')" class="py-4 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">R1</button>
+            <button id="guidedPadKeyK" onmousedown="App.registerGuidedTap('KeyK')" ontouchstart="event.preventDefault(); App.registerGuidedTap('KeyK')" class="py-4 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">R2</button>
           </div>
         </div>
 
@@ -672,9 +667,9 @@
           <button id="guidedSaveHoldBtn" onclick="App.saveGuidedHoldPr()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-semibold">🏆 Save Hold PR</button>
         </div>
 
-        <!-- Embedded Quick Cardio / Boxing / Cycle Logger -->
+        <!-- Embedded Quick Activity Logger -->
         <div id="guidedCardioEmbed" class="hidden pt-2 border-t border-stone-200 dark:border-stone-800 space-y-2 text-left text-xs">
-          <div id="guidedCardioTitle" class="font-semibold text-rose-500">🏃 Quick Cardio &amp; Fitbit Log</div>
+          <div id="guidedCardioTitle" class="font-semibold text-rose-500">🏃 Quick Activity Log</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <input id="guidedCardioMetric" type="text" placeholder="Speed / Score" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
             <input id="guidedCardioAvg" type="number" placeholder="Avg HR" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700">
@@ -709,8 +704,8 @@
       <div class="flex-1 overflow-y-auto space-y-4 my-3 pr-1">
         <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 dark:bg-stone-900/90 p-3 rounded-xl border border-stone-200 dark:border-stone-800">
           <div class="inline-flex bg-stone-200/70 dark:bg-stone-950 p-1 rounded-xl border border-stone-200 dark:border-stone-800">
-            <button id="tapModeSpaceBtn" onclick="App.setTapLabMode('space')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition">Spacebar (1-Hand)</button>
-            <button id="tapModeFourBtn" onclick="App.setTapLabMode('four')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">4 Keys: D F (L) / J K (R)</button>
+            <button id="tapModeSpaceBtn" onclick="App.setTapLabMode('space')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition">1-Hand Pad</button>
+            <button id="tapModeFourBtn" onclick="App.setTapLabMode('four')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">2-Hand Pads</button>
           </div>
           <div class="flex items-center gap-1.5">
             <button id="tapDurBtn20" onclick="App.setTapLabDuration(20)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition">20s</button>
@@ -728,7 +723,7 @@
         </div>
 
         <div class="p-4 rounded-2xl bg-stone-100/90 dark:bg-stone-950/90 border-2 border-dashed border-sage-500/40 text-center select-none">
-          <div class="text-xs font-medium text-stone-600 dark:text-stone-300 mb-3">Tap <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border font-mono">D F</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-stone-800 border font-mono">J K</kbd> to start!</div>
+          <div class="text-xs font-medium text-stone-600 dark:text-stone-300 mb-3">Tap the pads below to start!</div>
 
           <div id="tapLabAutoRestBanner" class="hidden mb-3 p-3 rounded-xl bg-sky-500/15 border border-sky-500/35 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 font-semibold text-sky-900 dark:text-sky-200">
@@ -747,22 +742,22 @@
           </div>
 
           <div id="spacePadContainer" class="hidden justify-center">
-            <button id="padKeySpace" onmousedown="App.registerTapInput('Space')" ontouchstart="event.preventDefault(); App.registerTapInput('Space')" class="w-full max-w-md py-5 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold uppercase shadow-sm active:scale-95">SPACEBAR TAP PAD</button>
+            <button id="padKeySpace" onmousedown="App.registerTapInput('Space')" ontouchstart="event.preventDefault(); App.registerTapInput('Space')" class="w-full max-w-md py-6 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold uppercase shadow-sm active:scale-95">TAP PAD</button>
           </div>
 
-          <div id="fourPadContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="fourPadContainer" class="grid grid-cols-2 gap-2.5">
             <div class="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800">
-              <div class="flex justify-between text-[10px] font-semibold uppercase text-stone-400 mb-2"><span>Left (D / F)</span><span id="tapLeftCount" class="text-sage-500">0 taps</span></div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="padKeyD" onmousedown="App.registerTapInput('KeyD')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyD')" class="py-4 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-base font-bold">D</button>
-                <button id="padKeyF" onmousedown="App.registerTapInput('KeyF')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyF')" class="py-4 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-base font-bold">F</button>
+              <div class="flex justify-between text-[10px] font-semibold uppercase text-stone-400 mb-2"><span>Left Hand</span><span id="tapLeftCount" class="text-sage-500">0</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="padKeyD" onmousedown="App.registerTapInput('KeyD')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyD')" class="py-5 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">L1</button>
+                <button id="padKeyF" onmousedown="App.registerTapInput('KeyF')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyF')" class="py-5 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">L2</button>
               </div>
             </div>
             <div class="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800">
-              <div class="flex justify-between text-[10px] font-semibold uppercase text-stone-400 mb-2"><span>Right (J / K)</span><span id="tapRightCount" class="text-sage-500">0 taps</span></div>
-              <div class="grid grid-cols-2 gap-2">
-                <button id="padKeyJ" onmousedown="App.registerTapInput('KeyJ')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyJ')" class="py-4 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-base font-bold">J</button>
-                <button id="padKeyK" onmousedown="App.registerTapInput('KeyK')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyK')" class="py-4 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-base font-bold">K</button>
+              <div class="flex justify-between text-[10px] font-semibold uppercase text-stone-400 mb-2"><span>Right Hand</span><span id="tapRightCount" class="text-sage-500">0</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="padKeyJ" onmousedown="App.registerTapInput('KeyJ')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyJ')" class="py-5 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">R1</button>
+                <button id="padKeyK" onmousedown="App.registerTapInput('KeyK')" ontouchstart="event.preventDefault(); App.registerTapInput('KeyK')" class="py-5 rounded-xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold">R2</button>
               </div>
             </div>
           </div>
@@ -790,7 +785,7 @@
   <div id="perfLabModal" onclick="App.handleBackdropClose(event, 'perfLabModal', App.closePerfLabModal)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-2xl w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800">
-        <h3 class="text-base font-semibold">📈 Labs, Progress &amp; Session Logger</h3>
+        <h3 class="text-base font-semibold">📊 Progress &amp; Activity Log</h3>
         <button onclick="App.closePerfLabModal()" class="p-1.5 text-stone-400">✕</button>
       </div>
 
@@ -799,7 +794,7 @@
       <div class="grid grid-cols-4 gap-1 bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200 dark:border-stone-800 mt-3">
         <button id="perfTabCardioBtn" onclick="App.switchPerfTab('cardio')" class="py-1.5 rounded-lg text-xs font-semibold transition">❤️ Log</button>
         <button id="perfTabProgressBtn" onclick="App.switchPerfTab('progress')" class="py-1.5 rounded-lg text-xs font-medium transition">📊 Progress</button>
-        <button id="perfTabHoldBtn" onclick="App.switchPerfTab('hold')" class="py-1.5 rounded-lg text-xs font-medium transition">⏱️ Hold PR</button>
+        <button id="perfTabHoldBtn" onclick="App.switchPerfTab('hold')" class="py-1.5 rounded-lg text-xs font-medium transition">⏱️ Best Holds</button>
         <button id="perfTabRhythmBtn" onclick="App.switchPerfTab('rhythm')" class="py-1.5 rounded-lg text-xs font-medium transition">🎵 Pacer</button>
       </div>
 
@@ -844,9 +839,9 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2 pt-1 border-t border-stone-200 dark:border-stone-800">
-              <div><label class="text-[11px] text-stone-400">Fitbit Avg HR</label><input id="cardioAvgHrInput" type="number" placeholder="132" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-              <div><label class="text-[11px] text-stone-400">Peak HR</label><input id="cardioPeakHrInput" type="number" placeholder="150" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-              <div><label class="text-[11px] text-stone-400">Active Zone Min</label><input id="cardioAzmInput" type="number" placeholder="15" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+              <div><label class="text-[11px] text-stone-400">Avg HR (opt.)</label><input id="cardioAvgHrInput" type="number" placeholder="132" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+              <div><label class="text-[11px] text-stone-400">Peak HR (opt.)</label><input id="cardioPeakHrInput" type="number" placeholder="150" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+              <div><label class="text-[11px] text-stone-400">Zone Min (opt.)</label><input id="cardioAzmInput" type="number" placeholder="15" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
             </div>
 
             <div class="flex justify-end">
@@ -988,15 +983,14 @@
         <button onclick="App.closeModal('syncModal')" class="p-1.5 text-stone-400">✕</button>
       </div>
 
-      <!-- 1. Phone Share Sheet -> Google Drive / Files / iCloud -->
+      <!-- 1. Phone Share Sheet -> Google Drive / Files -->
       <div class="p-3.5 rounded-xl bg-sage-500/10 border border-sage-500/30 space-y-2.5">
-        <div class="text-xs font-bold text-sage-700 dark:text-sage-300">📱 Save to Google Drive or Files (2 Taps)</div>
-        <p class="text-[11px] text-stone-600 dark:text-stone-300">Opens your phone's Share Sheet so you can save a backup straight into <strong>Google Drive</strong>, <strong>iCloud / Files</strong>, or download it on desktop.</p>
+        <div class="text-xs font-bold text-sage-700 dark:text-sage-300">📱 Save to Google Drive or Files</div>
+        <p class="text-[11px] text-stone-600 dark:text-stone-300">Save a backup file straight into <strong>Google Drive</strong> or your phone's <strong>Files</strong>.</p>
         <div id="lastBackupLabel" class="text-[11px] font-medium text-stone-500 dark:text-stone-400"></div>
         <div class="flex flex-wrap gap-2 pt-0.5">
-          <button onclick="App.shareBackupToDrive()" class="flex-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">☁️ Save to Drive / Files</button>
-          <button onclick="App.exportBackupJSON()" class="px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700">Download .json</button>
-          <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-stone-800 dark:bg-stone-700 text-white cursor-pointer">
+          <button onclick="App.shareBackupToDrive()" class="flex-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">☁️ Save Backup</button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-800 dark:bg-stone-700 text-white cursor-pointer">
             <span>Restore .json</span>
             <input type="file" accept=".json" onchange="App.importBackupJSON(event)" class="hidden">
           </label>
@@ -1037,26 +1031,6 @@
       </details>
 
       <div id="syncModalFeedback" class="text-xs font-medium text-sage-500"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: Shortcuts -->
-  <div id="shortcutsModal" onclick="App.handleBackdropClose(event, 'shortcutsModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
-        <h3 class="text-base font-bold">Keyboard Shortcuts</h3>
-        <button onclick="App.closeModal('shortcutsModal')" class="p-1.5 text-stone-400">✕</button>
-      </div>
-      <div class="space-y-2">
-        <div class="flex justify-between"><span>Start / Pause Timer</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">Space</kbd></div>
-        <div class="flex justify-between"><span>Reset Timer</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">R</kbd></div>
-        <div class="flex justify-between"><span>Switch Day (Mon – Sun)</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">1 – 7</kbd></div>
-        <div class="flex justify-between"><span>Gear &amp; Settings</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">G</kbd></div>
-        <div class="flex justify-between"><span>Open Labs &amp; Progress</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">P</kbd></div>
-        <div id="shortcutTapLabRow" class="hidden flex justify-between"><span>Open Reflex Tap Lab</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">T</kbd></div>
-        <div class="flex justify-between"><span>Complete Rep Set (Guided Player)</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">Enter</kbd></div>
-        <div class="flex justify-between"><span>Close Any Modal</span><kbd class="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 font-mono">Esc</kbd></div>
-      </div>
     </div>
   </div>
 </body>

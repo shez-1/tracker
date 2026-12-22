@@ -691,7 +691,6 @@ App.renderPrivateHeaderControls = function () {
   const priv = App.isPrivateVisible();
   document.getElementById('headerReflexLabBtn')?.classList.toggle('hidden', !priv);
   document.getElementById('headerLockPrivateBtn')?.classList.toggle('hidden', !priv);
-  document.getElementById('shortcutTapLabRow')?.classList.toggle('hidden', !priv);
 };
 
 App.renderBanners = function () {
@@ -1184,73 +1183,15 @@ App.renderAll = function () {
   App.updateSyncBadge();
 };
 
-// Keyboard Shortcuts
+// Clean Escape-to-close handler (phone-first app)
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-
-  const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
-  if (guidedOpen) {
-    if (App.isPrivateVisible() && ['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
-      const step = App.guided.queue[App.guided.idx];
-      if (step && step.tool === 'tapLab' && (App.guided.phase === 'WORK' || App.guided.phase === 'READY')) {
-        if (e.repeat) { e.preventDefault(); return; }
-        e.preventDefault();
-        App.registerGuidedTap(e.code);
-        return;
-      }
-    }
-    if (e.code === 'Enter' && App.guided.phase === 'REPS') { e.preventDefault(); App.completeGuidedRepSet(); return; }
-    if (e.code === 'Escape') App.closeGuidedWorkout();
-    return;
-  }
-
-  const tapOpen = !document.getElementById('tapLabModal')?.classList.contains('hidden');
-  if (tapOpen) {
-    if (['Space', 'KeyD', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) {
-      if (e.repeat) { e.preventDefault(); return; }
-      e.preventDefault();
-      App.registerTapInput(e.code);
-    }
-    if (e.code === 'Escape') App.closeTapLabModal();
-    return;
-  }
-
-  const perfOpen = !document.getElementById('perfLabModal')?.classList.contains('hidden');
-  if (perfOpen) {
-    if (e.code === 'Escape') App.closePerfLabModal();
-    return;
-  }
-
-  const otherModals = ['confirmModal', 'passcodePromptModal', 'quickBoostModal', 'archiveModal', 'historyModal', 'prepModal', 'gearModal', 'customizeExModal', 'addCustomExModal', 'syncModal', 'shortcutsModal'];
-  const anyOtherModalOpen = otherModals.some(id => !document.getElementById(id)?.classList.contains('hidden'));
-  if (anyOtherModalOpen) {
-    if (e.code === 'Escape') {
-      App.closeAllDropdowns();
-      otherModals.forEach(App.closeModal);
-    }
-    return;
-  }
-
-  if (e.code === 'Escape') {
-    App.closeAllDropdowns();
-  } else if (e.code === 'Space') {
-    if (document.activeElement?.tagName === 'BUTTON') return;
-    e.preventDefault();
-    App.toggleTimer();
-  } else if (e.key.toLowerCase() === 'r') {
-    App.resetTimer();
-  } else if (e.key.toLowerCase() === 't' && App.isPrivateVisible()) {
-    App.openTapLabModal();
-  } else if (e.key.toLowerCase() === 'p') {
-    App.openPerfLabModal('cardio');
-  } else if (e.key.toLowerCase() === 'g') {
-    App.openGearModal();
-  } else if (e.key === '?') {
-    App.openModal('shortcutsModal');
-  } else if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) {
-    App.selectDay(App.DAYS[Number(e.key) - 1]);
-  }
+  if (e.code !== 'Escape') return;
+  App.closeAllDropdowns();
+  App.closeGuidedWorkout();
+  App.closeTapLabModal();
+  App.closePerfLabModal();
+  ['confirmModal', 'passcodePromptModal', 'quickBoostModal', 'archiveModal', 'historyModal', 'prepModal', 'gearModal', 'customizeExModal', 'addCustomExModal', 'syncModal']
+    .forEach(App.closeModal);
 });
 
 // PWA Manifest, Icon & Offline Service Worker

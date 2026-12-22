@@ -764,7 +764,7 @@ App.FOCUS_EXERCISES = {
           name: 'Reflex Tap Intervals (Cadence Endurance)',
           sets: [4, 4, 5], sec: [20, 30, 40], estRepSec: 25,
           tool: 'tapLab', diagram: 'taps',
-          cue: 'Keep wrists relaxed, breathe naturally, and tap evenly on the on-screen touch pads (or D F / J K on a keyboard).',
+          cue: 'Keep wrists relaxed, breathe naturally, and tap evenly on the on-screen touch pads.',
           steps: [
             'Rest forearms comfortably with neutral wrists and loose shoulders.',
             'Focus on zero pace drop-off in the final 8 seconds; alternate lead hand each set.'
