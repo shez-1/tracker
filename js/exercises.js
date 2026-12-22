@@ -306,7 +306,7 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step + Mat',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Yoga Mat',
           name: 'Step-Elevated Glute Bridges',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'step',
@@ -455,8 +455,8 @@ App.FOCUS_EXERCISES = {
           tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
           cue: 'Follow the illuminated LED pads in rhythm! Stay light on your feet, rotate hips gently, and log your hit score.',
           steps: [
-            'Start on a comfortable beginner speed mode; build speed round by round as you warm up.',
-            'Keep fists aligned with forearms inside your gloves and breathe out on punch flurries.'
+            'Setup: Put on your boxing gloves, turn on your wall LED Music Boxing machine on a comfortable beginner speed mode, and stand in an athletic stance.',
+            'Keep wrists straight in line with forearms inside your gloves and breathe out on punch flurries.'
           ]
         },
         {
@@ -485,7 +485,7 @@ App.FOCUS_EXERCISES = {
           ],
           cue: 'Pedal briskly until the 50% ping, then cruise smoothly for the second half of the minute.',
           steps: [
-            'Keep tension low enough for smooth fast spinning without bouncing.',
+            'Setup: Place your Node mini pedal exerciser on the floor in front of a sturdy chair with light tension so you can spin fast without bouncing.',
             'Focus on quick heart-rate recovery during the easy 30 seconds.'
           ]
         },
@@ -522,7 +522,7 @@ App.FOCUS_EXERCISES = {
           name: 'Cool-Down Mini-Cycle Easy Flush + Calf Stretch',
           sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
           tool: 'timer', breathCue: true, diagram: 'cycle',
-          cue: 'Drop tension very low and spin gently while matching the 4s-in / 6s-out calm breath cadence.',
+          cue: 'Place your Node mini-cycle on the floor in front of a chair, drop tension very low, and spin gently with 4s-in / 6s-out breathing.',
           steps: [
             'Lowers heart rate smoothly after treadmill or boxing intervals.',
             'Finish with a quick 20s calf stretch per side.'
@@ -719,7 +719,7 @@ App.FOCUS_EXERCISES = {
           name: 'Rhythmic Hip Thrust Pulses (120 BPM)',
           sets: [3, 3, 4], sec: [30, 40, 50], estRepSec: 30,
           tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
-          cue: 'Drive hips up on the mat and pulse smoothly at 120 BPM with relaxed, automatic breathing.',
+          cue: 'Lie on your back on your yoga mat with knees bent and feet flat; lift hips into a bridge and pulse smoothly at 120 BPM.',
           steps: [
             'Keep glutes engaged and ribcage tucked down.',
             'Follow the 120 BPM pacer cleanly without rushing.'
@@ -764,7 +764,7 @@ App.FOCUS_EXERCISES = {
           name: 'Reflex Tap Intervals (Cadence Endurance)',
           sets: [4, 4, 5], sec: [20, 30, 40], estRepSec: 25,
           tool: 'tapLab', diagram: 'taps',
-          cue: 'Keep wrists relaxed, breathe naturally, and tap evenly using D F (Left) + J K (Right) or touch pads.',
+          cue: 'Keep wrists relaxed, breathe naturally, and tap evenly on the on-screen touch pads (or D F / J K on a keyboard).',
           steps: [
             'Rest forearms comfortably with neutral wrists and loose shoulders.',
             'Focus on zero pace drop-off in the final 8 seconds; alternate lead hand each set.'
@@ -896,7 +896,7 @@ App.FOCUS_EXERCISES = {
           tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
           cue: 'Fast, light punches to the LED pads—stay bouncy on your feet and keep breathing rhythmically.',
           steps: [
-            'Great full-body spark that wakes up heart rate, shoulders, core, and coordination.',
+            'Setup: Put on your boxing gloves and turn on your wall LED Music Boxing machine at an easy-to-moderate speed.',
             'Tap Log on the card when finished to track your hit score trend!'
           ]
         },
@@ -905,7 +905,7 @@ App.FOCUS_EXERCISES = {
           name: 'Mini-Cycle Energetic Leg Spin',
           sets: [3, 4, 4], sec: [90, 120, 150], estRepSec: 90,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Moderate tension, lively spin—pick up cadence in the final 20 seconds of each round.',
+          cue: 'Place your Node mini-cycle on the floor in front of a chair at moderate tension—pick up cadence in the final 20 seconds.',
           steps: [
             'Sit upright with core lightly braced to keep energy high.',
             'Use the rest period to shake out arms and breathe 4–6.'
@@ -1024,7 +1024,7 @@ App.FOCUS_EXERCISES = {
           name: '6 kg KB Hinges + Halos Combo',
           sets: [3, 3, 4], reps: ['8 RDLs + 6 halos', '10 + 8', '12 + 10'], sec: [45, 55, 65], estRepSec: 45,
           tool: 'timer', diagram: 'kettlebell',
-          cue: 'Smooth Romanian deadlifts for hamstrings/back until 50%, then slow overhead halos for shoulders.',
+          cue: 'Hold 6 kg KB in both hands for hip hinges (push hips back, flat back) until 50%, then hold upside-down by handle sides to circle slowly around your head.',
           steps: [
             'Keep spine long during hinges and ribs tucked during halos.',
             'Zero wrist impact—super joint-friendly.'
@@ -1060,7 +1060,7 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: 'Plank or Hollow-Body Finisher',
+          name: 'Plank or Hollow-Body Core Hold',
           sets: [2, 3, 3], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
           cue: 'Choose forearm plank or hollow-body hold on your yoga mat; hold clean tension with quiet breaths.',
@@ -1070,8 +1070,8 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Incline Plank Core Finisher',
+          mode: 'full', requires: [], gearTag: 'Step Box / Couch',
+          name: 'Incline Plank Core Hold',
           sets: [2, 3, 3], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
           cue: 'Forearms on couch/step; lock ribs down and hold steady breathing to finish the session.',
@@ -1184,7 +1184,7 @@ App.FOCUS_EXERCISES = {
           name: 'Easy Low-Tension Mini-Cycle Recovery Flush',
           sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Dial tension all the way down for a super easy, blood-flowing spin (legs or tabletop arms).',
+          cue: 'Place your Node mini-cycle in front of a chair (or on a table for arms) and dial tension all the way down for an effortless spin.',
           steps: [
             'Should feel effortless (2/10 effort)—pure light circulation to speed up muscle recovery.',
             'Great while watching YouTube or listening to music.'
