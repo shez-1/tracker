@@ -148,7 +148,30 @@ App.toggleDayCustomizePanel = function () {
   const btn = document.getElementById('dayCustomizeToggleBtn');
   if (!panel) return;
   const open = panel.classList.toggle('hidden') === false;
-  if (btn) btn.textContent = open ? 'Customize ▴' : 'Customize ▾';
+  if (btn) btn.textContent = open ? 'Focus ▴' : 'Focus ▾';
+};
+
+App.openQuickBoostModal = function () {
+  const listEl = document.getElementById('quickBoostList');
+  if (!listEl) return;
+  const day = App.state.activeDay;
+  const esc = App.escapeHtml;
+  const items = App.getVisibleFinishers().filter(f => f.id !== 'none' && App.FINISHER_EXERCISES[f.id]);
+  listEl.innerHTML = items.map(f => {
+    const ex = App.FINISHER_EXERCISES[f.id];
+    const v = App.resolveVariant(ex, day);
+    const sets = App.getTargetSets(ex, day);
+    const sec = App.getTargetSec(ex, day);
+    const durStr = `${sets} × ${App.formatShortDur(sec)}`;
+    return `<button onclick="App.startQuickBoost('${f.id}')" class="w-full text-left p-3 rounded-xl bg-stone-50 dark:bg-stone-900 hover:bg-sage-500/10 border border-stone-200 dark:border-stone-800 hover:border-sage-500/40 transition flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">${esc(v.name)}</div>
+        <div class="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">${esc(durStr)}${v.gearTag ? ` • ${esc(v.gearTag)}` : ''}</div>
+      </div>
+      <span class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sage-600 text-white shrink-0">▶ Go</span>
+    </button>`;
+  }).join('');
+  App.openModal('quickBoostModal');
 };
 
 App.setWeeklyPreset = function (presetId) {
@@ -734,7 +757,7 @@ App.renderControls = function () {
     document.getElementById(`btnLevel${l}`).className = `flex-1 px-2 py-1.5 rounded-lg text-xs transition ${App.state.level === l ? activePill : inactivePill}`;
   });
 
-  // Compact Setup & Balance summary pill (shows non-default Body Check or Express flags right on the pill)
+  // Compact Setup & Balance summary pill (shows non-default Body Check flags right on the pill)
   const preset = App.getEffectivePreset();
   const sumEl = document.getElementById('setupSummaryLabel');
   if (sumEl) {
@@ -743,22 +766,11 @@ App.renderControls = function () {
     const parts = [loc, sty, `Lv.${App.state.level}`, preset.name.split(' ')[0]];
     if (App.state.readiness === 'tired') parts.push('Low Energy');
     if (App.state.readiness === 'tight') parts.push('Wrists Tight');
-    if (App.state.expressMode) parts.push('⚡ Express');
     sumEl.textContent = parts.join(' · ');
   }
   const chev = document.getElementById('setupSummaryChevron');
   if (chev) chev.textContent = App.state.setupExpanded ? '▴' : '▾';
   document.getElementById('setupBalancePanel')?.classList.toggle('hidden', !App.state.setupExpanded);
-
-  // Express 10-Min Quick Win toggle
-  const expBtn = document.getElementById('expressModeBtn');
-  if (expBtn) {
-    expBtn.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition shrink-0 ${
-      App.state.expressMode
-        ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
-        : 'bg-stone-50 dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-amber-500/50'
-    }`;
-  }
 };
 
 App.renderReadiness = function () {
@@ -874,7 +886,7 @@ App.renderExercises = function () {
 
   document.getElementById('dayFocusTitle').textContent = `${day} • ${cfg.focus.name}`;
   document.getElementById('dayFocusSubtitle').textContent = App.formatCue(cfg.focus.subtitle);
-  document.getElementById('dayEstDurationBadge').textContent = `⏱️ ~${estMin} min${App.state.expressMode ? ' (Express)' : ''}`;
+  document.getElementById('dayEstDurationBadge').textContent = `⏱️ ~${estMin} min`;
 
   const focusSel = document.getElementById('dayFocusOverrideSelect');
   if (focusSel) {
@@ -886,17 +898,9 @@ App.renderExercises = function () {
     }).join('');
   }
 
-  const finSel = document.getElementById('dayFinisherSelect');
-  if (finSel) {
-    finSel.disabled = !!App.state.expressMode;
-    finSel.innerHTML = App.getVisibleFinishers().map(fin =>
-      `<option value="${fin.id}" ${fin.id === cfg.finisherId ? 'selected' : ''}>${fin.label}</option>`
-    ).join('');
-  }
-
   const dayHasSwap = Object.keys(App.state.dayVariantSwaps || {}).some(k => k.startsWith(`${day}:`));
   const resetDayBtn = document.getElementById('dayOverrideResetBtn');
-  if (resetDayBtn) resetDayBtn.classList.toggle('hidden', !(cfg.isFocusOverridden || cfg.isFinisherOverridden || dayHasSwap));
+  if (resetDayBtn) resetDayBtn.classList.toggle('hidden', !(cfg.isFocusOverridden || dayHasSwap));
 
   // Day Completion Banner + Tomorrow Preview + 1-Tap RPE Checkout
   const doneBanner = document.getElementById('dayCompleteBanner');
@@ -1214,7 +1218,7 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  const otherModals = ['confirmModal', 'passcodePromptModal', 'archiveModal', 'historyModal', 'prepModal', 'gearModal', 'customizeExModal', 'addCustomExModal', 'syncModal', 'shortcutsModal'];
+  const otherModals = ['confirmModal', 'passcodePromptModal', 'quickBoostModal', 'archiveModal', 'historyModal', 'prepModal', 'gearModal', 'customizeExModal', 'addCustomExModal', 'syncModal', 'shortcutsModal'];
   const anyOtherModalOpen = otherModals.some(id => !document.getElementById(id)?.classList.contains('hidden'));
   if (anyOtherModalOpen) {
     if (e.code === 'Escape') {

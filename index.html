@@ -130,13 +130,12 @@
 
       <!-- EXPANDABLE SETUP, BODY CHECK & WEEKLY BALANCE PANEL -->
       <div id="setupBalancePanel" class="hidden bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800/80 rounded-2xl p-3.5 shadow-sm space-y-3">
-        <!-- Body Check + 10m Express -->
+        <!-- Body Check -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 mr-1">Today:</span>
           <button id="readinessFreshBtn" onclick="App.setReadiness('fresh')" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition">Fresh</button>
           <button id="readinessTiredBtn" onclick="App.setReadiness('tired')" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition">Low Energy</button>
           <button id="readinessTightBtn" onclick="App.setReadiness('tight')" class="px-2 py-1 rounded-lg text-[11px] font-medium border transition">Wrists Tight</button>
-          <button id="expressModeBtn" onclick="App.toggleExpressMode()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition" title="Trims today to top 2 moves (~10 min)">⚡ 10m Express</button>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-stone-200 dark:border-stone-800">
@@ -208,7 +207,10 @@
             <button onclick="App.openGuidedWorkout()" class="inline-flex px-3 py-2 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm items-center gap-1">
               <span>▶</span><span class="hidden sm:inline">Play Day</span><span class="sm:hidden">Play</span>
             </button>
-            <button id="dayCustomizeToggleBtn" onclick="App.toggleDayCustomizePanel()" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Change today's focus, finisher, or warmup">Customize ▾</button>
+            <button onclick="App.openQuickBoostModal()" class="inline-flex px-2.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-800 dark:text-amber-300 transition items-center gap-1" title="Short on time? Pick one 3–4 min boost">
+              <span>⚡</span><span>Quick</span>
+            </button>
+            <button id="dayCustomizeToggleBtn" onclick="App.toggleDayCustomizePanel()" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Switch today's focus">Focus ▾</button>
             <!-- Day Actions Overflow Menu -->
             <div class="relative">
               <button onclick="App.toggleDropdown(event, 'dayActionsMenu')" class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Day & Week actions">⋯</button>
@@ -231,23 +233,13 @@
           <span id="dayProgressText" class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 shrink-0 tabular-nums">0/12 sets</span>
         </div>
 
-        <!-- COLLAPSIBLE DAY CUSTOMIZE PANEL (Focus, Finisher & 2m Warmup — hidden until tapped) -->
-        <div id="dayCustomizePanel" class="hidden space-y-2 bg-stone-50 dark:bg-stone-950/80 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs">
+        <!-- COLLAPSIBLE FOCUS OVERRIDE BAR (hidden until tapped) -->
+        <div id="dayCustomizePanel" class="hidden bg-stone-50 dark:bg-stone-950/80 border border-stone-200 dark:border-stone-800 rounded-xl p-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 flex-1 min-w-[150px]">
-              <label for="dayFocusOverrideSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Focus:</label>
-              <select id="dayFocusOverrideSelect" onchange="App.overrideDayFocus(this.value)" class="flex-1 px-2 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
-            </div>
-            <div class="flex items-center gap-1.5 flex-1 min-w-[150px]">
-              <label for="dayFinisherSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Finisher:</label>
-              <select id="dayFinisherSelect" onchange="App.overrideDayFinisher(this.value)" class="flex-1 px-2 py-1 rounded-lg text-xs font-medium bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
-            </div>
-            <button id="dayOverrideResetBtn" onclick="App.resetDayOverride()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition shrink-0">↺ Suggested</button>
+            <label for="dayFocusOverrideSelect" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">Today's Focus:</label>
+            <select id="dayFocusOverrideSelect" onchange="App.overrideDayFocus(this.value)" class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:border-sage-500"></select>
+            <button id="dayOverrideResetBtn" onclick="App.resetDayOverride()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition shrink-0">↺ Suggested</button>
           </div>
-          <label class="inline-flex items-center gap-1.5 text-[11px] text-stone-600 dark:text-stone-300 cursor-pointer select-none pt-1 border-t border-stone-200/70 dark:border-stone-800/70 w-full">
-            <input id="includeWarmupToggle" type="checkbox" onchange="App.toggleIncludeWarmup(this.checked)" class="rounded accent-sage-600">
-            <span>Include 2-min Warmup when pressing Play Day</span>
-          </label>
         </div>
 
         <!-- END-OF-DAY COMPLETION BANNER + TOMORROW PREVIEW + 1-TAP RPE -->
@@ -465,6 +457,20 @@
       <div class="flex justify-end pt-1">
         <button onclick="App.closeModal('gearModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Done</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick 3–4 Min Boost (Short on time? Do 1 quick move!) -->
+  <div id="quickBoostModal" onclick="App.handleBackdropClose(event, 'quickBoostModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+        <div>
+          <h3 class="text-base font-bold">⚡ Quick 3–4 Min Boost</h3>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400">No time for a full session? Pick one quick move &amp; keep your streak alive.</p>
+        </div>
+        <button onclick="App.closeModal('quickBoostModal')" class="p-1.5 text-stone-400">✕</button>
+      </div>
+      <div id="quickBoostList" class="space-y-2"></div>
     </div>
   </div>
 

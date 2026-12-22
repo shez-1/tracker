@@ -395,17 +395,6 @@ App.getDayExercises = function (day, includeHidden = false) {
     if (visible.length) list = visible;
   }
 
-  // Express 10-Min Quick Win Mode: top 2 core moves, no finisher (bypassed when includeHidden=true for editing/restore)
-  if (App.state.expressMode && !includeHidden) {
-    return list.slice(0, Math.min(2, list.length));
-  }
-
-  if (cfg.finisherId && cfg.finisherId !== 'none' && App.FINISHER_EXERCISES[cfg.finisherId]) {
-    const finEx = App.FINISHER_EXERCISES[cfg.finisherId];
-    if (includeHidden || !App.state.hiddenExercises.includes(finEx.id)) {
-      list.push(finEx);
-    }
-  }
   return list;
 };
 
@@ -422,14 +411,12 @@ App.getSetArray = function (day, exId, totalSets) {
 };
 
 App.getRestDuration = function () {
-  if (App.state.expressMode) return 20;
   return App.state.level === 3 ? 20 : 30;
 };
 
 App.getTargetSets = function (ex, day = null) {
   const v = App.resolveVariant(ex, day);
   let base = (v.sets && v.sets[App.state.level - 1]) || 3;
-  if (App.state.expressMode) base = Math.min(2, base);
   if (App.state.readiness === 'tired') base = Math.max(1, base - 1);
   return base;
 };
@@ -437,7 +424,6 @@ App.getTargetSets = function (ex, day = null) {
 App.getTargetSec = function (ex, day = null) {
   const v = App.resolveVariant(ex, day);
   let base = (v.sec && v.sec[App.state.level - 1]) || 30;
-  if (App.state.expressMode && base > 360) base = 360;
   if (App.state.readiness === 'tight' && (ex.bothHands || v.tool === 'pacer' || v.tool === 'tapLab')) {
     return Math.max(15, Math.round(base * 0.75));
   }
@@ -477,7 +463,7 @@ App.formatShortDur = function (sec) {
 App.estimateDayMinutes = function (day) {
   const exercises = App.getDayExercises(day);
   const restSec = App.getRestDuration();
-  let totalSec = App.state.includeWarmup ? 120 : 0;
+  let totalSec = 0;
   let totalSets = 0;
 
   exercises.forEach(ex => {

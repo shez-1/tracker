@@ -58,20 +58,6 @@ App.openGuidedWorkout = function (onlyExId = null) {
   const singleExName = onlyExId && exercises[0] ? App.resolveVariant(exercises[0], day).name : '';
   const queue = [];
 
-  // Optional 2-Min Warmup prepended seamlessly (only when playing the full day)
-  if (!onlyExId && App.state.includeWarmup && Array.isArray(App.WARMUP_STEPS)) {
-    App.WARMUP_STEPS.forEach((w, idx) => {
-      queue.push({
-        day, exId: null, isWarmup: true, isPrivate: false,
-        name: w.name, cue: w.cue, gearTag: w.gearTag,
-        setNum: idx + 1, totalSets: App.WARMUP_STEPS.length,
-        sec: w.sec, reps: '', isRepMode: false, tool: 'timer',
-        cardioType: null, cadenceSec: 0, breathCue: false,
-        handLead: '', pacerBpm: 120, pacerRamp: false, subPhases: []
-      });
-    });
-  }
-
   exercises.forEach(ex => {
     const v = App.resolveVariant(ex, day);
     const totalSets = App.getTargetSets(ex, day);
@@ -120,9 +106,56 @@ App.openGuidedWorkout = function (onlyExId = null) {
   App.prepGuidedStep(true);
 };
 
+// Launch a standalone 3–4 min Quick Boost in the full-screen Player (counts toward activity heatmap without changing Home mode)
+App.startQuickBoost = function (finId) {
+  const ex = App.FINISHER_EXERCISES && App.FINISHER_EXERCISES[finId];
+  if (!ex) return;
+  if (finId === 'dexterity' && !App.isPrivateVisible()) return;
+  App.closeModal('quickBoostModal');
+  App.stopGuidedIntervals();
+  if (App.timer && App.timer.running) App.toggleTimer();
+  App.unlockMobileAudio();
+  App.requestAppWakeLock();
+
+  const day = App.state.activeDay;
+  const v = App.resolveVariant(ex, day);
+  const totalSets = App.getTargetSets(ex, day);
+  const sec = App.getTargetSec(ex, day);
+  const reps = App.getTargetReps(ex, day);
+  const isRepMode = App.isRepModeFor(ex, day);
+  const subPhases = isRepMode ? [] : App.resolveSubPhases(v, sec);
+  const queue = [];
+
+  for (let s = 0; s < totalSets; s++) {
+    queue.push({
+      day, exId: null, isWarmup: false, isBoost: true,
+      isPrivate: finId === 'dexterity' || v.tool === 'tapLab',
+      name: v.name, cue: App.formatCue(v.cue), gearTag: v.gearTag || '',
+      setNum: s + 1, totalSets, sec, reps, isRepMode,
+      tool: v.tool || 'timer', cardioType: v.cardioType || 'treadmill',
+      cadenceSec: v.cadenceSec || 0, breathCue: !!v.breathCue,
+      handLead: App.getHandLeadLabel(ex, s), pacerBpm: v.pacerBpm || 120,
+      pacerRamp: !!v.pacerRamp, subPhases
+    });
+  }
+
+  App.guided = {
+    day, singleExName: v.name, isBoost: true, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
+    halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
+    lastSubIdx: -1, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: []
+  };
+  ['guidedPauseBtn', 'guidedSkipBtn', 'guidedPrevBtn'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
+  App.openModal('guidedModal');
+  App.prepGuidedStep(true);
+};
+
 App.renderGuidedCompleteUI = function () {
   App.stopGuidedIntervals();
   App.guided.completed = true;
+  if (App.guided.isBoost) {
+    App.recordActivityToday(2);
+    App.saveState();
+  }
   App.releaseAppWakeLock();
   App.playFinishFanfare();
   const doneMsg = App.guided.singleExName ? `${App.guided.singleExName} complete! Great work!` : 'Workout complete! Great work today!';

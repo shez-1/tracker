@@ -21,8 +21,6 @@ App.syncAudioControlsUI = function () {
   if (mute) mute.textContent = App.state.muted ? '🔇' : '🔊';
   const voice = document.getElementById('voiceCoachToggle');
   if (voice) voice.checked = App.state.voiceEnabled !== false;
-  const wu = document.getElementById('includeWarmupToggle');
-  if (wu) wu.checked = !!App.state.includeWarmup;
   if (App.updateNotifyButtonUI) App.updateNotifyButtonUI();
 };
 
