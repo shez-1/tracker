@@ -1483,7 +1483,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.14'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.15'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1565,11 +1565,14 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Mobile keyboard visibility helper: keeps bottom inputs (like Training Notes) smoothly scrolled above the Android keyboard
+// Mobile keyboard visibility helper: keeps Training Notes AND popup modal inputs (Gist ID, Settings, Add Past, etc.) above the Android keyboard
 App.initKeyboardScrollHelper = function () {
   if (App._kbHelperBound) return;
   App._kbHelperBound = true;
   let clearSpacerTimer = null;
+  let activeModalBackdrop = null;
+  let activeModalCard = null;
+
   const isTextField = el => {
     if (!el) return false;
     const tag = (el.tagName || '').toUpperCase();
@@ -1580,14 +1583,45 @@ App.initKeyboardScrollHelper = function () {
     }
     return false;
   };
+
+  const clearLift = () => {
+    document.body.style.paddingBottom = '';
+    if (activeModalBackdrop) {
+      activeModalBackdrop.style.paddingBottom = '';
+      activeModalBackdrop = null;
+    }
+    if (activeModalCard) {
+      activeModalCard.style.maxHeight = '';
+      activeModalCard.style.overflowY = '';
+      activeModalCard = null;
+    }
+  };
+
   const applySpacerAndScroll = el => {
     if (!isTextField(el)) return;
     clearTimeout(clearSpacerTimer);
-    const inModal = !!el.closest('.fixed');
     const vv = window.visualViewport;
     const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
-    const padPx = Math.max(320, kbHeight + 60);
-    if (!inModal) document.body.style.paddingBottom = `${padPx}px`;
+    const isMobile = (App.isNativeAndroid && App.isNativeAndroid()) || window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const modalBackdrop = el.closest('.fixed');
+
+    if (isMobile || kbHeight > 80) {
+      const padPx = kbHeight > 80 ? Math.round(kbHeight + 24) : 340;
+      if (modalBackdrop) {
+        if (activeModalBackdrop && activeModalBackdrop !== modalBackdrop) clearLift();
+        activeModalBackdrop = modalBackdrop;
+        activeModalCard = modalBackdrop.firstElementChild || null;
+        modalBackdrop.style.paddingBottom = `${padPx}px`;
+        if (activeModalCard) {
+          activeModalCard.style.maxHeight = '100%';
+          activeModalCard.style.overflowY = 'auto';
+        }
+      } else {
+        if (activeModalBackdrop) clearLift();
+        document.body.style.paddingBottom = `${padPx}px`;
+      }
+    }
+
     const scrollIt = () => {
       try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
     };
@@ -1595,15 +1629,14 @@ App.initKeyboardScrollHelper = function () {
     setTimeout(scrollIt, 180);
     setTimeout(scrollIt, 380);
   };
+
   document.addEventListener('focusin', e => {
     if (isTextField(e.target)) applySpacerAndScroll(e.target);
   });
   document.addEventListener('focusout', () => {
     clearTimeout(clearSpacerTimer);
     clearSpacerTimer = setTimeout(() => {
-      if (!isTextField(document.activeElement)) {
-        document.body.style.paddingBottom = '';
-      }
+      if (!isTextField(document.activeElement)) clearLift();
     }, 180);
   });
   if (window.visualViewport) {
@@ -1611,7 +1644,7 @@ App.initKeyboardScrollHelper = function () {
       if (isTextField(document.activeElement)) {
         applySpacerAndScroll(document.activeElement);
       } else if (window.innerHeight - window.visualViewport.height < 120) {
-        document.body.style.paddingBottom = '';
+        clearLift();
       }
     });
   }
