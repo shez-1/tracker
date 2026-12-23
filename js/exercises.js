@@ -70,14 +70,14 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
+          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
           name: '6 kg KB One-Arm Rows',
-          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [40, 50, 60], estRepSec: 45,
+          sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
           tool: 'timer', diagram: 'kettlebell',
-          cue: 'Rest one hand on a chair or knee, lean forward with a flat back, and pull the 6 kg kettlebell up toward your hip (switch arms at halfway).',
+          cue: 'Rest one hand on a chair or knee, lean forward with a flat back, and pull the 6 kg kettlebell up toward your hip — one arm per set.',
           steps: [
             'Start: Stand beside a sturdy chair, rest your free hand on it, lean forward slightly with a flat back, and let your other arm hang straight down holding the 6 kg kettlebell.',
-            'Move: Pull your elbow straight back to lift the kettlebell toward your hip, lower it slowly, and switch arms at the halfway ping.'
+            'Move: Pull your elbow straight back to lift the kettlebell toward your hip and lower it slowly. Do Left arm on Sets 1 & 3, Right arm on Sets 2 & 4.'
           ]
         },
         {
@@ -161,7 +161,7 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Arms)',
           name: 'Tabletop Mini-Cycle Arm Crank',
-          sets: [3, 3, 4], sec: [45, 60, 75], estRepSec: 45,
+          sets: [3, 3, 4], sec: [60, 70, 80],
           tool: 'cardio', cardioType: 'cycle-arms', diagram: 'cycle',
           subPhases: [
             { ratio: 0.5, label: '⏩ Crank Forward', tone: 'work' },
@@ -278,14 +278,14 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'bed', requires: [], gearTag: 'In-Bed',
+          mode: 'bed', requires: [], gearTag: 'In-Bed', unilateral: true,
           name: 'In-Bed Side Knee Opens',
-          sets: [3, 3, 4], reps: ['12 / side', '15 / side', '18 / side'], sec: [40, 50, 60], estRepSec: 40,
+          sets: [4, 4, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [30, 35, 40],
           tool: 'timer', diagram: 'core',
-          cue: 'Lie on your side with knees bent and feet stacked together; lift your top knee up like opening a book (roll onto your other side at halfway).',
+          cue: 'Lie on one side with knees bent and feet stacked together; lift your top knee up like opening a book — one side per set.',
           steps: [
-            'Start: Lie comfortably on your side in bed with your knees bent slightly in front of you and your feet resting on top of each other.',
-            'Move: Keep your feet touching and lift your top knee up toward the ceiling without rolling your hips backward, then lower slowly. Switch sides at the halfway ping.'
+            'Start: Lie comfortably on one side in bed with your knees bent slightly in front of you and your feet resting on top of each other.',
+            'Move: Keep your feet touching and lift your top knee up toward the ceiling without rolling your hips backward, then lower slowly. Switch sides between sets.'
           ]
         }
       ]
@@ -328,14 +328,14 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'bed', requires: [], gearTag: 'In-Bed',
+          mode: 'bed', requires: [], gearTag: 'In-Bed', unilateral: true,
           name: 'In-Bed Straight-Leg Raises',
-          sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Lie on your back with one knee bent and the other leg straight; slowly lift your straight leg up to match the bent knee, then lower it down (switch at halfway).',
+          sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
+          tool: 'timer', diagram: 'core',
+          cue: 'Lie on your back with one knee bent and the other leg straight; slowly lift your straight leg up to knee height and lower it down — one leg per set.',
           steps: [
             'Start: Lie on your back in bed with one knee bent (foot flat on the bed) and your other leg stretched straight out.',
-            'Move: Tighten the front of your straight thigh, lift that straight leg smoothly up to knee height, and lower it slowly back down. Switch legs at the halfway ping.'
+            'Move: Tighten the front of your straight thigh, lift that leg smoothly up to knee height, and lower it slowly back down. Switch legs between sets.'
           ]
         }
       ]
@@ -661,18 +661,14 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
-          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
+          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
           name: '6 kg KB Suitcase March',
-          sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
+          sets: [4, 4, 4], sec: [30, 35, 40],
           tool: 'timer', diagram: 'kettlebell',
-          subPhases: [
-            { ratio: 0.5, label: '✋ Hold in Left Hand', tone: 'work' },
-            { ratio: 0.5, label: '✋ Switch to Right Hand', tone: 'alt' }
-          ],
-          cue: 'Hold the 6 kg kettlebell down at your side in ONE hand like a suitcase and march slowly in place without leaning sideways (switch hands at halfway).',
+          cue: 'Hold the 6 kg kettlebell down at your side in ONE hand like a suitcase and march slowly in place without leaning sideways — one hand per set.',
           steps: [
-            'Start: Stand tall holding the 6 kg kettlebell down by your left side like carrying a heavy suitcase.',
-            'Move: March slowly on the spot keeping both shoulders completely level (don’t lean to the side). Switch to your right hand at the halfway ping.'
+            'Start: Stand tall holding the 6 kg kettlebell down at your side like carrying a heavy suitcase (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
+            'Move: March slowly on the spot keeping both shoulders completely level so your side core muscles stop you leaning.'
           ]
         },
         {
@@ -726,18 +722,14 @@ App.FOCUS_EXERCISES = {
           ]
         },
         {
-          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
+          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
           name: '6 kg KB Standing Side Bends',
-          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [40, 50, 60], estRepSec: 40,
+          sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
           tool: 'timer', diagram: 'kettlebell',
-          subPhases: [
-            { ratio: 0.5, label: '✋ Left Side Bends', tone: 'work' },
-            { ratio: 0.5, label: '✋ Switch to Right Side', tone: 'alt' }
-          ],
-          cue: 'Hold the 6 kg kettlebell in one hand at your side, lean smoothly down toward that side, then use your opposite waist muscles to pull back upright.',
+          cue: 'Hold the 6 kg kettlebell in one hand at your side, lean smoothly down toward that side, then pull back upright — one side per set.',
           steps: [
-            'Start: Stand tall with feet hip-width apart holding the 6 kg kettlebell down at your left side.',
-            'Move: Lean gently sideways to the left (don’t lean forward), then pull back up straight using your right waist. Switch hands at the halfway ping.'
+            'Start: Stand tall with feet hip-width apart holding the 6 kg kettlebell down at one side (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
+            'Move: Lean gently straight sideways toward the weight without leaning forward, then use your opposite waist muscles to pull back upright.'
           ]
         },
         {
@@ -766,139 +758,7 @@ App.FOCUS_EXERCISES = {
     }
   ],
 
-  // 5. GRIP & DEXTERITY (Private unlockable module)
-  dexterity: [
-    {
-      id: 'dex-1',
-      isStrength: false,
-      bothHands: true,
-      unilateral: true,
-      variants: [
-        {
-          mode: 'full', requires: [], gearTag: 'Reflex Tap Lab',
-          name: 'Reflex Tap Intervals',
-          sets: [4, 4, 5], sec: [20, 30, 40], estRepSec: 25,
-          tool: 'tapLab', diagram: 'taps',
-          cue: 'Rest your wrists comfortably and tap evenly on the Left & Right screen pads at a smooth, steady pace.',
-          steps: [
-            'Start: Rest your forearms comfortably with loose shoulders and place fingers lightly over the Left and Right touch pads.',
-            'Move: Tap steadily through the whole timer without tensing your wrists, trying to hold the same pace all the way to the finish.'
-          ]
-        },
-        {
-          mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Reflex Taps',
-          sets: [4, 4, 5], sec: [20, 30, 40], estRepSec: 25,
-          tool: 'tapLab', diagram: 'taps',
-          cue: 'Rest your forearms on a pillow and tap rapidly and evenly on the screen pads with relaxed wrists.',
-          steps: [
-            'Start: Prop your forearms comfortably on a pillow so your shoulders stay completely relaxed.',
-            'Move: Tap smoothly on the Left and Right pads at a steady, crisp rhythm until the chime.'
-          ]
-        }
-      ]
-    },
-    {
-      id: 'dex-2',
-      isStrength: false,
-      bothHands: true,
-      unilateral: true,
-      variants: [
-        {
-          mode: 'full', requires: [], gearTag: 'Tempo Pacer',
-          name: 'Tempo Glides (1–2 in)',
-          sets: [3, 4, 4], sec: [25, 35, 45], estRepSec: 30,
-          tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
-          cue: 'Rest flat, relaxed fingers on the glide pad or pillow and move smoothly side-to-side in tight 1–2 inch strokes to the beat.',
-          steps: [
-            'Start: Rest flat fingers lightly on the on-screen glide pad (or a smooth pillow) with loose elbows.',
-            'Move: Glide back and forth in compact 1–2 inch strokes matching the 220+ BPM build-up beat.'
-          ]
-        },
-        {
-          mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Tempo Glides',
-          sets: [3, 4, 4], sec: [25, 35, 45], estRepSec: 30,
-          tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
-          cue: 'Glide flat, relaxed fingers smoothly 1–2 inches side-to-side across your pillow or sheet to the beat.',
-          steps: [
-            'Start: Rest your elbow comfortably on the mattress with flat fingers touching the pillow or sheet.',
-            'Move: Keep your strokes short (1–2 inches) and relaxed as you match the pacer beat.'
-          ]
-        }
-      ]
-    },
-    {
-      id: 'dex-3',
-      isStrength: false,
-      variants: [
-        {
-          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg KB Grip Hold',
-          sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'hold', diagram: 'kettlebell',
-          cue: 'Stand tall holding the 6 kg kettlebell down at your side in one hand with a firm grip and straight wrist (switch hands at halfway).',
-          steps: [
-            'Start: Stand tall with relaxed shoulders holding the 6 kg kettlebell handle firmly down at your side.',
-            'Move: Squeeze the handle evenly with all fingers without shrugging your shoulder, and switch to your other hand at the halfway ping.'
-          ]
-        },
-        {
-          mode: 'full', requires: [], gearTag: 'Rolled Towel',
-          name: 'Towel Twist Grip Hold',
-          sets: [3, 3, 4], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 5, diagram: 'towel',
-          cue: 'Roll up a hand towel, grip it firmly in front of your chest, and wring it like squeezing out water — reversing twist direction every 5-second chime.',
-          steps: [
-            'Start: Roll up a normal hand towel and grip it tightly with both hands in front of your chest.',
-            'Move: Twist one hand forward and the other backward firmly for 5 seconds, then reverse direction on every chime while breathing calmly.'
-          ]
-        },
-        {
-          mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Towel Twist Hold',
-          sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 5, diagram: 'towel',
-          cue: 'Sit up in bed holding a rolled towel or pillow edge and twist firmly in opposite directions, switching every 5 seconds.',
-          steps: [
-            'Start: Sit upright in bed holding a rolled towel (or the firm edge of a folded pillow) with both hands.',
-            'Move: Wring firmly with smooth tension, switching twist direction on each 5-second ping.'
-          ]
-        }
-      ]
-    },
-    {
-      id: 'dex-4',
-      isStrength: false,
-      bothHands: true,
-      variants: [
-        {
-          mode: 'full', requires: [], gearTag: 'Hand Care',
-          name: 'Finger Spreads & Fist Curls',
-          sets: [2, 3, 3], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Spread all fingers wide like a star, then slowly curl from straight fingers → hooked fingers → soft fist → open wide.',
-          steps: [
-            'Start: Hold both hands comfortably in front of you with wrists relaxed.',
-            'Move: Open your fingers wide like a star for 20 seconds (opening & closing smoothly), then slowly cycle straight hand → hooked fingers → full fist → open.'
-          ]
-        },
-        {
-          mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Finger Spreads & Wrist Circles',
-          sets: [2, 3, 3], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Make a loose fist then flick your fingers open wide repeatedly, followed by slow gentle wrist circles.',
-          steps: [
-            'Start: Rest your elbows comfortably on the bed or pillow with hands lifted.',
-            'Move: Open and flick your fingers wide like stars to release tightness, then slowly roll both wrists in calm circles.'
-          ]
-        }
-      ]
-    }
-  ],
-
-  // 6. FULL-BODY CONDITIONING
+  // 5. FULL-BODY CONDITIONING
   fullbody: [
     {
       id: 'full-1',
@@ -1164,24 +1024,24 @@ App.FOCUS_EXERCISES = {
         },
         {
           mode: 'full', requires: [], gearTag: 'Mobility',
-          name: 'Wrist, Finger & Shoulder Loosener',
-          sets: [2, 2, 3], sec: [60, 60, 75], estRepSec: 60,
-          tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Slowly circle your wrists, spread your fingers wide like a star then curl into a soft fist, and roll your shoulders gently backward.',
+          name: 'Shoulder Rolls & Doorway Chest Stretch',
+          sets: [2, 2, 3], sec: [60, 60, 75],
+          tool: 'timer', breathCue: true, diagram: 'core',
+          cue: 'Stand near a doorway; roll your shoulders gently backward to loosen your upper back, then rest forearms on the frame to gently open your chest.',
           steps: [
-            'Start: Stand or sit comfortably with arms relaxed.',
-            'Move: Take calm breaths as you slowly circle both wrists, open and close your fingers wide, and roll your shoulders in big gentle backward circles.'
+            'Start: Stand tall inside an open doorway with relaxed arms.',
+            'Move: Make 10 big, slow backward shoulder rolls, then place forearms on both sides of the doorway and lean slightly forward while breathing slowly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Wrist & Shoulder Loosener',
-          sets: [2, 2, 3], sec: [50, 60, 75], estRepSec: 50,
-          tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Rest elbows on pillows for slow wrist circles, gentle finger spreads, and relaxed shoulder rolls.',
+          name: 'In-Bed Shoulder Rolls & Chest Opener',
+          sets: [2, 2, 3], sec: [50, 60, 75],
+          tool: 'timer', breathCue: true, diagram: 'core',
+          cue: 'Sit up or lie back with arms resting wide like a T; roll your shoulders gently back and let your chest open on each calm breath.',
           steps: [
-            'Start: Sit or lie back comfortably with your elbows propped on a pillow.',
-            'Move: Slowly roll your wrists, open your fingers wide like stars, and gently roll your shoulders backward to melt away tension.'
+            'Start: Sit comfortably in bed (or lie flat on your back with arms resting wide out to your sides).',
+            'Move: Roll your shoulders slowly backward, drop them away from your ears, and take slow 4-second inhales and 6-second exhales.'
           ]
         }
       ]
@@ -1239,6 +1099,82 @@ App.FOCUS_EXERCISES = {
   ]
 };
 
+// Optional Bed-Friendly Bonus Activities (passcode-unlocked via "✨ Optional Bonus" at bottom of each day)
+App.BONUS_EXERCISES = [
+  {
+    id: 'bonus-taps',
+    isBonus: true,
+    isPrivate: true,
+    isStrength: false,
+    bothHands: true,
+    unilateral: true,
+    handUnit: true,
+    variants: [
+      {
+        mode: 'bed', requires: [], gearTag: 'In-Bed · Tap Lab',
+        name: 'Reflex Tap Intervals',
+        sets: [4, 4, 6], sec: [20, 30, 40],
+        tool: 'tapLab', diagram: 'taps',
+        cue: 'Rest your forearms comfortably on a pillow and tap evenly on the Left & Right screen pads at a smooth, steady pace.',
+        steps: [
+          'Start: Prop your forearms comfortably on a pillow so your shoulders stay relaxed, with fingers resting lightly over the Left and Right touch pads.',
+          'Move: Tap smoothly and steadily through the whole timer without tensing your wrists, holding the same pace all the way to the chime.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'bonus-glides',
+    isBonus: true,
+    isPrivate: true,
+    isStrength: false,
+    bothHands: true,
+    unilateral: true,
+    handUnit: true,
+    variants: [
+      {
+        mode: 'bed', requires: [], gearTag: 'In-Bed · Tempo Pacer',
+        name: 'Tempo Glides (1–2 in)',
+        sets: [4, 4, 6], sec: [25, 35, 45],
+        tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
+        cue: 'Rest flat, relaxed fingers on the glide pad or pillow and glide smoothly 1–2 inches side-to-side to the beat.',
+        steps: [
+          'Start: Rest your elbow comfortably on the mattress or pillow with flat fingers touching the on-screen glide pad (or sheet).',
+          'Move: Keep your strokes compact (1–2 inches) and relaxed as you ride the 220+ BPM build-up pacer.'
+        ]
+      }
+    ]
+  },
+  {
+    id: 'bonus-hands',
+    isBonus: true,
+    isPrivate: true,
+    isStrength: false,
+    bothHands: true,
+    variants: [
+      {
+        mode: 'bed', requires: [], gearTag: 'In-Bed · Hand Care',
+        name: 'Finger Spreads & Wrist Circles',
+        sets: [2, 2, 3], sec: [40, 50, 60],
+        tool: 'timer', breathCue: true, diagram: 'taps',
+        cue: 'Spread all fingers wide like a star, curl softly into a fist, then roll both wrists in slow calm circles.',
+        steps: [
+          'Start: Prop your elbows comfortably on a pillow with hands relaxed and lifted slightly.',
+          'Move: Spread fingers wide like a star then slowly curl straight → hooked → soft fist → open, finishing with gentle wrist circles.'
+        ]
+      }
+    ]
+  }
+];
+
+App.getBonusExerciseForDay = function (day) {
+  const list = App.BONUS_EXERCISES || [];
+  if (!list.length) return null;
+  const dayIdx = Math.max(0, App.DAYS.indexOf(day));
+  const swapOffset = (App.state && App.state.bonusSwaps && Number.isInteger(App.state.bonusSwaps[day])) ? App.state.bonusSwaps[day] : 0;
+  return list[(dayIdx + swapOffset) % list.length];
+};
+
 // Optional Quick 3–4 Min Boosts (Short on time? Pick one quick move!)
 App.FINISHER_EXERCISES = {
   boxing: {
@@ -1247,9 +1183,9 @@ App.FINISHER_EXERCISES = {
     isStrength: false,
     variants: [
       {
-        mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
+        mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing',
         name: '3-Min Music Boxing Burst',
-        sets: [2, 2, 3], sec: [90, 105, 120], estRepSec: 90,
+        sets: [2, 2, 3], sec: [90, 105, 120],
         tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
         cue: 'Two quick, upbeat rounds on your wall music boxing machine to get your heart rate up fast.',
         steps: [
@@ -1260,7 +1196,7 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
         name: '3-Min Mini-Cycle Brisk Spin',
-        sets: [2, 2, 3], sec: [60, 75, 90], estRepSec: 60,
+        sets: [2, 2, 3], sec: [60, 75, 90],
         tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
         cue: 'Place your mini pedal bike in front of a chair and spin briskly for 30 seconds, then steady for the rest of the minute.',
         steps: [
@@ -1271,7 +1207,7 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'full', requires: [], gearTag: 'Bodyweight',
         name: '3-Min Shadow Boxing Burst',
-        sets: [2, 2, 3], sec: [60, 75, 90], estRepSec: 60,
+        sets: [2, 2, 3], sec: [60, 75, 90],
         tool: 'timer', diagram: 'boxing',
         cue: 'Throw fast, light straight punches into the air — zero gear, quick cardio boost!',
         steps: [
@@ -1282,43 +1218,12 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
         name: 'In-Bed Fast Air Punches',
-        sets: [2, 2, 3], sec: [45, 60, 75], estRepSec: 45,
+        sets: [2, 2, 3], sec: [45, 60, 75],
         tool: 'timer', diagram: 'boxing',
         cue: 'Sit tall in bed and throw quick, relaxed straight punches forward with steady breathing.',
         steps: [
           'Start: Sit upright in bed with shoulders relaxed down and fists ready by your chest.',
           'Move: Alternate brisk straight punches forward into the air, shaking out your arms during rest.'
-        ]
-      }
-    ]
-  },
-  dexterity: {
-    id: 'fin-dexterity',
-    isFinisher: true,
-    isStrength: false,
-    bothHands: true,
-    unilateral: true,
-    variants: [
-      {
-        mode: 'full', requires: [], gearTag: 'Reflex Tap Lab',
-        name: '4-Min Reflex Tap Intervals',
-        sets: [2, 3, 3], sec: [25, 30, 40], estRepSec: 25,
-        tool: 'tapLab', diagram: 'taps',
-        cue: 'Quick reflex tap session on the Left & Right pads with relaxed wrists and steady rhythm.',
-        steps: [
-          'Start: Rest forearms comfortably with fingers ready over the Left and Right touch pads.',
-          'Move: Tap smoothly and consistently all the way to the finish chime.'
-        ]
-      },
-      {
-        mode: 'bed', requires: [], gearTag: 'In-Bed',
-        name: 'In-Bed Reflex Taps',
-        sets: [2, 3, 3], sec: [25, 30, 40], estRepSec: 25,
-        tool: 'tapLab', diagram: 'taps',
-        cue: 'Prop forearms on a pillow and tap evenly on the screen pads with relaxed wrists.',
-        steps: [
-          'Start: Rest forearms comfortably on a pillow so your shoulders stay dropped.',
-          'Move: Hold a crisp, steady tapping pace until the chime, then shake hands loose.'
         ]
       }
     ]
@@ -1432,13 +1337,13 @@ App.FINISHER_EXERCISES = {
       },
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
-        name: 'In-Bed Wrist & Shoulder Loosener',
-        sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
-        tool: 'timer', breathCue: true, diagram: 'taps',
-        cue: 'Slow wrist circles, wide finger spreads, and gentle shoulder rolls paired with calm breathing.',
+        name: 'In-Bed Shoulder Rolls & Chest Opener',
+        sets: [2, 2, 2], sec: [60, 75, 90],
+        tool: 'timer', breathCue: true, diagram: 'core',
+        cue: 'Sit up or lie back with arms resting wide like a T; roll your shoulders gently back and open your chest on each calm breath.',
         steps: [
-          'Start: Sit or lie back comfortably with elbows propped on pillows.',
-          'Move: Roll your wrists slowly, open your fingers wide like stars, and let your shoulders drop away from your ears on every exhale.'
+          'Start: Sit comfortably in bed (or lie flat on your back with arms resting wide out to your sides).',
+          'Move: Roll your shoulders slowly backward and let them melt away from your ears on every 6-second exhale.'
         ]
       }
     ]
@@ -1518,7 +1423,6 @@ App.resolveVariant = function (ex, day = null) {
     name: App.formatCue((ov && ov.name) || chosen.name),
     gearTag: App.formatCue(chosen.gearTag || ''),
     personalNote: (ov && ov.note) || '',
-    swappedForWrist: false,
     swappedForGear: chosen.mode !== 'bed' && !!(firstFull && !hasGear(firstFull) && chosen !== firstFull),
     canSwap: compatible.length > 1,
     manualSwapped: (swapIdx % compatible.length) !== 0

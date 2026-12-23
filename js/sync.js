@@ -1,4 +1,4 @@
-// Phone Share Sheet Backup (Google Drive / Files), JSON Export/Import, Zero-Setup STAM1: Codes & Private GitHub Gist Auto-Backup
+// Phone Share Sheet Backup (Google Drive / Files), JSON Export/Import & Private GitHub Gist Auto-Backup
 window.App = window.App || {};
 
 App._syncDebounce = null;
@@ -40,10 +40,6 @@ App.syncAudioControlsUI = function () {
   const voice = document.getElementById('voiceCoachToggle');
   if (voice) voice.checked = App.state.voiceEnabled !== false;
   if (App.updateNotifyButtonUI) App.updateNotifyButtonUI();
-};
-
-App.setBackupFeedback = function (msg, isError = false) {
-  App.setSyncFeedback(msg, isError);
 };
 
 App.setSyncFeedback = function (msg, isError = false) {
@@ -97,7 +93,6 @@ App.shareBackupToDrive = async function () {
           text: 'Save to Google Drive or Files to back up your workout logs.'
         });
         App.markBackedUpNow();
-        App.setBackupFeedback('Backup shared! Save it to Google Drive or Files.');
         App.setSyncFeedback('Backup shared to your device / Drive ✓');
         if (App.showToast) App.showToast('Backup saved ✓');
         App.playPing();
@@ -107,7 +102,23 @@ App.shareBackupToDrive = async function () {
   } catch (err) {
     if (err && err.name === 'AbortError') return; // User closed share sheet
   }
-  // Desktop / unsupported browser fallback: direct .json download
+  // Android WebView blocks blob downloads — copy JSON cleanly to clipboard as honest fallback
+  if (App.isNativeAndroid && App.isNativeAndroid()) {
+    try {
+      const jsonStr = JSON.stringify(App.getExportableState(), null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(jsonStr);
+        App.markBackedUpNow();
+        App.setSyncFeedback('Backup JSON copied to clipboard (or use GitHub Gist auto-backup below) ✓');
+        if (App.showToast) App.showToast('Backup JSON copied to clipboard ✓');
+        App.playPing();
+        return;
+      }
+    } catch (e) {}
+    App.setSyncFeedback('Use GitHub Gist auto-backup below for automatic Android backups.', true);
+    return;
+  }
+  // Desktop / standard browser fallback: direct .json download
   App.exportBackupJSON();
 };
 
@@ -120,7 +131,6 @@ App.exportBackupJSON = function () {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   App.markBackedUpNow();
-  App.setBackupFeedback(`Downloaded ${filename} — save it to Google Drive or Files.`);
   App.setSyncFeedback(`Downloaded ${filename} ✓`);
   if (App.showToast) App.showToast('Backup file downloaded ✓');
 };
@@ -139,17 +149,17 @@ App.importBackupJSON = function (e) {
         gistId: App.state.gistId
       };
       App.syncWeekStartIfClean();
+      if (App.performNewDayRolloverIfNeeded) App.performNewDayRolloverIfNeeded();
       App.saveState();
       App.applyTheme();
       App.syncAudioControlsUI();
       App.renderAll();
+      if (App.syncNativeReminders) App.syncNativeReminders(false);
       App.renderLastBackupLabel();
       App.playChime();
-      App.setBackupFeedback('Backup restored successfully!');
       App.setSyncFeedback('Backup restored successfully!');
       if (App.showToast) App.showToast('Backup restored ✓');
     } catch (err) {
-      App.setBackupFeedback(`Restore failed: ${err.message}`, true);
       App.setSyncFeedback(`Restore failed: ${err.message}`, true);
     } finally {
       e.target.value = '';
@@ -164,15 +174,10 @@ App.hasCloudSync = function () {
 
 App.updateSyncBadge = function () {
   const dot = document.getElementById('syncStatusDot');
-  const lbl = document.getElementById('syncStatusLabel');
-  if (!dot || !lbl) return;
-  if (App.hasCloudSync()) {
-    dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-    lbl.textContent = 'Synced';
-  } else {
-    dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-    lbl.textContent = 'Menu';
-  }
+  if (!dot) return;
+  dot.className = App.hasCloudSync()
+    ? 'w-2 h-2 rounded-full bg-emerald-400'
+    : 'w-2 h-2 rounded-full bg-amber-400';
 };
 
 App.openSyncModal = function () {

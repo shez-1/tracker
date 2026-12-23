@@ -214,11 +214,13 @@ App.speak = function (text, interrupt = true) {
 
     if (interrupt) {
       clearTimeout(App._speakTimer);
+      App._speakTimer = null;
       const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
       if (wasBusy) {
         window.speechSynthesis.cancel();
         // Small defer prevents iOS Safari & Chrome from silently dropping speak() right after cancel()
         App._speakTimer = setTimeout(() => {
+          App._speakTimer = null;
           try {
             window.speechSynthesis.resume();
             window.speechSynthesis.speak(utter);
@@ -226,6 +228,15 @@ App.speak = function (text, interrupt = true) {
         }, 45);
         return;
       }
+    } else if (App._speakTimer) {
+      // Queue cleanly after a pending interrupt defer so order is preserved
+      setTimeout(() => {
+        try {
+          window.speechSynthesis.resume();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }, 60);
+      return;
     }
     window.speechSynthesis.resume();
     window.speechSynthesis.speak(utter);
@@ -234,6 +245,7 @@ App.speak = function (text, interrupt = true) {
 
 App.stopSpeaking = function () {
   clearTimeout(App._speakTimer);
+  App._speakTimer = null;
   if (App.isNativeAndroid && App.isNativeAndroid() && App.nativeStopSpeak) App.nativeStopSpeak();
   try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 };
@@ -246,25 +258,14 @@ App.toggleVoicePref = function (enabled) {
 };
 
 App.testVoice = function () {
+  if (App.state.muted || App.state.volume <= 0) {
+    if (App.showToast) App.showToast('Sound is muted — tap 🔊 to unmute first!');
+    return;
+  }
   const prev = App.state.voiceEnabled;
   App.state.voiceEnabled = true;
   App.speak('Voice coach ready. 10 seconds left. Great pace!', true);
   App.state.voiceEnabled = prev;
-};
-
-App.getBreathPhase = function (elapsedMs) {
-  const t = (elapsedMs % App.BREATH_CYCLE_MS) / 1000;
-  if (t < 4) return { label: 'Inhale', count: Math.floor(t) + 1, scale: 1 + (t / 4) * 0.16 };
-  return { label: 'Exhale', count: Math.floor(t - 4) + 1, scale: 1.16 - ((t - 4) / 6) * 0.16 };
-};
-
-App.updateBreathElement = function (el, elapsedMs, show) {
-  if (!el) return;
-  if (!show) { el.classList.add('hidden'); return; }
-  const phase = App.getBreathPhase(elapsedMs);
-  el.classList.remove('hidden');
-  el.textContent = `${phase.label} ${phase.count}`;
-  el.style.transform = `scale(${phase.scale.toFixed(2)})`;
 };
 
 App.updateVolume = function (v) {
@@ -278,10 +279,5 @@ App.toggleMute = function () {
   App.state.muted = !App.state.muted;
   if (App.state.muted) App.stopSpeaking();
   if (App.syncAudioControlsUI) App.syncAudioControlsUI();
-  App.saveState();
-};
-
-App.toggleRestBreathPref = function (val) {
-  App.state.restBreathEnabled = !!val;
   App.saveState();
 };

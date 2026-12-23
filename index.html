@@ -30,13 +30,12 @@
   <script defer src="js/state.js"></script>
   <script defer src="js/native-android.js"></script>
   <script defer src="js/audio.js"></script>
-  <script defer src="js/timer.js"></script>
   <script defer src="js/labs.js"></script>
   <script defer src="js/guided.js"></script>
   <script defer src="js/sync.js"></script>
   <script defer src="js/app.js"></script>
 </head>
-<body class="bg-stone-100 dark:bg-[#131514] text-stone-900 dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-sage-500/30 pb-6">
+<body class="bg-stone-100 dark:bg-[#131514] text-stone-900 dark:text-stone-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-sage-500/30 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
   <div class="max-w-xl mx-auto px-3.5 py-3">
 
     <!-- SLIM PHONE HEADER BAR -->
@@ -59,26 +58,25 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="headerMuteBtn" onclick="App.toggleMute()" class="flex items-center justify-center bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Mute / Unmute Sound">🔊</button>
-        <button onclick="App.openPerfLabModal('progress')" class="flex items-center justify-center bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-300 transition" title="Progress">📊</button>
+        <button id="headerMuteBtn" onclick="App.toggleMute()" aria-label="Mute or unmute sound" class="flex items-center justify-center bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Mute / Unmute Sound">🔊</button>
+        <button onclick="App.openPerfLabModal('progress')" aria-label="Open progress and history" class="flex items-center justify-center bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-800 dark:text-sky-300 transition" title="Progress">📊</button>
 
         <!-- Clean ⋯ Overflow Menu -->
         <div class="relative">
-          <button onclick="App.toggleDropdown(event, 'headerMoreMenu')" class="flex items-center gap-1.5 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Menu">
+          <button onclick="App.toggleDropdown(event, 'headerMoreMenu')" aria-label="Open menu" class="flex items-center gap-1.5 bg-white dark:bg-stone-900 hover:bg-stone-50 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-800 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-stone-700 dark:text-stone-200 transition shadow-sm" title="Menu">
             <span id="syncStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            <span id="syncStatusLabel" class="hidden">Menu</span>
             <span>⋯</span>
           </button>
           <div id="headerMoreMenu" onclick="event.stopPropagation()" class="hidden absolute right-0 mt-2 w-52 rounded-xl bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 shadow-xl py-1.5 z-40 text-xs">
             <button id="headerReflexLabBtn" onclick="App.openTapLabModal()" class="hidden w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 font-semibold text-amber-600 dark:text-amber-400"><span>⚡</span><span>Reflex Tap Lab</span></button>
-            <button id="headerLockPrivateBtn" onclick="App.handleLockNow(); App.closeAllDropdowns()" class="hidden w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 text-stone-600 dark:text-stone-300"><span>🔒</span><span>Lock Module</span></button>
+            <button id="headerLockPrivateBtn" onclick="App.handleLockNow(); App.closeAllDropdowns()" class="hidden w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 text-stone-600 dark:text-stone-300"><span>🔒</span><span>Hide Bonus</span></button>
             <div id="headerPrivateDivider" class="hidden my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <button onclick="App.openGearModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>⚙️</span><span>Gear &amp; Settings</span></button>
             <button onclick="App.showReminderSnoozeBanner(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🔔</span><span>Remind Me Later</span></button>
             <button onclick="App.openSyncModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>☁️</span><span>Sync &amp; Backup</span></button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.6</span>
+              <span id="menuVersionLabel">v4.7</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -179,7 +177,7 @@
             <div id="waterGoalDoneText" class="hidden text-[10px] font-semibold text-sage-500">Daily goal hit! ✓</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="App.undoWaterCup()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Undo last cup">↺</button>
+            <button onclick="App.undoWaterCup()" aria-label="Undo last water cup" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Undo last cup">↺</button>
             <button id="waterAddBtn" onclick="App.addWaterCup()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition active:scale-95">💧 +200ml</button>
           </div>
         </div>
@@ -213,14 +211,14 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.6</span>
+      <span id="footerVersionLabel">v4.7</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
   </div>
 
-  <!-- GLOBAL UNDO TOAST -->
-  <div id="appToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 items-center gap-3 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-stone-100 dark:text-stone-900 shadow-2xl text-xs font-medium max-w-[92vw]">
+  <!-- GLOBAL UNDO TOAST (z-[70] so Undo stays visible above all modals) -->
+  <div id="appToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] items-center gap-3 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 text-stone-100 dark:text-stone-900 shadow-2xl text-xs font-medium max-w-[92vw]">
     <span id="appToastText" class="truncate">Done</span>
     <button id="appToastUndoBtn" onclick="App.triggerToastUndo()" class="hidden px-2.5 py-1 rounded-lg bg-sage-600 text-white font-bold shrink-0">Undo</button>
   </div>
@@ -308,7 +306,7 @@
               <button id="remModeHolidayBtn" onclick="App.setReminderScheduleMode('holiday')" class="px-2 py-1 rounded-md text-[11px] font-medium transition">🌴 Holiday</button>
             </div>
           </div>
-          <p class="text-[10px] text-stone-500 dark:text-stone-400">Work starts at 10am Mon–Fri &amp; 1pm Sat–Sun. Holiday starts at 1pm every day.</p>
+          <p id="remHoursHint" class="text-[10px] text-stone-500 dark:text-stone-400">Work starts at 10:00 Mon–Fri &amp; 13:00 Sat–Sun. Holiday starts at 13:00 every day.</p>
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="text-[10px] text-stone-400">Work Start</label>
@@ -515,15 +513,15 @@
     </div>
   </div>
 
-  <!-- MODAL: Quick Passcode Prompt (when selecting locked focus from dropdown) -->
+  <!-- MODAL: Quick Passcode Prompt (when tapping ✨ Optional Bonus) -->
   <div id="passcodePromptModal" onclick="App.handleBackdropClose(event, 'passcodePromptModal', App.cancelPasscodePrompt)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">🔒 Access Code Required</h3>
-        <button onclick="App.cancelPasscodePrompt()" class="p-1 text-stone-400">✕</button>
+        <button onclick="App.cancelPasscodePrompt()" aria-label="Close" class="p-1 text-stone-400">✕</button>
       </div>
-      <p class="text-[11px] text-stone-500 dark:text-stone-400">Enter your access code to unlock this focus for the current session.</p>
-      <input id="quickAccessCodeInput" type="password" inputmode="numeric" placeholder="Enter access code..." onkeydown="if(event.key==='Enter') App.submitQuickAccessCode()" class="w-full px-3 py-2 rounded-xl text-xs bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-sage-500">
+      <p class="text-[11px] text-stone-500 dark:text-stone-400">Enter your access code to unlock Optional Bonus for this session.</p>
+      <input id="quickAccessCodeInput" type="password" placeholder="Enter access code..." onkeydown="if(event.key==='Enter') App.submitQuickAccessCode()" class="w-full px-3 py-2 rounded-xl text-xs bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-sage-500">
       <div id="quickAccessCodeError" class="hidden text-[11px] font-medium text-rose-500"></div>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="App.cancelPasscodePrompt()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800">Cancel</button>
@@ -608,8 +606,8 @@
             <span class="font-bold tabular-nums text-sage-600 dark:text-sage-400"><span id="guidedTapCount">0</span> taps (<span id="guidedTapTps">0.0</span>/s)</span>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
-            <button id="guidedPadLeft" onmousedown="App.registerGuidedTap('left')" ontouchstart="App.handleGuidedTapTouch(event, 'left')" class="py-7 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold uppercase tracking-wide active:scale-95 transition-transform">Left Hand</button>
-            <button id="guidedPadRight" onmousedown="App.registerGuidedTap('right')" ontouchstart="App.handleGuidedTapTouch(event, 'right')" class="py-7 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold uppercase tracking-wide active:scale-95 transition-transform">Right Hand</button>
+            <button id="guidedPadLeft" onmousedown="App.registerGuidedTap('left')" ontouchstart="App.handleGuidedTapTouch(event, 'left')" class="tap-pad py-7 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold uppercase tracking-wide active:scale-95 transition-transform">Left Hand</button>
+            <button id="guidedPadRight" onmousedown="App.registerGuidedTap('right')" ontouchstart="App.handleGuidedTapTouch(event, 'right')" class="tap-pad py-7 rounded-xl bg-white dark:bg-stone-950 border-2 border-stone-300 dark:border-stone-700 text-sm font-bold uppercase tracking-wide active:scale-95 transition-transform">Right Hand</button>
           </div>
         </div>
 
@@ -703,11 +701,11 @@
           </div>
 
           <div class="grid grid-cols-2 gap-3">
-            <button id="padLeft" onmousedown="App.registerTapSide('left')" ontouchstart="App.handleTapPadTouch(event, 'left')" class="py-10 px-3 rounded-2xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 shadow-sm active:scale-95 transition-transform flex flex-col items-center justify-center gap-1.5">
+            <button id="padLeft" onmousedown="App.registerTapSide('left')" ontouchstart="App.handleTapPadTouch(event, 'left')" class="tap-pad py-10 px-3 rounded-2xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 shadow-sm active:scale-95 transition-transform flex flex-col items-center justify-center gap-1.5">
               <span class="text-sm font-bold uppercase tracking-wide text-stone-900 dark:text-stone-100">Left Hand</span>
               <span id="tapLeftCount" class="text-xs font-semibold text-sage-500 tabular-nums">0 taps</span>
             </button>
-            <button id="padRight" onmousedown="App.registerTapSide('right')" ontouchstart="App.handleTapPadTouch(event, 'right')" class="py-10 px-3 rounded-2xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 shadow-sm active:scale-95 transition-transform flex flex-col items-center justify-center gap-1.5">
+            <button id="padRight" onmousedown="App.registerTapSide('right')" ontouchstart="App.handleTapPadTouch(event, 'right')" class="tap-pad py-10 px-3 rounded-2xl bg-white dark:bg-stone-900 border-2 border-stone-300 dark:border-stone-700 shadow-sm active:scale-95 transition-transform flex flex-col items-center justify-center gap-1.5">
               <span class="text-sm font-bold uppercase tracking-wide text-stone-900 dark:text-stone-100">Right Hand</span>
               <span id="tapRightCount" class="text-xs font-semibold text-sage-500 tabular-nums">0 taps</span>
             </button>
@@ -751,7 +749,7 @@
               <span class="font-bold">🗓️ Last 28 Days Activity</span>
               <span id="progressHeatmapSummary" class="text-[11px] font-semibold text-sage-500">0 active days</span>
             </div>
-            <div id="progressHeatmapGrid" class="grid grid-cols-14 gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
+            <div id="progressHeatmapGrid" class="grid gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
@@ -794,7 +792,7 @@
             <button onclick="App.openAddPastModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-sm shrink-0">+ Add Past</button>
           </div>
 
-          <div id="historyFilterPills" class="flex flex-wrap gap-1.5"></div>
+          <div id="historyFilterPills" class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5"></div>
 
           <div id="allHistoryList" class="space-y-2"></div>
         </div>
@@ -887,7 +885,7 @@
       <div id="histDetailEdit" class="hidden space-y-3">
         <div id="histDetailEditForm" class="space-y-2.5"></div>
         <div class="flex justify-end gap-2 pt-2 border-t border-stone-200 dark:border-stone-800">
-          <button onclick="App.cancelEditHistoryEntry()" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">Cancel</button>
+          <button onclick="App.cancelEditHistoryEntry()" class="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 font-medium">← Back</button>
           <button onclick="App.saveEditHistoryEntry()" class="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-500 text-white font-semibold">Save</button>
         </div>
       </div>
@@ -1006,7 +1004,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Backup & Auto-Sync (Phone Share Sheet to Drive/Files, Private GitHub Gist, Instant Sync Code) -->
+  <!-- MODAL: Backup & Auto-Sync (Phone Share Sheet to Drive/Files & Private GitHub Gist) -->
   <div id="syncModal" onclick="App.handleBackdropClose(event, 'syncModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">

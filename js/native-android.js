@@ -83,6 +83,33 @@ App.initNativeAndroid = async function () {
   const LN = App.getNativePlugin('LocalNotifications');
   if (!LN) return;
   try {
+    // Register notification action listener FIRST so cold-start taps (+200ml / In 30m) are never missed
+    if (LN.addListener && !App._nativeListenersBound) {
+      App._nativeListenersBound = true;
+      LN.addListener('localNotificationActionPerformed', ev => {
+        const actionId = ev && ev.actionId;
+        const notif = (ev && ev.notification) || {};
+        const extra = notif.extra || {};
+        const nid = Number(notif.id) || 0;
+
+        if (actionId === 'workout_snooze_30') {
+          App.snoozeWorkoutReminder(30);
+        } else if (actionId === 'workout_snooze_60') {
+          App.snoozeWorkoutReminder(60);
+        } else if (actionId === 'workout_snooze_120') {
+          App.snoozeWorkoutReminder(120);
+        } else if (actionId === 'water_log_cup') {
+          if (App.addWaterCup) App.addWaterCup(true);
+        } else if (actionId === 'water_snooze_30') {
+          App.snoozeWaterReminder(30);
+        } else if (actionId === 'tap') {
+          if (extra.kind === 'workout' || (nid >= 200 && nid <= 220)) {
+            if (App.showReminderSnoozeBanner) App.showReminderSnoozeBanner();
+          }
+        }
+      });
+    }
+
     if (LN.createChannel) {
       await LN.createChannel({
         id: App.NATIVE_ALERT_CHANNEL,
@@ -111,32 +138,6 @@ App.initNativeAndroid = async function () {
     }
 
     await App.registerNativeActionTypes();
-
-    if (LN.addListener && !App._nativeListenersBound) {
-      App._nativeListenersBound = true;
-      LN.addListener('localNotificationActionPerformed', ev => {
-        const actionId = ev && ev.actionId;
-        const notif = (ev && ev.notification) || {};
-        const extra = notif.extra || {};
-        const nid = Number(notif.id) || 0;
-
-        if (actionId === 'workout_snooze_30') {
-          App.snoozeWorkoutReminder(30);
-        } else if (actionId === 'workout_snooze_60') {
-          App.snoozeWorkoutReminder(60);
-        } else if (actionId === 'workout_snooze_120') {
-          App.snoozeWorkoutReminder(120);
-        } else if (actionId === 'water_log_cup') {
-          if (App.addWaterCup) App.addWaterCup(true);
-        } else if (actionId === 'water_snooze_30') {
-          App.snoozeWaterReminder(30);
-        } else if (actionId === 'tap') {
-          if (extra.kind === 'workout' || (nid >= 200 && nid <= 220)) {
-            if (App.showReminderSnoozeBanner) App.showReminderSnoozeBanner();
-          }
-        }
-      });
-    }
 
     const perm = await LN.checkPermissions();
     App._nativeNotifyGranted = perm && perm.display === 'granted';
@@ -290,13 +291,15 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
       return { startMins, endMins };
     };
 
-    // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if today already started)
+    // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if today already started or snoozed to tomorrow)
     if (rem.workoutEnabled) {
       const todayName = App.getTodayDayName();
+      const todayIso = App.getIsoDate();
       const todayStarted = App.getDayCompletion ? App.getDayCompletion(todayName).anySetDone : false;
+      const snoozedToday = rem.workoutSnoozedDate === todayIso;
 
       for (let offset = 0; offset < 7; offset++) {
-        if (offset === 0 && todayStarted) continue; // Smart skip: already worked out today!
+        if (offset === 0 && (todayStarted || snoozedToday)) continue; // Smart skip: already worked out or skipped for today!
 
         const targetDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + offset);
         const dayName = dayMap[targetDate.getDay()];
@@ -386,14 +389,21 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
 
 // Snooze workout reminder for X minutes, 'tonight' (8:00 PM), or 'tomorrow'
 App.snoozeWorkoutReminder = async function (option) {
+  if (!App.isNativeAndroid()) {
+    if (App.hideReminderSnoozeBanner) App.hideReminderSnoozeBanner();
+    if (App.showToast) App.showToast('Reminder snooze works in the Android app.');
+    return;
+  }
   if (option === 'tomorrow') {
-    if (App.isNativeAndroid()) {
-      const LN = App.getNativePlugin('LocalNotifications');
-      if (LN) {
-        try {
-          await LN.cancel({ notifications: [{ id: 200 }, { id: 201 }, { id: App.WORKOUT_SNOOZE_ID }] });
-        } catch (e) {}
-      }
+    if (App.state && App.state.reminders) {
+      App.state.reminders.workoutSnoozedDate = App.getIsoDate();
+      App.saveState();
+    }
+    const LN = App.getNativePlugin('LocalNotifications');
+    if (LN) {
+      try {
+        await LN.cancel({ notifications: [{ id: 200 }, { id: 201 }, { id: App.WORKOUT_SNOOZE_ID }] });
+      } catch (e) {}
     }
     if (App.hideReminderSnoozeBanner) App.hideReminderSnoozeBanner();
     if (App.showToast) App.showToast('Skipped for today — next reminder tomorrow ✓');
@@ -490,7 +500,8 @@ App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
         rate: 1.03,
         pitch: 1.0,
         volume: Math.max(0.1, Math.min(1, volume)),
-        category: 'playback'
+        category: 'playback',
+        queueStrategy: interrupt ? 0 : 1
       }).catch(() => {});
     };
     if (interrupt && TTS.stop) {

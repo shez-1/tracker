@@ -1,11 +1,10 @@
 // Core constants, equipment catalog, focus modules, weekly presets, and inline SVG form diagrams
 window.App = window.App || {};
 
-App.APP_VERSION = 'v4.6';
+App.APP_VERSION = 'v4.7';
 App.DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 App.STORAGE_KEY = 'home_fitness_stamina_tracker_v4';
 App.LEGACY_STORAGE_KEY = 'stamina_stability_tracker_v3';
-App.BREATH_CYCLE_MS = 10000; // 4s inhale, 6s exhale
 
 // Deterministic lightweight hash (works on file://, localhost, and HTTPS)
 App.hashPasscode = function (str) {
@@ -86,14 +85,14 @@ App.FOCUSES = {
   },
   dexterity: {
     id: 'dexterity',
-    name: 'Grip & Dexterity',
-    short: 'Grip',
-    icon: '⚡',
+    name: 'Optional Bonus',
+    short: 'Bonus',
+    icon: '✨',
     privateModule: true,
     pillCls: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
-    subtitle: 'Tap speed, tempo glides, grip holds & wrist care.',
+    subtitle: 'Bed-friendly reflex taps, tempo glides & hand care.',
     pillars: ['dexterity'],
-    heavyMuscles: ['dexterity']
+    heavyMuscles: []
   },
   fullbody: {
     id: 'fullbody',
@@ -117,16 +116,7 @@ App.FOCUSES = {
   }
 };
 
-App.FOCUS_ORDER = ['upper', 'legs', 'cardio', 'core', 'dexterity', 'fullbody', 'recovery'];
-
-App.BALANCE_PILLARS = [
-  { id: 'cardio', label: 'Cardio', icon: '❤️' },
-  { id: 'upper', label: 'Upper', icon: '💪' },
-  { id: 'legs', label: 'Legs', icon: '🦵' },
-  { id: 'core', label: 'Core', icon: '🎯' },
-  { id: 'dexterity', label: 'Grip', icon: '⚡', privateModule: true },
-  { id: 'recovery', label: 'Recovery', icon: '🌬️' }
-];
+App.FOCUS_ORDER = ['upper', 'legs', 'cardio', 'core', 'fullbody', 'recovery'];
 
 App.WEEKLY_PRESETS = {
   balanced: {
@@ -141,58 +131,6 @@ App.WEEKLY_PRESETS = {
       Fri: { focus: 'cardio', finisher: 'boxing' },
       Sat: { focus: 'fullbody', finisher: 'none' },
       Sun: { focus: 'recovery', finisher: 'none' }
-    },
-    unlockedDays: {
-      Fri: { focus: 'dexterity', finisher: 'boxing' }
-    }
-  },
-  cardio: {
-    id: 'cardio',
-    name: 'Cardio & Stamina Priority',
-    desc: 'Three aerobic/boxing sessions paired with supportive strength, core & recovery.',
-    days: {
-      Mon: { focus: 'cardio', finisher: 'none' },
-      Tue: { focus: 'upper', finisher: 'none' },
-      Wed: { focus: 'cardio', finisher: 'core' },
-      Thu: { focus: 'legs', finisher: 'none' },
-      Fri: { focus: 'cardio', finisher: 'boxing' },
-      Sat: { focus: 'fullbody', finisher: 'none' },
-      Sun: { focus: 'recovery', finisher: 'none' }
-    },
-    unlockedDays: {
-      Fri: { focus: 'cardio', finisher: 'dexterity' }
-    }
-  },
-  strength: {
-    id: 'strength',
-    name: 'Strength & Muscle Focus',
-    desc: 'Upper/Lower split twice weekly using your 6 kg KB & step + bands, with 2 cardio hits.',
-    days: {
-      Mon: { focus: 'upper', finisher: 'none' },
-      Tue: { focus: 'legs', finisher: 'none' },
-      Wed: { focus: 'cardio', finisher: 'core' },
-      Thu: { focus: 'upper', finisher: 'posture' },
-      Fri: { focus: 'legs', finisher: 'none' },
-      Sat: { focus: 'fullbody', finisher: 'none' },
-      Sun: { focus: 'recovery', finisher: 'none' }
-    },
-    unlockedDays: {
-      Thu: { focus: 'upper', finisher: 'dexterity' }
-    }
-  },
-  dexterity: {
-    id: 'dexterity',
-    name: 'Grip & Stamina Hybrid',
-    desc: 'Dedicated Grip & Dexterity 3x/week balanced with cardio & full-body conditioning.',
-    privateModule: true,
-    days: {
-      Mon: { focus: 'dexterity', finisher: 'none' },
-      Tue: { focus: 'cardio', finisher: 'none' },
-      Wed: { focus: 'recovery', finisher: 'none' },
-      Thu: { focus: 'dexterity', finisher: 'core' },
-      Fri: { focus: 'cardio', finisher: 'dexterity' },
-      Sat: { focus: 'fullbody', finisher: 'none' },
-      Sun: { focus: 'recovery', finisher: 'none' }
     }
   }
 };
@@ -200,7 +138,6 @@ App.WEEKLY_PRESETS = {
 App.FINISHERS = {
   none: { id: 'none', label: 'No Finisher', short: 'None', pillars: [] },
   boxing: { id: 'boxing', label: '+3m Music Boxing Burnout', short: '+Boxing', pillars: ['cardio'] },
-  dexterity: { id: 'dexterity', label: '+4m Grip & Reflex Finisher', short: '+Grip', pillars: ['dexterity'], privateModule: true },
   core: { id: 'core', label: '+4m Core Stability Finisher', short: '+Core', pillars: ['core'] },
   cycle: { id: 'cycle', label: '+5m Mini-Cycle Flush', short: '+Cycle', pillars: ['cardio'] },
   posture: { id: 'posture', label: '+3m Posture & Mobility Stretch', short: '+Posture', pillars: ['recovery'] }

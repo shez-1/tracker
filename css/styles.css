@@ -10,6 +10,23 @@ html, body {
   user-select: none;
 }
 
+.tap-pad {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Smooth chevron indicator for collapsible exercise guides */
+details.guide-details > summary {
+  list-style: none;
+}
+details.guide-details > summary::-webkit-details-marker {
+  display: none;
+}
+details.guide-details[open] .guide-chevron {
+  transform: rotate(90deg);
+}
+
 /* Subtle custom scrollbars for modals */
 ::-webkit-scrollbar {
   width: 6px;
@@ -27,14 +44,4 @@ html, body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(120, 113, 108, 0.55);
-}
-
-/* Pulse animation for rep-mode active badge */
-@keyframes softPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.65; }
-}
-
-.soft-pulse {
-  animation: softPulse 2.2s ease-in-out infinite;
 }
