@@ -1143,6 +1143,15 @@ App.renderDayTabs = function () {
   document.getElementById('weekStreakCount').textContent = `${App.getAutoWeeklyStreak()}w`;
 };
 
+App._expandedDoneCards = {};
+
+App.toggleDoneCardExpand = function (exId) {
+  const key = `${App.state.activeDay}:${exId}`;
+  if (App._expandedDoneCards[key]) delete App._expandedDoneCards[key];
+  else App._expandedDoneCards[key] = true;
+  App.renderExercises();
+};
+
 App.renderExercises = function () {
   const day = App.state.activeDay;
   const cfg = App.getDayConfig(day);
@@ -1176,11 +1185,31 @@ App.renderExercises = function () {
     const targetReps = App.getTargetReps(ex, day);
     const setsArr = App.getSetArray(day, ex.id, totalSets);
     const isDone = setsArr.length > 0 && setsArr.every(Boolean);
+    const cardKey = `${day}:${ex.id}`;
+    if (!isDone) delete App._expandedDoneCards[cardKey];
     const isUni = App.isVariantUnilateral(ex, day);
     const lastPerf = (App.state.lastPerformance && App.state.lastPerformance[ex.id]) || '';
 
     const durLabel = App.formatShortDur(targetSec);
     const volLabel = targetReps ? `${totalSets} × ${durLabel} · ~${targetReps}` : `${totalSets} × ${durLabel}`;
+    const bonusPill = isBonusCard
+      ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">✨ Bonus</span>`
+      : '';
+
+    if (isDone && !App._expandedDoneCards[cardKey]) {
+      return `<button type="button" onclick="App.toggleDoneCardExpand('${ex.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-sage-500/35 bg-sage-500/10 hover:bg-sage-500/15 transition flex items-center justify-between gap-2.5">
+        <span class="flex items-center gap-2 min-w-0">
+          <span class="w-5 h-5 rounded-full bg-sage-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
+          ${bonusPill}
+          <span class="text-xs font-bold text-stone-700 dark:text-stone-200 line-through decoration-sage-500/60 truncate">${App.escapeHtml(v.name)}</span>
+        </span>
+        <span class="flex items-center gap-2 shrink-0 text-[11px] text-stone-500 dark:text-stone-400">
+          <span class="font-medium">${App.escapeHtml(`${totalSets} × ${durLabel}`)}</span>
+          <span class="text-stone-400">▾</span>
+        </span>
+      </button>`;
+    }
+
     const cadenceTag = !targetReps
       ? (v.breathCue ? ' • 4–6 breath' : v.subPhases ? ' • live intervals' : v.pacerBpm ? ` • ${v.pacerBpm} BPM` : '')
       : '';
@@ -1197,9 +1226,6 @@ App.renderExercises = function () {
           : v.swappedForGear
             ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">Gear Swap</span>`
             : '';
-    const bonusPill = isBonusCard
-      ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">✨ Bonus</span>`
-      : '';
 
     const playLabel = v.breathCue ? `▶ 🌬️ ${durLabel}` : v.tool === 'tapLab' ? `▶ ⚡ ${durLabel}` : v.tool === 'pacer' ? `▶ 🎵 ${durLabel}` : `▶ Play · ${durLabel}`;
     const primaryBtn = `<button onclick="App.openGuidedWorkout('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold ${
@@ -1266,7 +1292,7 @@ App.renderExercises = function () {
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
         <div class="flex flex-wrap items-center gap-1.5">${setPills}</div>
-        <div class="flex items-center gap-1">${swapBtn}</div>
+        <div class="flex items-center gap-1">${swapBtn}${isDone ? `<button type="button" onclick="App.toggleDoneCardExpand('${ex.id}')" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Collapse completed exercise">▴ Collapse</button>` : ''}</div>
       </div>
 
       <details class="guide-details text-[11px] text-stone-500 dark:text-stone-400">
@@ -1546,7 +1572,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.17'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.18'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
