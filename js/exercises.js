@@ -11,8 +11,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Wall Push-Ups',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'pushup',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 4, diagram: 'wallPush',
           cue: 'Stand an arm’s length from a wall with hands at chest height; bend elbows to lean slowly toward the wall, then push back out.',
           steps: [
             'Start: Stand facing a wall about an arm’s length away and place both palms flat on the wall at chest height, slightly wider than your shoulders.',
@@ -22,30 +22,30 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB + Mat',
           name: '6 kg KB Lying Chest Press',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Lie on your back with knees bent holding the 6 kg kettlebell over your chest with both hands; lower it slowly to your chest and press straight up.',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 4, diagram: 'kbPress',
+          cue: 'Lie on your back gripping the two sides of the kettlebell handle over your chest; lower it slowly to mid-chest and press straight up.',
           steps: [
-            'Start: Lie flat on your back on your yoga mat with knees bent and feet flat on the floor, holding the 6 kg kettlebell with both hands straight up over your chest.',
-            'Move: Bend your elbows slowly to lower the weight until it lightly touches your chest, then press it straight back up toward the ceiling.'
+            'Start: Lie flat on your back on your yoga mat with knees bent and feet flat. Grip the two vertical sides of the 6 kg kettlebell handle firmly with both hands (round ball resting toward your wrists) straight over your chest.',
+            'Move: Keep elbows angled slightly down toward your waist (like an arrow, not straight out like a T) as you lower the weight to mid-chest, then press straight up toward the ceiling.'
           ]
         },
         {
           mode: 'full', requires: ['stepBands'], gearTag: '1 Unclipped Band',
           name: 'Standing Band Chest Press',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'bands',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 4, diagram: 'bandPull',
           cue: 'Unclip 1 band from your step box, wrap it behind your upper back, and push both handles straight forward from your chest.',
           steps: [
-            'Start: Unclip one loose band from your step box, wrap it behind your upper back under your armpits, and hold one handle in each hand at chest height.',
+            'Start: Unclip one loose band from your step box, wrap it behind your upper back under your armpits, and hold one handle in each hand at chest height (wrap once around your hands if it feels too loose).',
             'Move: Stand tall with one foot slightly forward for balance, push both hands straight out in front of you, then bring them back slowly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Pillow Chest Press',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [30, 40, 50], estRepSec: 30,
-          tool: 'timer', cadenceSec: 4, diagram: 'towel',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [30, 40, 50],
+          tool: 'timer', cadenceSec: 4, diagram: 'pillowPress',
           cue: 'Sit up in bed squeezing a folded pillow firmly between both palms as you push it straight forward and bring it back.',
           steps: [
             'Start: Sit upright in bed holding a folded pillow between your flat palms at chest height.',
@@ -61,30 +61,30 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
           name: 'Step Box Band Rows',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
           cue: 'Clip both bands to the side rings of your step box, stand on the step, lean forward slightly, and pull your elbows back squeezing your shoulder blades.',
           steps: [
-            'Start: Clip one band to each side ring of your step box, stand in the middle of the box so it stays anchored, hold a handle in each hand, and lean forward slightly with a flat back.',
-            'Move: Pull both elbows straight back toward your waist, squeeze your shoulder blades together for 1 second, then lower your hands slowly.'
+            'Start: Clip one band to each side ring of your step box and stand in the middle of the box holding a handle in each hand with palms facing each other (stand slightly wider or wrap the band once around your hands if it feels too loose).',
+            'Move: Lean forward slightly with a flat back, pull both elbows straight back past your ribs (shoulders relaxed down away from ears), pause 1 second, and lower slowly.'
           ]
         },
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
           name: '6 kg KB One-Arm Rows',
           sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
-          tool: 'timer', diagram: 'kettlebell',
-          cue: 'Rest one hand on a chair or knee, lean forward with a flat back, and pull the 6 kg kettlebell up toward your hip — one arm per set.',
+          tool: 'timer', diagram: 'kbRow',
+          cue: 'Rest one hand on a chair, grip the top bar of the kettlebell handle in your other hand, and pull your elbow back toward your hip — one arm per set.',
           steps: [
-            'Start: Stand beside a sturdy chair, rest your free hand on it, lean forward slightly with a flat back, and let your other arm hang straight down holding the 6 kg kettlebell.',
-            'Move: Pull your elbow straight back to lift the kettlebell toward your hip and lower it slowly. Do Left arm on Sets 1 & 3, Right arm on Sets 2 & 4.'
+            'Start: Stand beside a sturdy chair resting your free hand on it, lean forward slightly with a flat back, and grip the top bar of the 6 kg kettlebell handle like a suitcase with your other hand.',
+            'Move: Pull your elbow straight back to lift the kettlebell toward your hip and lower slowly. Do Left arm on Sets 1 & 3, Right arm on Sets 2 & 4.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Yoga Mat / Bodyweight',
           name: 'Face-Down Y-T-W Arm Raises',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'core',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 4, diagram: 'faceDown',
           cue: 'Lie face-down on your mat and gently lift your arms a few inches off the floor, forming a Y overhead, a T out to the sides, then a W with bent elbows.',
           steps: [
             'Start: Lie face-down on your yoga mat with your forehead resting lightly down and thumbs pointing up toward the ceiling.',
@@ -94,8 +94,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Shoulder Blade Squeezes',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'core',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 4, diagram: 'seatedUpper',
           cue: 'Sit tall in bed with elbows bent at your sides; pull your elbows straight back and squeeze your shoulder blades together for 2 seconds.',
           steps: [
             'Start: Sit upright in bed with shoulders relaxed down away from your ears and elbows bent at your sides.',
@@ -111,30 +111,30 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
           name: '6 kg KB Curl & Overhead Press',
-          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [40, 50, 60], estRepSec: 45,
-          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell handle with both hands; curl it up to your chest, press it straight overhead, then lower back down slowly.',
+          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'kbOverhead',
+          cue: 'Grip the two sides of the kettlebell handle with both hands; curl it up to your chest, press straight overhead, then lower back down slowly.',
           steps: [
-            'Start: Stand tall with feet shoulder-width apart, holding the kettlebell handle with both hands in front of your thighs.',
-            'Move: Bend your elbows to lift the kettlebell up to chest height, press it straight overhead without leaning back, then lower it back to your chest and down.'
+            'Start: Stand tall with feet shoulder-width apart, gripping the two vertical sides of the 6 kg kettlebell handle with both hands (round ball hanging down in front of your thighs).',
+            'Move: Bend your elbows to curl the kettlebell up to chest height, press it straight overhead without leaning back, then lower it back to your chest and down.'
           ]
         },
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
           name: 'Step Box Band Curl & Overhead Press',
-          sets: [3, 3, 4], reps: ['10–12 reps', '12–15 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
+          sets: [3, 3, 4], reps: ['10–12 reps', '12–15 reps', '15 reps'], sec: [40, 50, 60],
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Clip bands to the side rings of your step box, stand on the box, curl both handles up to your shoulders, then press straight overhead.',
+          cue: 'Clip bands to the side rings of your step box, stand on the box, curl handles to shoulders (palms facing forward), then press straight overhead.',
           steps: [
-            'Start: Clip one band to each side ring of your step box, stand in the center of the box, and hold a handle in each hand down at your sides.',
-            'Move: Keep elbows close to your ribs to curl the handles to your shoulders, press straight up overhead, then lower smoothly back down.'
+            'Start: Clip one band to each side ring of your step box, stand in the center holding a handle in each hand with palms facing forward (stand slightly wider if the bands feel too loose).',
+            'Move: Keep elbows close to your ribs as you curl handles up to your shoulders, then press straight up overhead and lower smoothly back down.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Standing Arm Circles',
-          sets: [3, 3, 4], reps: ['20 circles', '25 circles', '30 circles'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', diagram: 'pushup',
+          sets: [3, 3, 4], reps: ['20 circles', '25 circles', '30 circles'], sec: [35, 45, 55],
+          tool: 'timer', diagram: 'armCircles',
           cue: 'Hold both arms straight out to your sides at shoulder height and draw smooth, tight circles (reverse direction at halfway).',
           steps: [
             'Start: Stand tall with both arms raised straight out to your sides like a T and shoulders relaxed down.',
@@ -144,8 +144,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Overhead Arm Raises',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', diagram: 'core',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [35, 45, 55],
+          tool: 'timer', diagram: 'seatedUpper',
           cue: 'Sit up on the bed, press palms together at your chest, reach both arms straight overhead, then sweep them out and down.',
           steps: [
             'Start: Sit upright in bed (or on the edge of the bed) with your palms pressed lightly together in front of your chest.',
@@ -198,8 +198,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Sitting Arm Circles',
-          sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', diagram: 'core',
+          sets: [3, 3, 4], sec: [35, 45, 55],
+          tool: 'timer', diagram: 'armCircles',
           cue: 'Sit up in bed with arms held straight out to your sides and draw steady small circles (switch direction at halfway).',
           steps: [
             'Start: Sit tall in bed with both arms lifted straight out to your sides at shoulder height.',
@@ -230,8 +230,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Standing Step-Back Lunges',
-          sets: [3, 3, 4], reps: ['8 / leg', '10 / leg', '12 / leg'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', diagram: 'step',
+          sets: [3, 3, 4], reps: ['8 / leg', '10 / leg', '12 / leg'], sec: [40, 50, 60],
+          tool: 'timer', diagram: 'lunge',
           cue: 'Hold a wall or chair lightly for balance, step one foot backward, bend both knees partway down, then stand back up and switch legs.',
           steps: [
             'Start: Stand tall next to a wall or chair back with one hand resting lightly on it for balance.',
@@ -241,12 +241,12 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Hip Bridge Marches',
-          sets: [3, 4, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 2, diagram: 'core',
-          cue: 'Lie on your back with knees bent, lift your hips off the bed, and slowly lift one foot a couple inches off the mattress at a time.',
+          sets: [3, 4, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 2, diagram: 'bridge',
+          cue: 'Lie on your back with knees bent, lift your hips into a straight line, and slowly lift one foot a couple inches off the bed at a time.',
           steps: [
             'Start: Lie on your back on the bed with your knees bent, feet flat on the mattress, and arms resting at your sides.',
-            'Move: Squeeze your bum to lift your hips up off the bed, then slowly lift one knee slightly toward your chest, set it back down, and switch legs.'
+            'Move: Squeeze your bum to lift your hips just into a straight ramp from knees to shoulders (don’t arch your lower back higher), then slowly march one knee slightly up and down at a time.'
           ]
         }
       ]
@@ -258,30 +258,30 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
           name: '6 kg KB Chest-Hold Squats',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell tight against your chest with both hands; sit your hips back and down like sitting into a chair, then stand back up.',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'kbSquat',
+          cue: 'Grip the two sides of the kettlebell handle (or cup the round ball) tight to your chest; sit hips back halfway like tapping a chair, then stand up.',
           steps: [
-            'Start: Stand with feet slightly wider than shoulder-width, toes turned slightly out, holding the 6 kg kettlebell close to your chest with both hands.',
-            'Move: Bend your knees and sit your hips back and down slowly while keeping your chest tall, then push through your heels to stand back up.'
+            'Start: Stand with feet slightly wider than shoulder-width and toes turned slightly out. Grip the two vertical sides of the 6 kg kettlebell handle (or cup the round ball like a big mug) tight against your chest.',
+            'Move: Bend your knees and sit your hips back and down — halfway down (like tapping a chair behind you with knees over toes) is plenty at Level 1 — then push through your heels to stand tall.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Slow Bodyweight Squats',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 4, diagram: 'core',
-          cue: 'Reach arms forward for balance, lower slowly for 3 seconds like sitting into a chair, pause briefly, and stand back up.',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'squat',
+          cue: 'Reach arms forward for balance, lower slowly halfway down like tapping a chair behind you, pause briefly, and stand back up.',
           steps: [
             'Start: Stand with feet slightly wider than shoulder-width apart and weight evenly across both feet.',
-            'Move: Sit your hips back and down slowly for 3 seconds while reaching your arms forward, then push through your feet to stand tall.'
+            'Move: Sit your hips back and down slowly for 3 seconds (halfway down is great at Level 1!) while reaching arms forward, then push through your feet to stand tall.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed', unilateral: true,
           name: 'In-Bed Side Knee Opens',
           sets: [4, 4, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [30, 35, 40],
-          tool: 'timer', diagram: 'core',
+          tool: 'timer', diagram: 'sideKnee',
           cue: 'Lie on one side with knees bent and feet stacked together; lift your top knee up like opening a book — one side per set.',
           steps: [
             'Start: Lie comfortably on one side in bed with your knees bent slightly in front of you and your feet resting on top of each other.',
@@ -297,41 +297,41 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
           name: '6 kg KB Hip Hinges',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell in front of your thighs with soft knees; push your bum straight back with a flat back until you feel a stretch down the back of your legs, then stand up.',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'kbHinge',
+          cue: 'Grip the top bar of the kettlebell handle with both hands; push your bum straight back with a flat back until you feel a stretch down the back of your thighs, then stand up.',
           steps: [
-            'Start: Stand tall with feet hip-width apart, knees slightly soft, holding the 6 kg kettlebell with both hands hanging in front of your thighs.',
-            'Move: Keeping your back flat, push your bum straight backward (like closing a car door behind you) as the kettlebell slides down toward your shins, then squeeze your glutes to stand tall.'
+            'Start: Stand tall with feet hip-width apart and slightly soft knees, gripping the top bar of the 6 kg kettlebell handle with both hands hanging in front of your thighs.',
+            'Move: Keep your shins almost vertical and push your bum straight back toward the wall behind you with a flat back. Stop around knee height as soon as you feel a gentle stretch down the back of your thighs (never your lower back), then squeeze your bum to stand up.'
           ]
         },
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Mat',
           name: 'Step-Elevated Hip Bridges',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'step',
-          cue: 'Lie on your back on your mat with your heels resting up on the step box; lift your hips high, squeeze for 1 second, and lower slowly.',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 3, diagram: 'bridge',
+          cue: 'Lie on your back on your mat with heels resting up on the step box; lift your hips into a straight ramp, pause 1 second, and lower slowly.',
           steps: [
             'Start: Lie on your back on your yoga mat with knees bent and both heels resting firmly on top of your step box.',
-            'Move: Push down through your heels to lift your hips up until your body forms a straight line from knees to shoulders, pause 1 second, then lower slowly.'
+            'Move: Push down through your heels to lift your hips just into a straight ramp from knees to shoulders (don’t arch your lower back higher), squeeze your bum 1 second, then lower slowly.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Yoga Mat',
           name: 'Floor Hip Bridges',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Lie on your back with knees bent and feet flat; push through your heels to lift your hips up, pause 1 second, and lower slowly.',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 3, diagram: 'bridge',
+          cue: 'Lie on your back with knees bent and feet flat; lift your hips just into a straight ramp from knees to shoulders, pause 1 second, and lower slowly.',
           steps: [
             'Start: Lie on your back on your yoga mat with knees bent, feet flat about hip-width apart, and arms relaxed by your sides.',
-            'Move: Push through your heels and squeeze your bum to lift your hips off the floor, hold 1 second at the top, then lower slowly.'
+            'Move: Push through your heels and squeeze your bum to lift your hips into a straight line from knees to shoulders (don’t push your belly up higher), hold 1 second, then lower slowly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed', unilateral: true,
           name: 'In-Bed Straight-Leg Raises',
           sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
-          tool: 'timer', diagram: 'core',
+          tool: 'timer', diagram: 'straightLeg',
           cue: 'Lie on your back with one knee bent and the other leg straight; slowly lift your straight leg up to knee height and lower it down — one leg per set.',
           steps: [
             'Start: Lie on your back in bed with one knee bent (foot flat on the bed) and your other leg stretched straight out.',
@@ -347,8 +347,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box',
           name: 'Step Edge Calf Raises',
-          sets: [3, 3, 3], reps: ['15 reps', '18 reps', '20 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 2, diagram: 'step',
+          sets: [3, 3, 3], reps: ['15 reps', '18 reps', '20 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 2, diagram: 'calfRaise',
           cue: 'Stand with the front half of your feet on the edge of the step box (touch a wall for balance); rise up onto your tiptoes, then lower your heels slowly.',
           steps: [
             'Start: Stand near a wall with the balls of your feet on the edge of your step box and your heels hanging slightly off the back.',
@@ -358,8 +358,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Standing Calf Raises',
-          sets: [3, 3, 3], reps: ['15 reps', '18 reps', '20 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 2, diagram: 'treadmill',
+          sets: [3, 3, 3], reps: ['15 reps', '18 reps', '20 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 2, diagram: 'calfRaise',
           cue: 'Stand flat on the floor touching a wall lightly for balance; rise up high onto your tiptoes, pause briefly, and lower smoothly.',
           steps: [
             'Start: Stand tall on flat ground with fingertips resting lightly on a wall or chair for balance.',
@@ -369,8 +369,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Ankle Pumps',
-          sets: [3, 3, 3], reps: ['20 pumps', '25 pumps', '30 pumps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 2, diagram: 'core',
+          sets: [3, 3, 3], reps: ['20 pumps', '25 pumps', '30 pumps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 2, diagram: 'anklePump',
           cue: 'Lie on your back with legs stretched out; point your toes all the way away from you, then pull your toes back toward your shins.',
           steps: [
             'Start: Lie comfortably on your back in bed with both legs stretched out straight.',
@@ -434,8 +434,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Air Bicycle',
-          sets: [3, 4, 4], sec: [45, 60, 75], estRepSec: 45,
-          tool: 'timer', diagram: 'core',
+          sets: [3, 4, 4], sec: [45, 60, 75],
+          tool: 'timer', diagram: 'airBike',
           cue: 'Lie on your back, lift your feet off the bed, and pedal your legs in smooth circles like riding a bicycle.',
           steps: [
             'Start: Lie flat on your back in bed with your hands resting at your sides and lift both feet comfortably off the mattress.',
@@ -503,8 +503,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Leg Kicks & Ceiling Punches',
-          sets: [3, 4, 4], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', diagram: 'core',
+          sets: [3, 4, 4], sec: [40, 50, 60],
+          tool: 'timer', diagram: 'kicksPunch',
           cue: 'Lie on your back with legs lifted comfortably off the bed; do small leg kicks while punching straight up toward the ceiling at the same time.',
           steps: [
             'Start: Lie on your back in bed with your lower back flat, legs lifted about halfway up (slight bend in knees is fine), and fists ready at your chest.',
@@ -542,8 +542,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Slow Cool-Down Walk & Calf Stretch',
-          sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
-          tool: 'timer', breathCue: true, diagram: 'core',
+          sets: [1, 1, 1], sec: [180, 240, 300],
+          tool: 'timer', breathCue: true, diagram: 'treadmill',
           cue: 'Walk casually around the room taking slow breaths, then finish with a gentle wall calf stretch on each leg.',
           steps: [
             'Start: Walk slowly around your room shaking out your shoulders and arms.',
@@ -574,19 +574,19 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
           name: 'Lying Opposite Arm & Leg Reach',
-          sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Lie on your back with knees bent up over your hips and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg out, then switch.',
+          sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 3, diagram: 'deadbug',
+          cue: 'Lie on your back with knees bent over your hips and arms pointing up; slowly reach one arm back and straighten the opposite leg partway out, then switch.',
           steps: [
             'Start: Lie flat on your back on your yoga mat with knees bent at 90 degrees over your hips (like a tabletop) and both arms pointing straight up.',
-            'Move: Keep your lower back gently flat on the mat as you slowly lower your right arm behind your head and straighten your left leg out, then bring them back and switch sides.'
+            'Move: Keep your lower back gently flat on the mat — only lower your leg partway (stop before your lower back lifts!) as your opposite arm reaches overhead, then return and switch sides.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Standing Cross-Body Knee Press',
-          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '15 / side'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '15 / side'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 3, diagram: 'standingCore',
           cue: 'Stand tall, lift one knee up, and press your opposite hand firmly against that knee for 2 seconds to wake up your tummy muscles, then switch.',
           steps: [
             'Start: Stand tall with feet hip-width apart and gently tighten your tummy.',
@@ -596,12 +596,12 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Opposite Arm & Leg Reach',
-          sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Lie on your back with knees bent up and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg, then switch.',
+          sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 3, diagram: 'deadbug',
+          cue: 'Lie on your back with knees bent up and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg partway out, then switch.',
           steps: [
             'Start: Lie on your back in bed with knees lifted and bent over your hips, and arms reaching straight up toward the ceiling.',
-            'Move: Slowly lower your right arm overhead while straightening your left leg partway out, bring both back to center, and switch sides.'
+            'Move: Only lower your leg partway — stop before your lower back arches off the mattress — while reaching your opposite arm overhead, then return and switch sides.'
           ]
         }
       ]
@@ -664,18 +664,18 @@ App.FOCUS_EXERCISES = {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
           name: '6 kg KB Suitcase March',
           sets: [4, 4, 4], sec: [30, 35, 40],
-          tool: 'timer', diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell down at your side in ONE hand like a suitcase and march slowly in place without leaning sideways — one hand per set.',
+          tool: 'timer', diagram: 'kbSuitcase',
+          cue: 'Grip the top bar of the kettlebell handle in ONE hand down at your side like a suitcase and march slowly without leaning sideways — one hand per set.',
           steps: [
-            'Start: Stand tall holding the 6 kg kettlebell down at your side like carrying a heavy suitcase (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
+            'Start: Stand tall gripping the top bar of the 6 kg kettlebell handle in one hand down at your side like carrying a heavy suitcase (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
             'Move: March slowly on the spot keeping both shoulders completely level so your side core muscles stop you leaning.'
           ]
         },
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
           name: 'Hands & Knees Arm-Leg Reach',
-          sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 4, diagram: 'core',
+          sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'birdDog',
           cue: 'On hands and knees on your mat, slowly reach one arm straight forward and the opposite leg straight back, pause 2 seconds, then switch.',
           steps: [
             'Start: Get onto all fours on your yoga mat with hands directly under your shoulders and knees under your hips.',
@@ -685,8 +685,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: [], gearTag: 'Yoga Mat',
           name: 'Lying Leg-Lift Core Hold',
-          sets: [3, 3, 3], sec: [20, 30, 40], estRepSec: 20,
-          tool: 'hold', diagram: 'core',
+          sets: [3, 3, 3], sec: [20, 30, 40],
+          tool: 'hold', diagram: 'legLift',
           cue: 'Lie on your back, press your lower back flat, lift your feet slightly off the floor (bend knees if needed), and hold steady.',
           steps: [
             'Start: Lie flat on your back on your mat with hands resting at your sides and lower back pressed gently down.',
@@ -696,8 +696,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Raised-Leg Core Hold',
-          sets: [3, 3, 3], sec: [20, 30, 40], estRepSec: 20,
-          tool: 'hold', diagram: 'core',
+          sets: [3, 3, 3], sec: [20, 30, 40],
+          tool: 'hold', diagram: 'legLift',
           cue: 'Lie on your back, press your lower back gently into the bed, lift your feet slightly off the mattress, and hold while breathing.',
           steps: [
             'Start: Lie flat on your back in bed with arms resting at your sides.',
@@ -713,30 +713,30 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
           name: 'Seated Core Twists',
-          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Sit on your mat with knees bent and heels on the floor, lean back slightly, and slowly twist your upper body side to side.',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 3, diagram: 'seatedTwist',
+          cue: 'Sit on your mat with knees bent and heels on the floor, lean back slightly, and slowly turn your whole chest & shoulders side to side.',
           steps: [
-            'Start: Sit on your yoga mat with knees bent, feet resting flat on the floor, hands clasped in front of your chest, and lean back slightly until your tummy feels gently active.',
-            'Move: Slowly turn your chest and hands to the right, return to center, then turn to the left. Keep your back tall instead of slumping.'
+            'Start: Sit on your yoga mat with knees bent, feet resting on the floor, hands held close to your chest, and lean back slightly until your tummy feels gently active.',
+            'Move: Keep your hands near your chest and turn your whole shoulders and ribcage slowly left and right (let your eyes follow your hands) rather than just swinging your arms.'
           ]
         },
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
           name: '6 kg KB Standing Side Bends',
           sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
-          tool: 'timer', diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell in one hand at your side, lean smoothly down toward that side, then pull back upright — one side per set.',
+          tool: 'timer', diagram: 'kbSideBend',
+          cue: 'Grip the top bar of the kettlebell handle in one hand at your side, lean smoothly down toward that side, then pull back upright — one side per set.',
           steps: [
-            'Start: Stand tall with feet hip-width apart holding the 6 kg kettlebell down at one side (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
+            'Start: Stand tall with feet hip-width apart gripping the top bar of the 6 kg kettlebell handle in one hand down at your side (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
             'Move: Lean gently straight sideways toward the weight without leaning forward, then use your opposite waist muscles to pull back upright.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Standing Side-to-Side Knee Crunches',
-          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '15 / side'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '15 / side'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 3, diagram: 'standingCore',
           cue: 'Stand tall with hands lightly behind your head; lift your knee out to the side while bringing the same-side elbow down toward it, then switch.',
           steps: [
             'Start: Stand tall with feet shoulder-width apart and fingertips resting lightly behind your ears.',
@@ -746,12 +746,12 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Seated Core Twists',
-          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Sit up in bed with knees bent and hands clasped in front of your chest; lean back slightly and slowly twist your upper body left and right.',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 3, diagram: 'seatedTwist',
+          cue: 'Sit up in bed with knees bent and hands close to your chest; lean back slightly and turn your whole shoulders & chest slowly left and right.',
           steps: [
-            'Start: Sit upright in bed with knees bent, feet planted on the mattress, and hands held together in front of your chest.',
-            'Move: Lean back slightly until your tummy feels lightly engaged, then slowly turn your upper body gently to the right and then to the left.'
+            'Start: Sit upright in bed with knees bent, feet planted on the mattress, and hands held together close to your chest.',
+            'Move: Lean back slightly until your tummy feels lightly engaged, then turn your whole shoulders and chest smoothly left and right (eyes following your hands).'
           ]
         }
       ]
@@ -815,12 +815,12 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Hip Bridge + Ceiling Punches',
-          sets: [3, 3, 4], sec: [45, 60, 75], estRepSec: 45,
-          tool: 'timer', diagram: 'core',
-          cue: 'Lie on your back with knees bent, lift your hips up off the bed, and hold them steady while throwing quick punches up toward the ceiling.',
+          sets: [3, 3, 4], sec: [45, 60, 75],
+          tool: 'timer', diagram: 'bridge',
+          cue: 'Lie on your back with knees bent, lift your hips into a straight ramp, and hold them steady while throwing quick punches up toward the ceiling.',
           steps: [
             'Start: Lie on your back in bed with knees bent, feet flat on the mattress, and fists ready at your chest.',
-            'Move: Lift your hips into a steady bridge and keep them lifted while throwing light, quick punches straight up toward the ceiling.'
+            'Move: Lift your hips into a steady straight ramp from knees to shoulders and throw light, quick punches straight up toward the ceiling.'
           ]
         }
       ]
@@ -832,41 +832,41 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
           name: '6 kg KB Squat & Overhead Press',
-          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell tight to your chest, sit back into a squat, then stand tall and press it straight overhead.',
+          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'kbOverhead',
+          cue: 'Grip the two sides of the kettlebell handle tight at your chest, sit back into a squat, then stand tall and press it straight overhead.',
           steps: [
-            'Start: Stand with feet slightly wider than shoulders, holding the 6 kg kettlebell close to your chest with both hands.',
-            'Move: Bend your knees and sit your hips back into a squat, then stand up smoothly and press the weight straight overhead before bringing it back to your chest.'
+            'Start: Stand with feet slightly wider than shoulders, gripping the two vertical sides of the 6 kg kettlebell handle tight against your chest (round ball hanging down).',
+            'Move: Sit your hips back halfway into a comfortable squat, then stand up smoothly and press the weight straight overhead before bringing it back to your chest.'
           ]
         },
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
           name: 'Step-Up + Band Bicep Curl',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [40, 50, 60], estRepSec: 40,
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [40, 50, 60],
           tool: 'timer', diagram: 'step',
-          cue: 'Clip both bands to the side rings of your step box; step up onto the box holding the handles, curl them to your shoulders at the top, then step down.',
+          cue: 'Clip both bands to the side rings of your step box; step up onto the box holding the handles (palms forward), curl at the top, then step down.',
           steps: [
-            'Start: Clip one band to each side ring of your step box and stand in front of the box holding a handle in each hand.',
+            'Start: Clip one band to each side ring of your step box and stand in front of the box holding a handle in each hand with palms facing forward.',
             'Move: Step up onto the box, curl both handles toward your shoulders at the top, lower your hands, and step down — alternating which leg steps up first.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Squat to Overhead Reach',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 3, diagram: 'squat',
           cue: 'Sit your hips back into a smooth squat, then stand tall and reach both arms straight up overhead.',
           steps: [
             'Start: Stand with feet shoulder-width apart and arms relaxed by your sides.',
-            'Move: Bend your knees to squat down comfortably, then push through your feet to stand up while reaching both arms straight up toward the ceiling.'
+            'Move: Bend your knees to squat halfway down comfortably, then push through your feet to stand up while reaching both arms straight up toward the ceiling.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Sitting Marches',
-          sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', diagram: 'core',
+          sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60],
+          tool: 'timer', diagram: 'sitMarch',
           cue: 'Sit upright on the edge of your bed and march your knees up briskly one by one while swinging your arms.',
           steps: [
             'Start: Sit tall near the edge of your bed with both feet flat on the floor and elbows bent at your sides.',
@@ -882,30 +882,30 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
           name: 'Step Box Band Rows',
-          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
           cue: 'Clip both bands to the side rings of your step box, stand on the box, lean slightly forward, and pull both elbows back squeezing your shoulder blades.',
           steps: [
-            'Start: Clip one band to each side ring of your step box, stand in the center of the box holding both handles, and lean forward slightly with a flat back.',
-            'Move: Pull both elbows back toward your waist, squeeze your shoulder blades together for 1 second, then lower slowly.'
+            'Start: Clip one band to each side ring of your step box, stand in the center holding both handles with palms facing each other (stand slightly wider if the bands feel loose).',
+            'Move: Lean slightly forward with a flat back, pull both elbows straight back past your ribs, pause 1 second squeezing shoulder blades, then lower slowly.'
           ]
         },
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
           name: '6 kg KB Hip Hinges',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell in front of your thighs with soft knees; push your bum straight back with a flat back, then squeeze your glutes to stand tall.',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60],
+          tool: 'timer', cadenceSec: 4, diagram: 'kbHinge',
+          cue: 'Grip the top bar of the kettlebell handle with both hands; push your bum straight back with a flat back until you feel a stretch down the back of your thighs, then stand up.',
           steps: [
-            'Start: Stand tall with feet hip-width apart and slightly bent knees, holding the 6 kg kettlebell in both hands in front of your thighs.',
-            'Move: Push your bum straight back (like closing a car door behind you) keeping your back flat, lower the weight toward your shins, then stand back up.'
+            'Start: Stand tall with feet hip-width apart and slightly soft knees, gripping the top bar of the 6 kg kettlebell handle in both hands in front of your thighs.',
+            'Move: Push your bum straight back toward the wall behind you with a flat back and almost vertical shins, stopping around knee height when you feel a gentle hamstring stretch, then stand tall.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
           name: 'Wall Push-Ups',
-          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'pushup',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55],
+          tool: 'timer', cadenceSec: 4, diagram: 'wallPush',
           cue: 'Stand an arm’s length from a wall with palms flat at chest height; bend elbows to lean slowly toward the wall, then push back out.',
           steps: [
             'Start: Stand facing a wall about an arm’s length away and place palms flat on the wall at chest height.',
@@ -954,8 +954,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Raised-Leg Core Hold',
-          sets: [2, 3, 3], sec: [20, 30, 40], estRepSec: 20,
-          tool: 'hold', diagram: 'core',
+          sets: [2, 3, 3], sec: [20, 30, 40],
+          tool: 'hold', diagram: 'legLift',
           cue: 'Lie on your back, keep your lower back gently flat on the bed, and hold your feet slightly lifted off the mattress (knees slightly bent if needed).',
           steps: [
             'Start: Lie flat on your back in bed with arms relaxed at your sides.',
@@ -975,8 +975,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
           name: 'Calm Breathing & Gentle Floor Stretches',
-          sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
-          tool: 'timer', breathCue: true, diagram: 'core',
+          sets: [1, 1, 1], sec: [240, 300, 360],
+          tool: 'timer', breathCue: true, diagram: 'kneeHug',
           cue: 'Breathe in for 4 seconds, out for 6 seconds on your mat while gently hugging your knees to your chest and rolling legs softly side to side.',
           steps: [
             'Start: Lie comfortably on your back on your yoga mat with shoulders relaxed down.',
@@ -986,8 +986,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: [], gearTag: 'Mobility',
           name: 'Calm Breathing & Standing Stretches',
-          sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
-          tool: 'timer', breathCue: true, diagram: 'core',
+          sets: [1, 1, 1], sec: [240, 300, 360],
+          tool: 'timer', breathCue: true, diagram: 'doorway',
           cue: 'Breathe in for 4 seconds, out for 6 seconds while rolling your shoulders backward and doing a gentle doorway chest stretch.',
           steps: [
             'Start: Stand relaxed near an open doorway with shoulders loose.',
@@ -997,8 +997,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Calm Breathing & Knee Hugs',
-          sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
-          tool: 'timer', breathCue: true, diagram: 'core',
+          sets: [1, 1, 1], sec: [180, 240, 300],
+          tool: 'timer', breathCue: true, diagram: 'kneeHug',
           cue: 'Lie on your back breathing in for 4 seconds and out for 6 seconds while gently hugging one knee (or both knees) toward your chest.',
           steps: [
             'Start: Lie comfortably on your back in bed and let your shoulders sink into the mattress.',
@@ -1014,8 +1014,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'full', requires: ['stepBands'], gearTag: '1 Unclipped Band',
           name: 'Gentle Band Chest Opener',
-          sets: [2, 2, 3], sec: [60, 60, 75], estRepSec: 60,
-          tool: 'timer', breathCue: true, diagram: 'bands',
+          sets: [2, 2, 3], sec: [60, 60, 75],
+          tool: 'timer', breathCue: true, diagram: 'bandPull',
           cue: 'Unclip 1 loose band from your step box, hold it out in front of your chest with straight arms, and slowly pull your hands apart sideways, then back together.',
           steps: [
             'Start: Unclip one loose band from your step box and hold it straight out in front of your chest with both hands about shoulder-width apart.',
@@ -1026,7 +1026,7 @@ App.FOCUS_EXERCISES = {
           mode: 'full', requires: [], gearTag: 'Mobility',
           name: 'Shoulder Rolls & Doorway Chest Stretch',
           sets: [2, 2, 3], sec: [60, 60, 75],
-          tool: 'timer', breathCue: true, diagram: 'core',
+          tool: 'timer', breathCue: true, diagram: 'doorway',
           cue: 'Stand near a doorway; roll your shoulders gently backward to loosen your upper back, then rest forearms on the frame to gently open your chest.',
           steps: [
             'Start: Stand tall inside an open doorway with relaxed arms.',
@@ -1037,7 +1037,7 @@ App.FOCUS_EXERCISES = {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Shoulder Rolls & Chest Opener',
           sets: [2, 2, 3], sec: [50, 60, 75],
-          tool: 'timer', breathCue: true, diagram: 'core',
+          tool: 'timer', breathCue: true, diagram: 'seatedUpper',
           cue: 'Sit up or lie back with arms resting wide like a T; roll your shoulders gently back and let your chest open on each calm breath.',
           steps: [
             'Start: Sit comfortably in bed (or lie flat on your back with arms resting wide out to your sides).',
@@ -1086,8 +1086,8 @@ App.FOCUS_EXERCISES = {
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
           name: 'In-Bed Ankle Circles & Full-Body Relax',
-          sets: [1, 1, 1], sec: [120, 180, 240], estRepSec: 120,
-          tool: 'timer', breathCue: true, diagram: 'core',
+          sets: [1, 1, 1], sec: [120, 180, 240],
+          tool: 'timer', breathCue: true, diagram: 'anklePump',
           cue: 'Slowly roll both ankles in gentle circles, then let your whole body sink heavy and relaxed into the mattress on each 6-second exhale.',
           steps: [
             'Start: Lie flat on your back in bed with legs stretched out comfortably.',
@@ -1258,8 +1258,8 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
         name: 'In-Bed Opposite Arm & Leg Reach',
-        sets: [2, 2, 3], sec: [35, 45, 55], estRepSec: 35,
-        tool: 'timer', diagram: 'core',
+        sets: [2, 2, 3], sec: [35, 45, 55],
+        tool: 'timer', diagram: 'deadbug',
         cue: 'Lie on your back with knees bent up and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg, then switch.',
         steps: [
           'Start: Lie flat on your back in bed with knees lifted and bent over your hips and arms pointing straight up.',
@@ -1298,8 +1298,8 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
         name: 'In-Bed Gentle Air Bicycle',
-        sets: [1, 1, 1], sec: [150, 180, 240], estRepSec: 150,
-        tool: 'timer', breathCue: true, diagram: 'core',
+        sets: [1, 1, 1], sec: [150, 180, 240],
+        tool: 'timer', breathCue: true, diagram: 'airBike',
         cue: 'Lie on your back and pedal your legs slowly through the air with calm breathing.',
         steps: [
           'Start: Lie comfortably on your back in bed and lift both feet slightly off the mattress.',
@@ -1316,8 +1316,8 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'full', requires: ['stepBands'], gearTag: '1 Unclipped Band',
         name: '3-Min Gentle Band Chest Opener',
-        sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
-        tool: 'timer', breathCue: true, diagram: 'bands',
+        sets: [2, 2, 2], sec: [60, 75, 90],
+        tool: 'timer', breathCue: true, diagram: 'bandPull',
         cue: 'Unclip 1 loose band from your step box, hold it out in front of your chest, and slowly pull your hands apart sideways to open tight shoulders.',
         steps: [
           'Start: Unclip one loose band from your step box and hold it straight out at chest height with both hands.',
@@ -1327,8 +1327,8 @@ App.FINISHER_EXERCISES = {
       {
         mode: 'full', requires: [], gearTag: 'Doorway',
         name: '3-Min Doorway Chest Stretch',
-        sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
-        tool: 'timer', breathCue: true, diagram: 'core',
+        sets: [2, 2, 2], sec: [60, 75, 90],
+        tool: 'timer', breathCue: true, diagram: 'doorway',
         cue: 'Stand in an open doorway with forearms on both sides of the frame and lean gently forward to open your chest and shoulders.',
         steps: [
           'Start: Stand inside an open doorway and place your forearms flat against both sides of the doorframe at shoulder height.',
@@ -1339,7 +1339,7 @@ App.FINISHER_EXERCISES = {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
         name: 'In-Bed Shoulder Rolls & Chest Opener',
         sets: [2, 2, 2], sec: [60, 75, 90],
-        tool: 'timer', breathCue: true, diagram: 'core',
+        tool: 'timer', breathCue: true, diagram: 'seatedUpper',
         cue: 'Sit up or lie back with arms resting wide like a T; roll your shoulders gently back and open your chest on each calm breath.',
         steps: [
           'Start: Sit comfortably in bed (or lie flat on your back with arms resting wide out to your sides).',

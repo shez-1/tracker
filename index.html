@@ -73,10 +73,13 @@
             <div id="headerPrivateDivider" class="hidden my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <button onclick="App.openGearModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>⚙️</span><span>Gear &amp; Settings</span></button>
             <button onclick="App.showReminderSnoozeBanner(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🔔</span><span>Remind Me Later</span></button>
-            <button onclick="App.openSyncModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>☁️</span><span>Sync &amp; Backup</span></button>
+            <button onclick="App.openSyncModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-between gap-2">
+              <span class="flex items-center gap-2"><span>☁️</span><span>Data &amp; Backup</span></span>
+              <span id="menuSyncStatus" class="text-[10px] text-sage-500 font-medium"></span>
+            </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.7</span>
+              <span id="menuVersionLabel">v4.8</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -211,7 +214,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.7</span>
+      <span id="footerVersionLabel">v4.8</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -429,8 +432,7 @@
         </div>
       </details>
 
-      <div class="flex items-center justify-between pt-1">
-        <button onclick="App.closeModal('gearModal'); App.openClearHistoryModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 transition">🗑️ Clear History…</button>
+      <div class="flex justify-end pt-1">
         <button onclick="App.closeModal('gearModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Done</button>
       </div>
     </div>
@@ -762,23 +764,9 @@
             <div id="progressTopActivities" class="space-y-1.5"></div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <div class="text-[11px] font-bold text-amber-500 mb-1">🥊 Boxing Hit Trend</div>
-              <div id="sparklineBoxing"></div>
-            </div>
-            <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <div class="text-[11px] font-bold text-rose-500 mb-1">🏃 Cardio Minutes</div>
-              <div id="sparklineCardio"></div>
-            </div>
-            <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <div class="text-[11px] font-bold text-sage-500 mb-1">⏱️ Longest Holds (s)</div>
-              <div id="sparklineHold"></div>
-            </div>
-            <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-              <div class="text-[11px] font-bold text-sky-500 mb-1">💧 Daily Water (ml)</div>
-              <div id="sparklineWater"></div>
-            </div>
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+            <div class="text-xs font-bold text-sky-500">💧 Daily Water (ml)</div>
+            <div id="sparklineWater"></div>
           </div>
         </div>
 
@@ -1008,8 +996,8 @@
   <div id="syncModal" onclick="App.handleBackdropClose(event, 'syncModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
-        <h3 class="text-base font-bold">☁️ Backup &amp; Auto-Sync</h3>
-        <button onclick="App.closeModal('syncModal')" class="p-1.5 text-stone-400">✕</button>
+        <h3 class="text-base font-bold">☁️ Data &amp; Backup</h3>
+        <button onclick="App.closeModal('syncModal')" aria-label="Close" class="p-1.5 text-stone-400">✕</button>
       </div>
 
       <!-- 1. Phone Share Sheet -> Google Drive / Files -->

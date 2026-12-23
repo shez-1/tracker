@@ -233,13 +233,21 @@ App.renderPersonalBestsStrip = function () {
   const el = document.getElementById('perfPersonalBestsStrip');
   if (!el) return;
   const pb = App.getPersonalBests();
+  const priv = App.isPrivateVisible();
+  const totalSets = (App.state.setHistory || []).filter(s => s && (priv || !s.isPrivate)).length;
+  const effDates = App.getEffectiveActivityDates ? App.getEffectiveActivityDates() : (App.state.activityDates || {});
+  const activeDaysTotal = Object.values(effDates).filter(v => Number(v) > 0).length;
   const hasInc = pb.topTreadmill && pb.topTreadmill.incline !== null && pb.topTreadmill.incline !== undefined && pb.topTreadmill.incline !== '';
   const tmLabel = pb.topTreadmill
     ? `${pb.topTreadmill.speed || '—'} / Inc ${hasInc ? pb.topTreadmill.incline : '—'}` : '—';
   el.innerHTML = `
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
-      <div class="text-[10px] uppercase text-stone-400">Cardio Total</div>
-      <div class="text-xs sm:text-sm font-bold text-rose-500 tabular-nums mt-0.5">${pb.totalCardioMin} min</div>
+      <div class="text-[10px] uppercase text-stone-400">Sets Logged</div>
+      <div class="text-xs sm:text-sm font-bold text-sage-500 tabular-nums mt-0.5">${totalSets}</div>
+    </div>
+    <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
+      <div class="text-[10px] uppercase text-stone-400">Active Days</div>
+      <div class="text-xs sm:text-sm font-bold text-teal-500 tabular-nums mt-0.5">${activeDaysTotal}</div>
     </div>
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
       <div class="text-[10px] uppercase text-stone-400">Best Boxing</div>
@@ -248,10 +256,6 @@ App.renderPersonalBestsStrip = function () {
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
       <div class="text-[10px] uppercase text-stone-400">Top Treadmill</div>
       <div class="text-xs sm:text-sm font-bold text-sky-500 tabular-nums mt-0.5">${App.escapeHtml(tmLabel)}</div>
-    </div>
-    <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
-      <div class="text-[10px] uppercase text-stone-400">Longest Hold</div>
-      <div class="text-xs sm:text-sm font-bold text-sage-500 tabular-nums mt-0.5">${pb.longestHold ? `${pb.longestHold.toFixed(1)}s` : '—'}</div>
     </div>`;
 };
 
@@ -313,34 +317,14 @@ App.renderProgressCharts = function () {
     if (sumEl) sumEl.textContent = `${activeLast28} active day${activeLast28 === 1 ? '' : 's'} in last 28 days`;
   }
 
-  // Trend sparklines (oldest -> newest)
+  // Daily Water sparkline (oldest -> newest)
   const priv = App.isPrivateVisible();
-  const boxingVals = (App.state.cardioLogs || [])
-    .filter(l => l.type === 'boxing' && Number.isFinite(parseInt(l.hits, 10)))
-    .map(l => parseInt(l.hits, 10))
-    .reverse();
-  const cardioMinVals = (App.state.cardioLogs || [])
-    .map(l => Number(l.min) || 0)
-    .filter(n => n > 0)
-    .reverse();
-  const holdVals = (App.state.holdPrs || [])
-    .filter(h => h && (priv || !(h.isPrivate || /grip|tap|glide/i.test(String(h.name || '')))))
-    .map(h => Number(h.sec) || 0)
-    .filter(n => n > 0)
-    .reverse();
-
   const waterVals = Object.entries(App.state.waterLogs || {})
     .filter(([, ml]) => Number(ml) > 0)
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-14)
     .map(([, ml]) => Number(ml));
 
-  const bEl = document.getElementById('sparklineBoxing');
-  if (bEl) bEl.innerHTML = App.buildSparklineSvg(boxingVals, '#f59e0b', ' hits');
-  const cEl = document.getElementById('sparklineCardio');
-  if (cEl) cEl.innerHTML = App.buildSparklineSvg(cardioMinVals, '#f43f5e', 'm');
-  const hEl = document.getElementById('sparklineHold');
-  if (hEl) hEl.innerHTML = App.buildSparklineSvg(holdVals, '#6f8e76', 's');
   const wEl = document.getElementById('sparklineWater');
   if (wEl) wEl.innerHTML = App.buildSparklineSvg(waterVals, '#0ea5e9', 'ml');
 

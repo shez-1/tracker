@@ -1479,8 +1479,12 @@ App.performNewDayRolloverIfNeeded = function () {
   if (App.state.readiness === 'tight') App.state.readiness = 'fresh';
 };
 
-// Auto-switch to Today & run daily resets whenever the app is resumed on a new calendar day
+// Auto-switch to Today, flush pending Gist sync on background, and auto-pull latest changes on focus
 document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    if (App.flushCloudSyncIfDirty) App.flushCloudSyncIfDirty();
+    return;
+  }
   if (document.visibilityState === 'visible') {
     const todayIso = App.getIsoDate();
     if (App._lastActiveIsoDate && todayIso !== App._lastActiveIsoDate) {
@@ -1489,6 +1493,7 @@ document.addEventListener('visibilitychange', () => {
       App.renderAll();
       if (App.syncNativeReminders) App.syncNativeReminders(false);
     }
+    if (App.autoPullGistOnFocus) App.autoPullGistOnFocus();
   }
 });
 

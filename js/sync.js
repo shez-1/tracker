@@ -2,6 +2,8 @@
 window.App = window.App || {};
 
 App._syncDebounce = null;
+App._syncDirty = false;
+App._lastAutoPullMs = 0;
 App.GIST_FILENAME = 'home-fitness-tracker-state.json';
 
 App.getExportableState = function () {
@@ -172,12 +174,25 @@ App.hasCloudSync = function () {
   return !!(App.state.gistToken && App.state.gistId);
 };
 
-App.updateSyncBadge = function () {
+App.updateSyncBadge = function (isSyncing = false) {
   const dot = document.getElementById('syncStatusDot');
-  if (!dot) return;
-  dot.className = App.hasCloudSync()
-    ? 'w-2 h-2 rounded-full bg-emerald-400'
-    : 'w-2 h-2 rounded-full bg-amber-400';
+  if (dot) {
+    dot.className = App.hasCloudSync()
+      ? `w-2 h-2 rounded-full bg-emerald-400${isSyncing ? ' animate-pulse' : ''}`
+      : 'w-2 h-2 rounded-full bg-amber-400';
+  }
+  const menuSync = document.getElementById('menuSyncStatus');
+  if (menuSync) {
+    if (isSyncing) {
+      menuSync.textContent = 'Syncing…';
+    } else if (App.hasCloudSync() && App.state.lastBackupAt) {
+      const t = new Date(App.state.lastBackupAt);
+      const hhmm = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+      menuSync.textContent = `Synced ${hhmm}`;
+    } else {
+      menuSync.textContent = '';
+    }
+  }
 };
 
 App.openSyncModal = function () {
@@ -321,17 +336,31 @@ App.disconnectGistSync = function () {
 
 App.pushCloudSyncDebounced = function () {
   if (!App.hasCloudSync()) return;
+  App._syncDirty = true;
   clearTimeout(App._syncDebounce);
   App._syncDebounce = setTimeout(() => {
-    if (App.state.gistToken && App.state.gistId) App.pushGistSyncNow();
+    if (App.state.gistToken && App.state.gistId) App.pushGistSyncNow(false);
   }, 1400);
 };
 
-App.pushGistSyncNow = async function () {
+// Immediately flush any pending cloud edit when closing or leaving the app (phone -> laptop seamless handoff)
+App.flushCloudSyncIfDirty = function () {
+  if (!App._syncDirty || !App.hasCloudSync()) return;
+  clearTimeout(App._syncDebounce);
+  App._syncDebounce = null;
+  App.pushGistSyncNow(true);
+};
+
+App.pushGistSyncNow = async function (useKeepalive = false) {
   if (!App.state.gistToken || !App.state.gistId) return;
+  App._syncDirty = false;
+  clearTimeout(App._syncDebounce);
+  App._syncDebounce = null;
+  App.updateSyncBadge(true);
   try {
     const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(App.state.gistId)}`, {
       method: 'PATCH',
+      keepalive: !!useKeepalive,
       headers: {
         Authorization: `Bearer ${App.state.gistToken}`,
         Accept: 'application/vnd.github+json',
@@ -350,8 +379,21 @@ App.pushGistSyncNow = async function () {
     App.setSyncFeedback(`Auto-saved to private Gist (${new Date().toLocaleTimeString()}).`);
   } catch (e) {
     App.setSyncFeedback(`Gist save failed: ${e.message}`, true);
+  } finally {
+    App.updateSyncBadge(false);
   }
 };
+
+// Auto-pull latest cloud state when switching back to a tab/app (5s cooldown avoids duplicate rapid fetches)
+App.autoPullGistOnFocus = function () {
+  if (!App.hasCloudSync() || App._syncDirty) return;
+  if (Date.now() - App._lastAutoPullMs < 5000) return;
+  App.pullGistSyncNow(true);
+};
+
+window.addEventListener('pagehide', () => {
+  App.flushCloudSyncIfDirty();
+});
 
 App.pullGistSyncNow = async function (isAutoPull = false) {
   const token = isAutoPull
@@ -364,6 +406,8 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     if (!isAutoPull) App.setSyncFeedback('Enter your GitHub Token & Gist ID first.', true);
     return;
   }
+  App._lastAutoPullMs = Date.now();
+  App.updateSyncBadge(true);
   try {
     const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}`, {
       method: 'GET',
@@ -384,7 +428,7 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
     const localEmpty = !App.hasMeaningfulLocalData();
 
-    // On automatic reload pull, skip if remote is not strictly newer (avoids wiping notes or disrupting UI)
+    // On automatic reload/focus pull, skip if remote is not strictly newer (avoids wiping notes or disrupting UI)
     if (isAutoPull && localTs && remoteTs && remoteTs <= localTs) return;
     if (!isAutoPull && !localEmpty && localTs && remoteTs && remoteTs < localTs) {
       App.setSyncFeedback('Local progress is newer; kept local data.');
@@ -406,12 +450,18 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state));
     App.applyTheme();
     App.syncAudioControlsUI();
-    App.updateSyncBadge();
+    App.updateSyncBadge(false);
     App.renderAll();
     if (App.syncNativeReminders) App.syncNativeReminders(false);
     App.renderLastBackupLabel();
-    if (!isAutoPull) App.setSyncFeedback(`Restored latest progress from Gist (${new Date().toLocaleTimeString()})!`);
+    if (isAutoPull) {
+      if (App.showToast) App.showToast('☁️ Synced latest changes');
+    } else {
+      App.setSyncFeedback(`Restored latest progress from Gist (${new Date().toLocaleTimeString()})!`);
+    }
   } catch (e) {
     if (!isAutoPull) App.setSyncFeedback(`Gist restore failed: ${e.message}`, true);
+  } finally {
+    App.updateSyncBadge(false);
   }
 };
