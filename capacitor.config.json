@@ -12,6 +12,7 @@
   },
   "plugins": {
     "LocalNotifications": {
+      "smallIcon": "ic_stat_fitness",
       "iconColor": "#6f8e76"
     }
   }

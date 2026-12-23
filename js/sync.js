@@ -3,6 +3,7 @@ window.App = window.App || {};
 
 App._syncDebounce = null;
 App._syncDirty = false;
+App._lastSyncFailed = false;
 App._lastAutoPullMs = 0;
 App.GIST_FILENAME = 'home-fitness-tracker-state.json';
 
@@ -174,16 +175,38 @@ App.hasCloudSync = function () {
   return !!(App.state.gistToken && App.state.gistId);
 };
 
+App.renderOfflineSyncBanner = function () {
+  const banner = document.getElementById('offlineSyncBanner');
+  if (!banner) return;
+  const txt = document.getElementById('offlineSyncText');
+  const retryBtn = document.getElementById('offlineSyncRetryBtn');
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (isOffline) {
+    if (txt) txt.textContent = '📴 Offline — saved locally, will sync when online';
+    retryBtn?.classList.add('hidden');
+    banner.classList.remove('hidden');
+  } else if (App._lastSyncFailed && App._syncDirty && App.hasCloudSync()) {
+    if (txt) txt.textContent = '⚠️ Sync paused — saved locally';
+    retryBtn?.classList.remove('hidden');
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+};
+
 App.updateSyncBadge = function (isSyncing = false) {
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
   const dot = document.getElementById('syncStatusDot');
   if (dot) {
-    dot.className = App.hasCloudSync()
+    dot.className = (!isOffline && App.hasCloudSync() && !App._lastSyncFailed)
       ? `w-2 h-2 rounded-full bg-emerald-400${isSyncing ? ' animate-pulse' : ''}`
       : 'w-2 h-2 rounded-full bg-amber-400';
   }
   const menuSync = document.getElementById('menuSyncStatus');
   if (menuSync) {
-    if (isSyncing) {
+    if (isOffline) {
+      menuSync.textContent = 'Offline';
+    } else if (isSyncing) {
       menuSync.textContent = 'Syncing…';
     } else if (App.hasCloudSync() && App.state.lastBackupAt) {
       const t = new Date(App.state.lastBackupAt);
@@ -193,6 +216,7 @@ App.updateSyncBadge = function (isSyncing = false) {
       menuSync.textContent = '';
     }
   }
+  App.renderOfflineSyncBanner();
 };
 
 App.openSyncModal = function () {
@@ -379,10 +403,12 @@ App.pushGistSyncNow = async function (useKeepalive = false) {
       body: bodyStr
     });
     if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
+    App._lastSyncFailed = false;
     App.markBackedUpNow();
     App.setSyncFeedback(`Auto-saved to private Gist (${new Date().toLocaleTimeString()}).`);
   } catch (e) {
     App._syncDirty = true;
+    App._lastSyncFailed = true;
     App.setSyncFeedback(`Gist save failed: ${e.message}`, true);
   } finally {
     App.updateSyncBadge(false);
@@ -398,6 +424,18 @@ App.autoPullGistOnFocus = function () {
 
 window.addEventListener('pagehide', () => {
   App.flushCloudSyncIfDirty();
+});
+
+window.addEventListener('offline', () => {
+  App.updateSyncBadge(false);
+});
+
+window.addEventListener('online', async () => {
+  App.updateSyncBadge(false);
+  if (App._syncDirty && App.hasCloudSync()) {
+    await App.pushGistSyncNow(false);
+    if (!App._lastSyncFailed && App.showToast) App.showToast('☁️ Synced offline changes ✓');
+  }
 });
 
 App.pullGistSyncNow = async function (isAutoPull = false) {

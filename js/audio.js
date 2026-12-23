@@ -2,7 +2,6 @@
 window.App = window.App || {};
 
 App._audioCtx = null;
-App._audioMaster = null;
 
 App.getAudioCtx = function () {
   try {
@@ -10,18 +9,6 @@ App.getAudioCtx = function () {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       App._audioCtx = new Ctx();
-      if (typeof App._audioCtx.createDynamicsCompressor === 'function') {
-        const comp = App._audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -6;
-        comp.knee.value = 12;
-        comp.ratio.value = 8;
-        comp.attack.value = 0.002;
-        comp.release.value = 0.12;
-        comp.connect(App._audioCtx.destination);
-        App._audioMaster = comp;
-      } else {
-        App._audioMaster = App._audioCtx.destination;
-      }
     }
     if (App._audioCtx.state === 'suspended') App._audioCtx.resume().catch(() => {});
     return App._audioCtx;
@@ -30,22 +17,43 @@ App.getAudioCtx = function () {
   }
 };
 
-App.playTone = function (freq = 780, dur = 0.14, type = 'triangle', gainMult = 1) {
+// Loud, crisp sustained tone with optional 2nd harmonic so beeps cut cleanly through music
+App.playTone = function (freq = 820, dur = 0.14, type = 'triangle', gainMult = 1, addHarmonic = true) {
   if (App.state.muted || App.state.volume <= 0) return;
   try {
     const ctx = App.getAudioCtx();
     if (!ctx) return;
+    const t0 = ctx.currentTime;
+    const holdEnd = t0 + Math.max(0.02, dur * 0.72);
+    const tEnd = t0 + dur;
+    const vol = Math.min(1.0, (App.state.volume / 100) * gainMult);
+
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    const vol = Math.min(1.0, (App.state.volume / 100) * 0.85 * gainMult);
-    gain.gain.setValueAtTime(vol, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.setValueAtTime(vol, holdEnd);
+    gain.gain.exponentialRampToValueAtTime(0.001, tEnd);
     osc.connect(gain);
-    gain.connect(App._audioMaster || ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + dur);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(tEnd);
+
+    if (addHarmonic && freq < 1600) {
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.value = freq * 2;
+      const hVol = Math.min(0.45, vol * 0.35);
+      gain2.gain.setValueAtTime(hVol, t0);
+      gain2.gain.setValueAtTime(hVol, holdEnd);
+      gain2.gain.exponentialRampToValueAtTime(0.001, tEnd);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(t0);
+      osc2.stop(tEnd);
+    }
   } catch (e) {}
 };
 
@@ -279,10 +287,13 @@ App.testVoice = function () {
     if (App.showToast) App.showToast('Sound is muted — tap 🔊 to unmute first!');
     return;
   }
+  App.playChime();
   const prev = App.state.voiceEnabled;
   App.state.voiceEnabled = true;
-  App.speak('Voice coach ready. 10 seconds left. Great pace!', true);
-  App.state.voiceEnabled = prev;
+  setTimeout(() => {
+    App.speak('Voice coach ready. 10 seconds left. Great pace!', true);
+    App.state.voiceEnabled = prev;
+  }, 340);
 };
 
 App.updateVolume = function (v) {

@@ -37,18 +37,12 @@ App.recordTapBenchmark = function (modeLabel, durSec, count, splits, targetIso =
 App.renderPersonalBestsStrip = function () {
   const el = document.getElementById('perfPersonalBestsStrip');
   if (!el) return;
-  const priv = App.isPrivateVisible();
-  const totalSets = (App.state.setHistory || []).filter(s => s && (priv || !s.isPrivate)).length;
   const effDates = App.getEffectiveActivityDates ? App.getEffectiveActivityDates() : (App.state.activityDates || {});
   const activeDaysTotal = Object.values(effDates).filter(v => Number(v) > 0).length;
   const streakWeeks = App.getAutoWeeklyStreak ? App.getAutoWeeklyStreak() : 0;
   const waterVals = Object.values(App.state.waterLogs || {}).map(Number).filter(v => Number.isFinite(v) && v > 0);
   const avgWater = waterVals.length ? Math.round(waterVals.reduce((a, b) => a + b, 0) / waterVals.length) : 0;
   el.innerHTML = `
-    <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
-      <div class="text-[10px] uppercase text-stone-400">Sets Logged</div>
-      <div class="text-xs sm:text-sm font-bold text-sage-500 tabular-nums mt-0.5">${totalSets}</div>
-    </div>
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
       <div class="text-[10px] uppercase text-stone-400">Active Days</div>
       <div class="text-xs sm:text-sm font-bold text-teal-500 tabular-nums mt-0.5">${activeDaysTotal}</div>
@@ -65,14 +59,27 @@ App.renderPersonalBestsStrip = function () {
 
 App._selectedActivityHeatmapIso = '';
 App._selectedWaterHeatmapIso = '';
+App._selectedEffortHeatmapIso = '';
 
 App.selectHeatmapDay = function (kind, iso) {
   if (kind === 'water') {
     App._selectedWaterHeatmapIso = App._selectedWaterHeatmapIso === iso ? '' : iso;
+  } else if (kind === 'effort') {
+    App._selectedEffortHeatmapIso = App._selectedEffortHeatmapIso === iso ? '' : iso;
   } else {
     App._selectedActivityHeatmapIso = App._selectedActivityHeatmapIso === iso ? '' : iso;
   }
   App.renderProgressCharts();
+};
+
+App.jumpToHistoryDate = function (iso) {
+  if (!iso) return;
+  App._histTypeFilter = 'all';
+  App._histDateFilter = iso;
+  const inp = document.getElementById('historyDateFilter');
+  if (inp) inp.value = iso;
+  document.getElementById('historyDateClearBtn')?.classList.remove('hidden');
+  App.switchProgressSubTab('history');
 };
 
 // Render 28-Day Activity Grid (by exercises done), 28-Day Water Grid (by daily target %), Focus Mix & Most-Done
@@ -135,8 +142,13 @@ App.renderProgressCharts = function () {
     }
     const detEl = document.getElementById('progressHeatmapDetail');
     if (detEl) {
-      detEl.textContent = selectedSummary;
-      detEl.classList.toggle('hidden', !selectedSummary);
+      if (selectedSummary && App._selectedActivityHeatmapIso) {
+        detEl.innerHTML = `<span class="truncate">${App.escapeHtml(selectedSummary)}</span><button type="button" onclick="App.jumpToHistoryDate('${App._selectedActivityHeatmapIso}')" class="shrink-0 underline font-bold hover:opacity-80">View ›</button>`;
+        detEl.classList.remove('hidden');
+      } else {
+        detEl.innerHTML = '';
+        detEl.classList.add('hidden');
+      }
     }
   }
 
@@ -180,8 +192,67 @@ App.renderProgressCharts = function () {
     }
     const wDetEl = document.getElementById('waterHeatmapDetail');
     if (wDetEl) {
-      wDetEl.textContent = selectedWaterSummary;
-      wDetEl.classList.toggle('hidden', !selectedWaterSummary);
+      if (selectedWaterSummary && App._selectedWaterHeatmapIso) {
+        wDetEl.innerHTML = `<span class="truncate">${App.escapeHtml(selectedWaterSummary)}</span><button type="button" onclick="App.jumpToHistoryDate('${App._selectedWaterHeatmapIso}')" class="shrink-0 underline font-bold hover:opacity-80">View ›</button>`;
+        wDetEl.classList.remove('hidden');
+      } else {
+        wDetEl.innerHTML = '';
+        wDetEl.classList.add('hidden');
+      }
+    }
+  }
+
+  // 3. Last 28 Days Effort Grid (newest first -> Teal = Easy, Amber = Just Right, Rose = Tough)
+  const eGridEl = document.getElementById('effortHeatmapGrid');
+  if (eGridEl) {
+    const rpeByDate = {};
+    (App.state.sessionLogs || []).forEach(s => {
+      if (!s || !s.rpe) return;
+      const isPrivFocus = s.focusId === 'dexterity' || /grip|dexterity/i.test(String(s.focus || ''));
+      if (!priv && isPrivFocus) return;
+      const iso = App.resolveEntryIso ? App.resolveEntryIso(s) : (s.isoDate || '');
+      if (iso && !rpeByDate[iso]) rpeByDate[iso] = s.rpe;
+    });
+    const rpeLabels = { easy: '😌 Easy', right: '👍 Just Right', tough: '🔥 Tough' };
+    const rpeCls = {
+      easy: 'bg-teal-500 dark:bg-teal-400',
+      right: 'bg-amber-400 dark:bg-amber-400',
+      tough: 'bg-rose-500 dark:bg-rose-400'
+    };
+    const counts = { easy: 0, right: 0, tough: 0 };
+    const eCells = [];
+    let selectedEffortSummary = '';
+    for (let i = 0; i < 28; i++) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const iso = App.getIsoDate(d);
+      const rpe = rpeByDate[iso] || '';
+      if (rpe && counts[rpe] !== undefined) counts[rpe]++;
+      const cls = rpeCls[rpe] || 'bg-stone-200/70 dark:bg-stone-800/80';
+      const isSel = App._selectedEffortHeatmapIso === iso;
+      const ringCls = isSel
+        ? 'ring-2 ring-stone-900 dark:ring-white ring-offset-1 dark:ring-offset-stone-900'
+        : (i === 0 ? 'ring-2 ring-amber-500 ring-offset-1 dark:ring-offset-stone-900' : '');
+      const shortDate = App.formatShortIsoDate(iso);
+      const statusTxt = rpeLabels[rpe] || 'Not rated';
+      const label = `${shortDate}${i === 0 ? ' (Today)' : ''} · ${statusTxt}`;
+      if (isSel) selectedEffortSummary = label;
+      eCells.push(`<button type="button" onclick="App.selectHeatmapDay('effort', '${iso}')" class="aspect-square rounded-md ${cls} ${ringCls} border border-black/5 dark:border-white/5 transition" title="${App.escapeHtml(label)}" aria-label="${App.escapeHtml(label)}"></button>`);
+    }
+    eGridEl.innerHTML = eCells.join('');
+    const eSumEl = document.getElementById('effortHeatmapSummary');
+    if (eSumEl) {
+      const totalRated = counts.easy + counts.right + counts.tough;
+      eSumEl.textContent = totalRated ? `😌 ${counts.easy} · 👍 ${counts.right} · 🔥 ${counts.tough}` : '0 rated days';
+    }
+    const eDetEl = document.getElementById('effortHeatmapDetail');
+    if (eDetEl) {
+      if (selectedEffortSummary && App._selectedEffortHeatmapIso) {
+        eDetEl.innerHTML = `<span class="truncate">${App.escapeHtml(selectedEffortSummary)}</span><button type="button" onclick="App.jumpToHistoryDate('${App._selectedEffortHeatmapIso}')" class="shrink-0 underline font-bold hover:opacity-80">View ›</button>`;
+        eDetEl.classList.remove('hidden');
+      } else {
+        eDetEl.innerHTML = '';
+        eDetEl.classList.add('hidden');
+      }
     }
   }
 
@@ -265,6 +336,7 @@ App.switchProgressSubTab = function (sub) {
 App.openPerfLabModal = function (tab = 'progress') {
   App._selectedActivityHeatmapIso = '';
   App._selectedWaterHeatmapIso = '';
+  App._selectedEffortHeatmapIso = '';
   App.switchProgressSubTab(tab === 'history' ? 'history' : 'overview');
   App.openModal('perfLabModal');
 };

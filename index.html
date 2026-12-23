@@ -73,20 +73,25 @@
             <button id="headerLockPrivateBtn" onclick="App.handleLockNow(); App.closeAllDropdowns()" class="hidden w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 text-stone-600 dark:text-stone-300"><span>🔒</span><span>Hide Bonus</span></button>
             <div id="headerPrivateDivider" class="hidden my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <button onclick="App.openGearModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>⚙️</span><span>Settings</span></button>
-            <button onclick="App.showReminderSnoozeBanner(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🔔</span><span>Remind Me Later</span></button>
             <button onclick="App.openSyncModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-between gap-2">
               <span class="flex items-center gap-2"><span>☁️</span><span>Data &amp; Backup</span></span>
               <span id="menuSyncStatus" class="text-[10px] text-sage-500 font-medium"></span>
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.15</span>
+              <span id="menuVersionLabel">v4.16</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
         </div>
       </div>
     </header>
+
+    <!-- SLIM OFFLINE / UNSYNCED BANNER (hidden when online & synced) -->
+    <div id="offlineSyncBanner" class="hidden mt-2.5 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-[11px] flex items-center justify-between gap-2">
+      <span id="offlineSyncText" class="font-medium text-amber-900 dark:text-amber-200 truncate">📴 Offline — saved locally, will sync when online</span>
+      <button id="offlineSyncRetryBtn" onclick="App.pushGistSyncNow(false)" class="hidden px-2.5 py-0.5 rounded-lg bg-amber-600 text-white text-[10px] font-bold shrink-0">Retry</button>
+    </div>
 
     <!-- SMART BANNERS: AUTO-PROGRESSION NUDGE -->
 
@@ -215,7 +220,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.15</span>
+      <span id="footerVersionLabel">v4.16</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -241,17 +246,18 @@
     </div>
   </div>
 
-  <!-- MODAL: Gear, Equipment Toggles & Treadmill Settings -->
-  <div id="gearModal" onclick="App.handleBackdropClose(event, 'gearModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+  <!-- MODAL: Gear, Equipment Toggles & Treadmill Settings (Pinned Header + Auto-Save) -->
+  <div id="gearModal" onclick="App.handleBackdropClose(event, 'gearModal', App.closeGearModal)" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800 shrink-0">
         <div>
           <h3 class="text-base font-bold">⚙️ Settings</h3>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400">Level, appearance, sound, reminders &amp; equipment.</p>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400">Auto-saved as you change anything.</p>
         </div>
-        <button onclick="App.closeModal('gearModal')" class="p-1.5 text-stone-400 hover:text-stone-200">✕</button>
+        <button onclick="App.closeGearModal()" aria-label="Close" class="p-1.5 text-stone-400 hover:text-stone-200">✕</button>
       </div>
 
+      <div class="flex-1 overflow-y-auto pt-4 space-y-4 pr-0.5">
       <!-- Workout Mode, Energy, Style & Level -->
       <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -304,25 +310,25 @@
         <!-- Active Hours Mode: Work (Mon-Fri 10am, Sat-Sun 1pm) vs Holiday (All days 1pm) -->
         <div class="space-y-2 pb-2.5 border-b border-stone-200 dark:border-stone-800">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-stone-800 dark:text-stone-100">🗓️ Reminder Hours</span>
+            <span class="font-bold text-stone-800 dark:text-stone-100">🗓️ Active Hours</span>
             <div class="inline-flex bg-stone-200/70 dark:bg-stone-950 p-0.5 rounded-lg border border-stone-200 dark:border-stone-800">
               <button id="remModeWorkBtn" onclick="App.setReminderScheduleMode('work')" class="px-2 py-1 rounded-md text-[11px] font-semibold transition">💼 Work</button>
               <button id="remModeHolidayBtn" onclick="App.setReminderScheduleMode('holiday')" class="px-2 py-1 rounded-md text-[11px] font-medium transition">🌴 Holiday</button>
             </div>
           </div>
-          <p id="remHoursHint" class="text-[10px] text-stone-500 dark:text-stone-400">Work starts at 10:00 Mon–Fri &amp; 13:00 Sat–Sun. Holiday starts at 13:00 every day.</p>
+          <p id="remHoursHint" class="text-[10px] text-stone-500 dark:text-stone-400">Controls water ping hours &amp; earliest workout nudge.</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <div>
               <label class="text-[10px] text-stone-400">Work Start</label>
-              <input id="remWorkStartInput" type="time" value="10:00" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="remWorkStartInput" type="time" value="10:00" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Holiday/Wknd</label>
-              <input id="remHolidayStartInput" type="time" value="13:00" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="remHolidayStartInput" type="time" value="13:00" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Stop At</label>
-              <input id="remEndTimeInput" type="time" value="21:00" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="remEndTimeInput" type="time" value="21:00" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
           </div>
         </div>
@@ -330,16 +336,16 @@
         <div class="space-y-2">
           <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
             <span class="font-bold text-stone-800 dark:text-stone-100">⏰ Workout Reminders</span>
-            <input id="remWorkoutToggle" type="checkbox" class="rounded accent-sage-600">
+            <input id="remWorkoutToggle" type="checkbox" onchange="App.saveReminderSettings(this.checked)" class="rounded accent-sage-600">
           </label>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-[10px] text-stone-400">Main Time</label>
-              <input id="remTime1Input" type="time" value="13:00" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="remTime1Input" type="time" value="13:00" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Backup Time (opt.)</label>
-              <input id="remTime2Input" type="time" value="21:00" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="remTime2Input" type="time" value="21:00" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
           </div>
           <details class="pt-1 text-[11px]">
@@ -351,31 +357,28 @@
         <div class="space-y-2 pt-2.5 border-t border-stone-200 dark:border-stone-800">
           <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
             <span class="font-bold text-stone-800 dark:text-stone-100">💧 Water &amp; Reminders</span>
-            <input id="remWaterToggle" type="checkbox" class="rounded accent-sky-600">
+            <input id="remWaterToggle" type="checkbox" onchange="App.saveReminderSettings(this.checked)" class="rounded accent-sky-600">
           </label>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <div>
               <label class="text-[10px] text-stone-400">Cup (ml)</label>
-              <input id="waterCupInput" type="number" step="50" min="50" max="1000" value="200" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="waterCupInput" type="number" step="50" min="50" max="1000" value="200" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Goal (ml)</label>
-              <input id="waterGoalInput" type="number" step="100" min="400" max="6000" value="1000" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="waterGoalInput" type="number" step="100" min="400" max="6000" value="1000" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Remind Every</label>
-              <select id="remWaterIntervalSelect" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <select id="remWaterIntervalSelect" onchange="App.saveReminderSettings(false)" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                 <option value="60">1 hr</option>
                 <option value="90">1.5 hrs</option>
                 <option value="120" selected>2 hrs</option>
               </select>
             </div>
           </div>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <span id="remSaveFeedback" class="text-[11px] font-medium text-sage-500"></span>
-          <button onclick="App.saveReminderSettings()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition">Save Reminders</button>
+          <div id="waterSchedulePreview" class="text-[10px] text-sky-600 dark:text-sky-400 font-medium pt-0.5"></div>
+          <div id="remSaveFeedback" class="text-[11px] font-medium text-sage-500"></div>
         </div>
       </div>
 
@@ -388,27 +391,24 @@
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-stone-200 dark:border-stone-800">
           <span class="text-xs font-bold text-stone-800 dark:text-stone-100">🏋️ Kettlebell Weight</span>
           <div class="flex items-center gap-1.5 text-xs">
-            <input id="kbWeightInput" type="number" step="0.5" min="1" max="48" value="6" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-center font-semibold">
+            <input id="kbWeightInput" type="number" step="0.5" min="1" max="48" value="6" onchange="App.saveTreadmillCalibration()" class="w-16 px-2 py-1 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-center font-semibold">
             <span class="text-stone-400">kg</span>
           </div>
         </div>
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-stone-800 dark:text-stone-100">🏃 Treadmill Speeds</span>
-          <select id="tmUnitSelect" class="px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+          <select id="tmUnitSelect" onchange="App.saveTreadmillCalibration()" class="px-2 py-1 rounded-lg text-[11px] bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             <option value="km/h">km/h (1–12)</option>
             <option value="mph">mph (1–12)</option>
           </select>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          <div><label class="text-[10px] text-stone-400">Easy Walk</label><input id="tmWalkSpeedInput" type="number" step="0.5" min="1" max="12" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-          <div><label class="text-[10px] text-stone-400">Incline Walk</label><input id="tmInclineWalkSpeedInput" type="number" step="0.5" min="1" max="12" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-          <div><label class="text-[10px] text-stone-400">Incline (1–12)</label><input id="tmInclineLevelInput" type="number" step="1" min="0" max="12" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
-          <div><label class="text-[10px] text-stone-400">Beginner Jog</label><input id="tmJogSpeedInput" type="number" step="0.5" min="1" max="12" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+          <div><label class="text-[10px] text-stone-400">Easy Walk</label><input id="tmWalkSpeedInput" type="number" step="0.5" min="1" max="12" onchange="App.saveTreadmillCalibration()" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+          <div><label class="text-[10px] text-stone-400">Incline Walk</label><input id="tmInclineWalkSpeedInput" type="number" step="0.5" min="1" max="12" onchange="App.saveTreadmillCalibration()" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+          <div><label class="text-[10px] text-stone-400">Incline (1–12)</label><input id="tmInclineLevelInput" type="number" step="1" min="0" max="12" onchange="App.saveTreadmillCalibration()" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
+          <div><label class="text-[10px] text-stone-400">Beginner Jog</label><input id="tmJogSpeedInput" type="number" step="0.5" min="1" max="12" onchange="App.saveTreadmillCalibration()" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800"></div>
         </div>
-        <div class="flex items-center justify-between gap-2">
-          <span id="tmSaveFeedback" class="text-[11px] font-medium text-sage-500"></span>
-          <button onclick="App.saveTreadmillCalibration()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white transition">Save Calibration</button>
-        </div>
+        <div id="tmSaveFeedback" class="text-[11px] font-medium text-sage-500"></div>
       </div>
 
       <!-- Discreet Collapsible Access Code Section -->
@@ -432,9 +432,6 @@
           <div id="accessCodeFeedback" class="text-[11px]"></div>
         </div>
       </details>
-
-      <div class="flex justify-end pt-1">
-        <button onclick="App.closeModal('gearModal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Done</button>
       </div>
     </div>
   </div>
@@ -675,10 +672,10 @@
         <button id="perfTabHistoryBtn" onclick="App.switchProgressSubTab('history')" class="py-1.5 rounded-lg text-xs font-medium transition">📋 History</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto my-3 pr-1">
+      <div class="flex-1 overflow-y-auto mt-3 pr-1">
         <!-- TAB 1: Overview Dashboard -->
         <div id="perfViewProgress" class="space-y-3.5">
-          <div id="perfPersonalBestsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div id="perfPersonalBestsStrip" class="grid grid-cols-3 gap-2"></div>
 
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
             <div class="flex items-center justify-between gap-2 text-xs">
@@ -686,7 +683,7 @@
               <span id="progressHeatmapSummary" class="text-[11px] font-semibold text-sage-500 shrink-0">0 active days</span>
             </div>
             <div id="progressHeatmapGrid" class="grid grid-cols-7 sm:grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5"></div>
-            <div id="progressHeatmapDetail" class="hidden text-[11px] font-semibold text-sage-600 dark:text-sage-400 pt-0.5"></div>
+            <div id="progressHeatmapDetail" class="hidden flex items-center justify-between gap-2 text-[11px] font-semibold text-sage-600 dark:text-sage-400 pt-0.5"></div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
@@ -695,7 +692,16 @@
               <span id="waterHeatmapSummary" class="text-[11px] font-semibold text-sky-500 shrink-0">0 goal days</span>
             </div>
             <div id="waterHeatmapGrid" class="grid grid-cols-7 sm:grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5"></div>
-            <div id="waterHeatmapDetail" class="hidden text-[11px] font-semibold text-sky-600 dark:text-sky-400 pt-0.5"></div>
+            <div id="waterHeatmapDetail" class="hidden flex items-center justify-between gap-2 text-[11px] font-semibold text-sky-600 dark:text-sky-400 pt-0.5"></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-amber-500">⭐ Last 28 Days Effort</span>
+              <span id="effortHeatmapSummary" class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 shrink-0">0 rated days</span>
+            </div>
+            <div id="effortHeatmapGrid" class="grid grid-cols-7 sm:grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5"></div>
+            <div id="effortHeatmapDetail" class="hidden flex items-center justify-between gap-2 text-[11px] font-semibold text-amber-600 dark:text-amber-400 pt-0.5"></div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
@@ -723,10 +729,6 @@
 
           <div id="allHistoryList" class="space-y-2"></div>
         </div>
-      </div>
-
-      <div class="pt-3 border-t border-stone-200 dark:border-stone-800 flex justify-end items-center">
-        <button onclick="App.closePerfLabModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-sage-600 text-white">Done</button>
       </div>
     </div>
   </div>
@@ -855,14 +857,15 @@
     </div>
   </div>
 
-  <!-- MODAL: Backup & Auto-Sync (Phone Share Sheet to Drive/Files & Private GitHub Gist) -->
+  <!-- MODAL: Backup & Auto-Sync (Pinned Header + Phone Share Sheet & Private GitHub Gist) -->
   <div id="syncModal" onclick="App.handleBackdropClose(event, 'syncModal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+    <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-stone-800 shrink-0">
         <h3 class="text-base font-bold">☁️ Data &amp; Backup</h3>
         <button onclick="App.closeModal('syncModal')" aria-label="Close" class="p-1.5 text-stone-400">✕</button>
       </div>
 
+      <div class="flex-1 overflow-y-auto pt-4 space-y-4 pr-0.5">
       <!-- 1. Phone Share Sheet -> Google Drive / Files -->
       <div class="p-3.5 rounded-xl bg-sage-500/10 border border-sage-500/30 space-y-2.5">
         <div class="text-xs font-bold text-sage-700 dark:text-sage-300">📱 Save to Google Drive or Files</div>
@@ -902,6 +905,7 @@
       </div>
 
       <div id="syncModalFeedback" class="text-xs font-medium text-sage-500"></div>
+      </div>
     </div>
   </div>
 </body>

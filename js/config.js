@@ -1,7 +1,7 @@
 // Core constants, equipment catalog, focus modules, weekly presets, and inline SVG form diagrams
 window.App = window.App || {};
 
-App.APP_VERSION = 'v4.15';
+App.APP_VERSION = 'v4.16';
 App.DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 App.STORAGE_KEY = 'home_fitness_stamina_tracker_v4';
 App.LEGACY_STORAGE_KEY = 'stamina_stability_tracker_v3';
@@ -170,6 +170,9 @@ App.DIAGRAMS = {
 
   // Step box + clipped bands rows / curl-press
   bands: `<svg viewBox="0 0 180 74" class="w-40 h-16 mx-auto text-indigo-500"><rect x="46" y="54" width="88" height="10" rx="3" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.8"/><circle cx="90" cy="14" r="5.5" fill="currentColor"/><line x1="90" y1="20" x2="90" y2="40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="90" y1="40" x2="82" y2="54" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><line x1="90" y1="40" x2="98" y2="54" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M52 58 Q56 40 74 32" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><path d="M128 58 Q124 40 106 32" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><polyline points="86,26 74,32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><polyline points="94,26 106,32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+
+  // Side-view bent-over band row on step box (fists pulling straight up to hips)
+  bandRow: `<svg viewBox="0 0 180 74" class="w-40 h-16 mx-auto text-indigo-500"><rect x="46" y="56" width="88" height="10" rx="3" fill="currentColor" opacity="0.25" stroke="currentColor" stroke-width="1.8"/><circle cx="116" cy="18" r="5.5" fill="currentColor"/><line x1="111" y1="22" x2="82" y2="38" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><polyline points="82,38 88,48 82,56" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><polyline points="82,38 96,48 92,56" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><line x1="94" y1="58" x2="88" y2="38" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2" opacity="0.85"/><polyline points="103,26 83,24 88,38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="88" cy="38" r="3.2" fill="currentColor"/><path d="M72 46 L72 31 M68 35 L72 30 L76 35" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
 
   // Unclipped band chest press / pull-apart across chest
   bandPull: `<svg viewBox="0 0 180 74" class="w-40 h-16 mx-auto text-indigo-500"><circle cx="90" cy="16" r="5.5" fill="currentColor"/><line x1="90" y1="22" x2="90" y2="56" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="52" y1="30" x2="128" y2="30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><line x1="48" y1="34" x2="132" y2="34" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2" opacity="0.8"/><path d="M44 22 L34 22 M38 18 L33 22 L38 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M136 22 L146 22 M142 18 L147 22 L142 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,

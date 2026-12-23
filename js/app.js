@@ -704,6 +704,12 @@ App.openGearModal = function () {
   App.openModal('gearModal');
 };
 
+App.closeGearModal = function () {
+  App.saveReminderSettings(false, true);
+  App.saveTreadmillCalibration(true);
+  App.closeModal('gearModal');
+};
+
 App.renderGearModalContents = function () {
   const eqWrap = document.getElementById('gearTogglesGrid');
   if (eqWrap) {
@@ -751,7 +757,7 @@ App.renderGearModalContents = function () {
       const timeVal = isOff ? '' : val;
       return `<div class="flex items-center justify-between gap-2">
         <span class="w-9 font-semibold text-stone-600 dark:text-stone-300">${d}</span>
-        <input id="remDayTime_${d}" type="time" value="${App.escapeHtml(timeVal)}" ${isOff ? 'disabled' : ''} class="flex-1 px-2 py-1 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-[11px] disabled:opacity-40">
+        <input id="remDayTime_${d}" type="time" value="${App.escapeHtml(timeVal)}" ${isOff ? 'disabled' : ''} onchange="App.saveReminderSettings(false)" class="flex-1 px-2 py-1 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-[11px] disabled:opacity-40">
         <label class="inline-flex items-center gap-1 text-[10px] text-stone-500 cursor-pointer shrink-0">
           <input id="remDayOff_${d}" type="checkbox" ${isOff ? 'checked' : ''} onchange="App.toggleRemDayOff('${d}', this.checked)" class="rounded accent-rose-500">
           <span>Off</span>
@@ -765,6 +771,7 @@ App.renderGearModalContents = function () {
   setVal('waterCupInput', App.state.waterCupMl || 200);
   setVal('waterGoalInput', App.state.waterGoalMl || 1000);
   setVal('remWaterIntervalSelect', String(rem.waterIntervalMin || 120));
+  App.renderWaterSchedulePreview();
   const remFb = document.getElementById('remSaveFeedback');
   if (remFb) remFb.textContent = '';
 
@@ -775,12 +782,43 @@ App.renderGearModalContents = function () {
   if (fb) fb.textContent = '';
 };
 
+App.renderWaterSchedulePreview = function () {
+  const el = document.getElementById('waterSchedulePreview');
+  if (!el) return;
+  const rem = App.state.reminders || App.DEFAULT_STATE.reminders;
+  if (!rem.waterEnabled) {
+    el.textContent = 'Water pings: Off';
+    el.className = 'text-[10px] text-stone-400 font-medium pt-0.5';
+    return;
+  }
+  const parseHHMM = s => {
+    const m = typeof s === 'string' && s.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+    return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+  };
+  const todayName = App.getTodayDayName();
+  const isWknd = todayName === 'Sat' || todayName === 'Sun';
+  const useHol = rem.scheduleMode === 'holiday' || isWknd;
+  const startStr = useHol ? (rem.holidayStartTime || '13:00') : (rem.workStartTime || '10:00');
+  const endStr = rem.endTime || '21:00';
+  const startM = parseHHMM(startStr) ?? (useHol ? 780 : 600);
+  const endM = Math.max(startM, parseHHMM(endStr) ?? 1260);
+  const step = Math.max(60, Number(rem.waterIntervalMin) || 120);
+  const times = [];
+  for (let m = startM; m <= endM && times.length < 16; m += step) {
+    times.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  }
+  const goalMl = App.state.waterGoalMl || 1000;
+  el.textContent = `Today: ${times.join(' · ')} (stops at ${goalMl} ml)`;
+  el.className = 'text-[10px] text-sky-600 dark:text-sky-400 font-medium pt-0.5';
+};
+
 App.toggleRemDayOff = function (day, isOff) {
   const inp = document.getElementById(`remDayTime_${day}`);
   if (inp) {
     inp.disabled = !!isOff;
     if (isOff) inp.value = '';
   }
+  App.saveReminderSettings(false);
 };
 
 App.renderReminderModeButtons = function () {
@@ -796,8 +834,9 @@ App.renderReminderModeButtons = function () {
   if (hint) {
     const ws = rem.workStartTime || '10:00';
     const hs = rem.holidayStartTime || '13:00';
-    hint.textContent = `Work starts at ${ws} Mon–Fri & ${hs} Sat–Sun. Holiday starts at ${hs} every day.`;
+    hint.textContent = `Controls water ping hours & earliest workout nudge (${ws} Mon–Fri, ${hs} wknd/holiday).`;
   }
+  App.renderWaterSchedulePreview();
 };
 
 App.setReminderScheduleMode = async function (mode) {
@@ -813,7 +852,7 @@ App.setReminderScheduleMode = async function (mode) {
   App.showToast(mode === 'holiday' ? `🌴 Holiday Mode: reminders start at ${hs}` : `💼 Work Mode: ${ws} Mon–Fri, ${hs} Sat–Sun`);
 };
 
-App.saveReminderSettings = async function () {
+App.saveReminderSettings = async function (requestPerm = false, silent = false) {
   const isHHMM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
   const workStart = document.getElementById('remWorkStartInput')?.value || '10:00';
   const holStart = document.getElementById('remHolidayStartInput')?.value || '13:00';
@@ -857,12 +896,15 @@ App.saveReminderSettings = async function () {
   App.renderWaterCard();
   App.renderReminderModeButtons();
   App.renderControls();
-  if (App.syncNativeReminders) await App.syncNativeReminders(true);
-  App.playPing();
-  const fb = document.getElementById('remSaveFeedback');
-  if (fb) {
-    fb.textContent = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Reminders saved ✓' : 'Saved (notifications run in Android app)';
-    setTimeout(() => { fb.textContent = ''; }, 2600);
+  if (App.syncNativeReminders) await App.syncNativeReminders(!!requestPerm);
+  if (!silent) {
+    App.playPing();
+    const fb = document.getElementById('remSaveFeedback');
+    if (fb) {
+      fb.textContent = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Saved ✓' : 'Saved ✓ (alerts run in Android app)';
+      clearTimeout(App._remFbTimer);
+      App._remFbTimer = setTimeout(() => { fb.textContent = ''; }, 2200);
+    }
   }
 };
 
@@ -873,7 +915,7 @@ App.toggleEquipment = function (eqId, enabled) {
   App.renderAll();
 };
 
-App.saveTreadmillCalibration = function () {
+App.saveTreadmillCalibration = function (silent = false) {
   const clamp = (id, min, max, fb, stepDiv = 10) => {
     const n = Number(document.getElementById(id)?.value);
     return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n * stepDiv) / stepDiv)) : fb;
@@ -887,13 +929,16 @@ App.saveTreadmillCalibration = function () {
     jogSpeed: clamp('tmJogSpeedInput', 1, 12, 6.0)
   };
   App.saveState();
-  App.renderGearModalContents();
+  if (!silent) App.renderGearModalContents();
   App.renderAll();
-  App.playPing();
-  const status = document.getElementById('tmSaveFeedback');
-  if (status) {
-    status.textContent = 'Saved gear calibration ✓';
-    setTimeout(() => { status.textContent = ''; }, 1800);
+  if (!silent) {
+    App.playPing();
+    const status = document.getElementById('tmSaveFeedback');
+    if (status) {
+      status.textContent = 'Saved ✓';
+      clearTimeout(App._tmFbTimer);
+      App._tmFbTimer = setTimeout(() => { status.textContent = ''; }, 1800);
+    }
   }
 };
 
@@ -1456,7 +1501,11 @@ App.closeTopOpenOverlay = function () {
     App.cancelPasscodePrompt();
     return true;
   }
-  const simpleModals = ['clearHistoryModal', 'focusPickerModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'gearModal', 'syncModal'];
+  if (!document.getElementById('gearModal')?.classList.contains('hidden')) {
+    App.closeGearModal();
+    return true;
+  }
+  const simpleModals = ['clearHistoryModal', 'focusPickerModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'syncModal'];
   for (const id of simpleModals) {
     if (!document.getElementById(id)?.classList.contains('hidden')) {
       App.closeModal(id);
@@ -1483,7 +1532,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.15'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.16'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1498,6 +1547,9 @@ App.forceAppRefresh = async function () {
   }
   if (App.showToast) App.showToast('Checking for latest version...');
   try {
+    if (App._syncDirty && App.hasCloudSync && App.hasCloudSync() && App.pushGistSyncNow) {
+      await App.pushGistSyncNow(false);
+    }
     const res = await fetch('./index.html', { cache: 'no-store' });
     if (!res || !res.ok) throw new Error('offline');
     if ('caches' in window) {

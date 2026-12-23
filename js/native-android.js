@@ -368,10 +368,13 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
         for (let m = startMins; m <= endMins && wIdx < 40; m += stepMins) {
           const fireAt = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), Math.floor(m / 60), m % 60, 0);
           if (fireAt.getTime() <= now + 60000) continue;
+          const bodyTxt = offset === 0
+            ? (todayMl > 0 ? `${todayMl} / ${goalMl} ml so far — grab ${cupMl} ml!` : `0 / ${goalMl} ml so far — start with ${cupMl} ml!`)
+            : `Take ~10 sips (${cupMl} ml) toward your ${goalMl} ml goal!`;
           batch.push({
             id: 300 + wIdx,
             title: 'Drink Some Water 💧',
-            body: `Take ~10 sips (${cupMl} ml) to stay hydrated!`,
+            body: bodyTxt,
             channelId: App.NATIVE_WATER_CHANNEL,
             actionTypeId: 'WATER_REMINDER',
             extra: { kind: 'water' },
@@ -508,35 +511,58 @@ App.nativeUnduckAudio = function (delayMs = 0) {
   else run();
 };
 
-// Native Android Text-to-Speech (with sequence guard + automatic music ducking)
+// Native Android Text-to-Speech (prefers AudioDuck.speak with +9 dB LoudnessEnhancer tied to Volume Slider, with seamless fallback)
 App._nativeSpeakSeq = 0;
 
 App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
+  const AD = App.getNativePlugin('AudioDuck');
   const TTS = App.getNativePlugin('TextToSpeech');
-  if (!TTS) return false;
+  if (!AD && !TTS) return false;
   try {
     const seq = ++App._nativeSpeakSeq;
+    const volPct = Math.max(0, Math.min(100, Math.round(volume * 100)));
+    // 0-70% -> normal volume (0.08..1.0, +0 dB); 71-100% -> 1.0 + smooth +0..+9 dB LoudnessEnhancer boost
+    const playerVol = volPct <= 70 ? Math.max(0.08, volPct / 70) : 1.0;
+    const boostMb = volPct > 70 ? Math.round(((volPct - 70) / 30) * 900) : 0;
     const estMs = Math.max(1600, Math.min(10000, String(cleanText || '').length * 85 + 800));
-    const runSpeak = () => {
-      if (seq !== App._nativeSpeakSeq) return;
-      App.nativeDuckAudio(estMs);
-      TTS.speak({
-        text: cleanText,
-        lang: 'en-US',
-        rate: 1.03,
-        pitch: 1.0,
-        volume: Math.max(0.1, Math.min(1, volume)),
-        category: 'playback',
-        queueStrategy: interrupt ? 0 : 1
-      }).catch(() => {}).finally(() => {
-        if (seq === App._nativeSpeakSeq) App.nativeUnduckAudio(120);
-      });
+
+    const runFallbackTts = () => {
+      if (seq !== App._nativeSpeakSeq || !TTS) return;
+      const runSpeak = () => {
+        if (seq !== App._nativeSpeakSeq) return;
+        App.nativeDuckAudio(estMs);
+        TTS.speak({
+          text: cleanText,
+          lang: 'en-US',
+          rate: 1.03,
+          pitch: 1.0,
+          volume: Math.max(0.1, Math.min(1, volume)),
+          category: 'playback',
+          queueStrategy: interrupt ? 0 : 1
+        }).catch(() => {}).finally(() => {
+          if (seq === App._nativeSpeakSeq) App.nativeUnduckAudio(120);
+        });
+      };
+      if (interrupt && TTS.stop) TTS.stop().catch(() => {}).finally(runSpeak);
+      else runSpeak();
     };
-    if (interrupt && TTS.stop) {
-      TTS.stop().catch(() => {}).finally(runSpeak);
-    } else {
-      runSpeak();
+
+    if (AD && typeof AD.speak === 'function') {
+      AD.speak({
+        text: cleanText,
+        rate: 1.03,
+        volume: playerVol,
+        boostMb,
+        interrupt: !!interrupt
+      }).then(res => {
+        if (!res || res.ok === false) runFallbackTts();
+      }).catch(() => {
+        runFallbackTts();
+      });
+      return true;
     }
+
+    runFallbackTts();
     return true;
   } catch (e) {
     return false;
@@ -545,6 +571,10 @@ App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
 
 App.nativeStopSpeak = function () {
   App._nativeSpeakSeq++;
+  const AD = App.getNativePlugin('AudioDuck');
+  if (AD && typeof AD.stopSpeak === 'function') {
+    try { AD.stopSpeak().catch(() => {}); } catch (e) {}
+  }
   const TTS = App.getNativePlugin('TextToSpeech');
   if (TTS && TTS.stop) {
     try { TTS.stop().catch(() => {}); } catch (e) {}

@@ -62,11 +62,11 @@ App.FOCUS_EXERCISES = {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
           name: 'Step Box Band Rows',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
-          tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Clip both bands to the side rings of your step box, stand on the step, lean forward slightly, and pull your elbows back squeezing your shoulder blades.',
+          tool: 'timer', cadenceSec: 3, diagram: 'bandRow',
+          cue: 'Clip both bands to the side rings of your step box, stand on the box, lean slightly forward with arms straight down at your sides, then pull both fists straight up to your hips.',
           steps: [
-            'Start: Clip one band to each side ring of your step box and stand in the middle of the box holding a handle in each hand with palms facing each other (stand slightly wider or wrap the band once around your hands if it feels too loose).',
-            'Move: Lean forward slightly with a flat back, pull both elbows straight back past your ribs (shoulders relaxed down away from ears), pause 1 second, and lower slowly.'
+            'Start: Clip one band to each side ring of your step box and stand in the middle of the box holding a handle in each hand with arms hanging straight down at your sides (wrap the band once around your hands if it feels loose).',
+            'Move: Lean forward slightly with a flat back and soft knees, keep your arms tucked close alongside your body, pull both fists straight up to your hips squeezing your shoulder blades for 1 second, then lower slowly.'
           ]
         },
         {
@@ -74,10 +74,10 @@ App.FOCUS_EXERCISES = {
           name: '6 kg KB One-Arm Rows',
           sets: [4, 4, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [30, 35, 40],
           tool: 'timer', diagram: 'kbRow',
-          cue: 'Rest one hand on a chair, grip the top bar of the kettlebell handle in your other hand, and pull your elbow back toward your hip — one arm per set.',
+          cue: 'Rest one hand on a chair, let your other arm hang straight down gripping the kettlebell handle, and pull your fist straight up to your hip — one arm per set.',
           steps: [
-            'Start: Stand beside a sturdy chair resting your free hand on it, lean forward slightly with a flat back, and grip the top bar of the 6 kg kettlebell handle like a suitcase with your other hand.',
-            'Move: Pull your elbow straight back to lift the kettlebell toward your hip and lower slowly. Do Left arm on Sets 1 & 3, Right arm on Sets 2 & 4.'
+            'Start: Stand beside a sturdy chair resting your free hand on it, lean forward slightly with a flat back, and let your other arm hang straight down gripping the top bar of the 6 kg kettlebell handle.',
+            'Move: Keeping your arm tucked close alongside your body, pull your fist straight up to your hip and lower slowly. Do Left arm on Sets 1 & 3, Right arm on Sets 2 & 4.'
           ]
         },
         {
@@ -883,11 +883,11 @@ App.FOCUS_EXERCISES = {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
           name: 'Step Box Band Rows',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60],
-          tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Clip both bands to the side rings of your step box, stand on the box, lean slightly forward, and pull both elbows back squeezing your shoulder blades.',
+          tool: 'timer', cadenceSec: 3, diagram: 'bandRow',
+          cue: 'Clip both bands to the side rings of your step box, stand on the box, lean slightly forward with arms straight down at your sides, then pull both fists straight up to your hips.',
           steps: [
-            'Start: Clip one band to each side ring of your step box, stand in the center holding both handles with palms facing each other (stand slightly wider if the bands feel loose).',
-            'Move: Lean slightly forward with a flat back, pull both elbows straight back past your ribs, pause 1 second squeezing shoulder blades, then lower slowly.'
+            'Start: Clip one band to each side ring of your step box and stand in the middle of the box holding a handle in each hand with arms hanging straight down at your sides (wrap the band once around your hands if it feels loose).',
+            'Move: Lean forward slightly with a flat back and soft knees, keep your arms tucked close alongside your body, pull both fists straight up to your hips squeezing your shoulder blades for 1 second, then lower slowly.'
           ]
         },
         {
