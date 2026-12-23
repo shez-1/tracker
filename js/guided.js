@@ -15,7 +15,7 @@ App.getCurrentSubPhase = function (subPhases, elapsedSec) {
 };
 
 App.guided = {
-  day: 'Mon', singleExName: '', queue: [], idx: 0, phase: 'READY', rem: 3, elapsed: 0,
+  day: 'Mon', singleExName: '', queue: [], idx: 0, phase: 'READY', rem: 5, elapsed: 0,
   paused: false, halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
   lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: 120, beatLeft: true,
   completed: false, tapCount: 0, tapSplits: [], lastCardioStep: null
@@ -120,7 +120,7 @@ App.openGuidedWorkout = function (onlyExId = null) {
 
   const lastCardioStep = queue.find(s => s.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(s.cardioType)) || null;
   App.guided = {
-    day, singleExName, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
+    day, singleExName, queue, idx: 0, phase: 'READY', rem: 5, elapsed: 0, paused: false,
     halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
     lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [], lastCardioStep
   };
@@ -166,7 +166,7 @@ App.startQuickBoost = function (finId) {
 
   const lastCardioStep = queue.find(s => s.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(s.cardioType)) || null;
   App.guided = {
-    day, singleExName: v.name, isBoost: true, queue, idx: 0, phase: 'READY', rem: 3, elapsed: 0, paused: false,
+    day, singleExName: v.name, isBoost: true, queue, idx: 0, phase: 'READY', rem: 5, elapsed: 0, paused: false,
     halfwayDone: false, twoMinDone: false, oneMinDone: false, thirtySecDone: false, tenSecDone: false,
     lastSubIdx: -1, lastRepBeat: 0, iv: null, beatIv: null, bpm: queue[0].pacerBpm, beatLeft: true, completed: false, tapCount: 0, tapSplits: [], lastCardioStep
   };
@@ -330,7 +330,7 @@ App.prepGuidedStep = function (withReadyBuffer = true) {
 
   if (withReadyBuffer) {
     App.guided.phase = 'READY';
-    App.guided.rem = 3;
+    App.guided.rem = 5;
     App.speak(`Get ready. ${step.name}`);
   } else {
     App.guided.phase = 'WORK';
@@ -401,7 +401,7 @@ App.resumeGuidedTimers = function () {
     App.guided.rem = Math.max(0, App.guided.rem - wholeSec);
 
     if (App.guided.phase === 'READY') {
-      if (App.guided.rem > 0) App.playTone(520, 0.06, 'sine', 0.5);
+      if (App.guided.rem > 0 && App.guided.rem <= 3) App.playTone(740, 0.08, 'triangle', 0.9);
       if (App.guided.rem <= 0) { App.beginGuidedWorkNow(); return; }
       App.renderGuidedUI();
       return;
@@ -421,7 +421,7 @@ App.resumeGuidedTimers = function () {
       } else {
         if (step.breathCue) {
           const mod10 = App.guided.elapsed % 10;
-          if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 528 : 396, 0.08, 'sine', 0.45);
+          if (mod10 === 0 || mod10 === 4) App.playTone(mod10 === 0 ? 587 : 440, 0.1, 'triangle', 0.75);
         }
         if (!App.guided.halfwayDone && step.sec >= 12 && App.guided.rem <= Math.floor(step.sec / 2) && App.guided.rem > 0) {
           App.guided.halfwayDone = true;
@@ -440,12 +440,12 @@ App.resumeGuidedTimers = function () {
         }
       }
 
-      // Gentle hands-free rep-pace beep (works for both normal and sub-phase rep moves)
+      // Crisp hands-free rep-pace beep (works for both normal and sub-phase rep moves)
       if (!spokeThisTick && step.repCount > 0 && step.repPaceSec > 0 && App.guided.rem > 0) {
         const curRep = Math.min(step.repCount, Math.floor(App.guided.elapsed / step.repPaceSec) + 1);
         if (curRep > App.guided.lastRepBeat) {
           App.guided.lastRepBeat = curRep;
-          App.playTone(620, 0.055, 'sine', 0.45);
+          App.playTone(880, 0.075, 'triangle', 0.9);
         }
       }
 
@@ -478,7 +478,7 @@ App.resumeGuidedTimers = function () {
         App.speak('10 seconds left', !spokeThisTick);
       }
       if (App.guided.rem > 0 && App.guided.rem <= 3 && step.sec >= 15) {
-        App.playTone(540, 0.05, 'sine', 0.4);
+        App.playTone(740, 0.08, 'triangle', 0.9);
       }
     } else if (App.guided.phase === 'REST') {
       if (App.guided.rem === 3) {
@@ -541,7 +541,7 @@ App.startGuidedPacer = function (step) {
   App.guided.beatIv = setInterval(() => {
     if (App.guided.paused || App.guided.phase !== 'WORK') return;
     App.guided.beatLeft = !App.guided.beatLeft;
-    App.playTone(App.guided.beatLeft ? 620 : 480, 0.04, 'triangle', 0.6);
+    App.playTone(App.guided.beatLeft ? 780 : 580, 0.045, 'triangle', 0.9);
     const dot = document.getElementById('guidedBeatDot');
     if (dot) dot.style.transform = App.guided.beatLeft ? 'scale(1.3)' : 'scale(0.9)';
     tickCount++;

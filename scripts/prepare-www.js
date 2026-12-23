@@ -20,7 +20,7 @@ function copyRecursive(src, dest) {
   }
 }
 
-for (const item of ['index.html', 'sw.js', 'css', 'js']) {
+for (const item of ['index.html', 'manifest.json', 'sw.js', 'icons', 'css', 'js']) {
   const srcPath = path.join(root, item);
   if (fs.existsSync(srcPath)) {
     copyRecursive(srcPath, path.join(outDir, item));

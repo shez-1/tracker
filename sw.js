@@ -1,5 +1,5 @@
 // Offline-ready Service Worker: network-first for local app files (fresh edits immediately), cache-first for CDNs
-const CACHE_NAME = 'home-fitness-tracker-v22';
+const CACHE_NAME = 'home-fitness-tracker-v23';
 const APP_SHELL = [
   './',
   './index.html',

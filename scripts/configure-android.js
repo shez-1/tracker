@@ -85,3 +85,127 @@ const adaptiveIconXml = `<?xml version="1.0" encoding="utf-8"?>
 fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveIconXml, 'utf8');
 fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveIconXml, 'utf8');
 console.log('Generated custom dark + sage lightning adaptive Android launcher icon');
+
+// Native AudioDuckPlugin (AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK so Spotify/YouTube Music dips during Voice Coach & chimes)
+const javaPkgDir = path.join(androidResDir, 'java', 'com', 'shez', 'homefitnesstracker');
+fs.mkdirSync(javaPkgDir, { recursive: true });
+
+const audioDuckJava = `package com.shez.homefitnesstracker;
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "AudioDuck")
+public class AudioDuckPlugin extends Plugin {
+    private AudioManager audioManager;
+    private AudioFocusRequest focusRequest;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable autoReleaseRunnable;
+    private final AudioManager.OnAudioFocusChangeListener focusChangeListener = focusChange -> {};
+
+    private AudioManager getAudioManager() {
+        if (audioManager == null && getContext() != null) {
+            audioManager = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        }
+        return audioManager;
+    }
+
+    private synchronized void abandonFocusInternal() {
+        if (autoReleaseRunnable != null) {
+            handler.removeCallbacks(autoReleaseRunnable);
+            autoReleaseRunnable = null;
+        }
+        AudioManager am = getAudioManager();
+        if (am == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
+                am.abandonAudioFocusRequest(focusRequest);
+                focusRequest = null;
+            } else {
+                am.abandonAudioFocus(focusChangeListener);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @PluginMethod
+    public void duck(PluginCall call) {
+        int durationMs = call.getInt("durationMs", 2500);
+        if (durationMs < 200) durationMs = 200;
+        if (durationMs > 12000) durationMs = 12000;
+
+        AudioManager am = getAudioManager();
+        if (am != null) {
+            try {
+                synchronized (this) {
+                    if (autoReleaseRunnable != null) {
+                        handler.removeCallbacks(autoReleaseRunnable);
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        if (focusRequest == null) {
+                            AudioAttributes attrs = new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                .build();
+                            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                                .setAudioAttributes(attrs)
+                                .setAcceptsDelayedFocusGain(false)
+                                .setWillPauseWhenDucked(false)
+                                .setOnAudioFocusChangeListener(focusChangeListener)
+                                .build();
+                        }
+                        am.requestAudioFocus(focusRequest);
+                    } else {
+                        am.requestAudioFocus(
+                            focusChangeListener,
+                            AudioManager.STREAM_MUSIC,
+                            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+                        );
+                    }
+                    autoReleaseRunnable = this::abandonFocusInternal;
+                    handler.postDelayed(autoReleaseRunnable, durationMs);
+                }
+            } catch (Exception ignored) {}
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void unduck(PluginCall call) {
+        abandonFocusInternal();
+        call.resolve();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        abandonFocusInternal();
+        super.handleOnDestroy();
+    }
+}
+`;
+fs.writeFileSync(path.join(javaPkgDir, 'AudioDuckPlugin.java'), audioDuckJava, 'utf8');
+
+const mainActivityJava = `package com.shez.homefitnesstracker;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AudioDuckPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+`;
+fs.writeFileSync(path.join(javaPkgDir, 'MainActivity.java'), mainActivityJava, 'utf8');
+console.log('Injected AudioDuckPlugin & registered in MainActivity.java');

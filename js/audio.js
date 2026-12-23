@@ -2,6 +2,7 @@
 window.App = window.App || {};
 
 App._audioCtx = null;
+App._audioMaster = null;
 
 App.getAudioCtx = function () {
   try {
@@ -9,6 +10,18 @@ App.getAudioCtx = function () {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       App._audioCtx = new Ctx();
+      if (typeof App._audioCtx.createDynamicsCompressor === 'function') {
+        const comp = App._audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -6;
+        comp.knee.value = 12;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.12;
+        comp.connect(App._audioCtx.destination);
+        App._audioMaster = comp;
+      } else {
+        App._audioMaster = App._audioCtx.destination;
+      }
     }
     if (App._audioCtx.state === 'suspended') App._audioCtx.resume().catch(() => {});
     return App._audioCtx;
@@ -17,7 +30,7 @@ App.getAudioCtx = function () {
   }
 };
 
-App.playTone = function (freq = 660, dur = 0.14, type = 'sine', gainMult = 1) {
+App.playTone = function (freq = 780, dur = 0.14, type = 'triangle', gainMult = 1) {
   if (App.state.muted || App.state.volume <= 0) return;
   try {
     const ctx = App.getAudioCtx();
@@ -26,11 +39,11 @@ App.playTone = function (freq = 660, dur = 0.14, type = 'sine', gainMult = 1) {
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    const vol = (App.state.volume / 100) * 0.25 * gainMult;
+    const vol = Math.min(1.0, (App.state.volume / 100) * 0.85 * gainMult);
     gain.gain.setValueAtTime(vol, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(App._audioMaster || ctx.destination);
     osc.start();
     osc.stop(ctx.currentTime + dur);
   } catch (e) {}
@@ -73,16 +86,18 @@ App.keepMobileAudioAlive = function () {
 };
 
 App.playChime = function () {
-  App.playTone(587.33, 0.14, 'sine', 1.1);
-  setTimeout(() => App.playTone(880, 0.24, 'sine', 1.1), 115);
+  if (!App.state.muted && App.state.volume > 0 && App.nativeDuckAudio) App.nativeDuckAudio(650);
+  App.playTone(783.99, 0.14, 'triangle', 1.0);
+  setTimeout(() => App.playTone(1174.66, 0.26, 'triangle', 1.05), 115);
 };
 
 // Loud, unmistakable 3-note completion fanfare + phone vibration
 App.playFinishFanfare = function () {
+  if (!App.state.muted && App.state.volume > 0 && App.nativeDuckAudio) App.nativeDuckAudio(1300);
   App.vibrate([220, 100, 220, 100, 380]);
-  App.playTone(587.33, 0.16, 'triangle', 1.25);
-  setTimeout(() => App.playTone(783.99, 0.16, 'triangle', 1.25), 160);
-  setTimeout(() => App.playTone(1046.5, 0.42, 'sine', 1.3), 320);
+  App.playTone(587.33, 0.16, 'triangle', 1.15);
+  setTimeout(() => App.playTone(880, 0.18, 'triangle', 1.15), 160);
+  setTimeout(() => App.playTone(1174.66, 0.44, 'triangle', 1.2), 320);
 };
 
 // Android / Pixel Background Notification Alerts (works over fullscreen YouTube when granted)
@@ -166,21 +181,23 @@ App.sendBgNotification = function (title, body, isFinal = false, forceEvenVisibl
 };
 
 App.playPing = function () {
-  App.playTone(740, 0.08, 'triangle', 0.7);
+  App.playTone(880, 0.09, 'triangle', 0.9);
 };
 
 // Boxing 10-second warning double-clapper
 App.playClapper = function () {
-  App.playTone(980, 0.05, 'square', 0.55);
-  setTimeout(() => App.playTone(980, 0.05, 'square', 0.55), 110);
-  setTimeout(() => App.playTone(1180, 0.06, 'square', 0.6), 220);
+  if (!App.state.muted && App.state.volume > 0 && App.nativeDuckAudio) App.nativeDuckAudio(550);
+  App.playTone(1046.5, 0.06, 'square', 0.85);
+  setTimeout(() => App.playTone(1046.5, 0.06, 'square', 0.85), 110);
+  setTimeout(() => App.playTone(1318.5, 0.08, 'square', 0.9), 220);
 };
 
 // Boxing round bell (triple ring)
 App.playBell = function () {
-  App.playTone(840, 0.28, 'triangle', 0.9);
-  setTimeout(() => App.playTone(840, 0.28, 'triangle', 0.85), 220);
-  setTimeout(() => App.playTone(1046, 0.42, 'sine', 0.9), 440);
+  if (!App.state.muted && App.state.volume > 0 && App.nativeDuckAudio) App.nativeDuckAudio(1100);
+  App.playTone(932.33, 0.28, 'triangle', 1.1);
+  setTimeout(() => App.playTone(932.33, 0.28, 'triangle', 1.05), 220);
+  setTimeout(() => App.playTone(1174.66, 0.44, 'triangle', 1.15), 440);
 };
 
 App._speakTimer = null;

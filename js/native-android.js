@@ -480,7 +480,35 @@ App.snoozeWaterReminder = async function (mins = 30) {
   if (App.showToast) App.showToast(`Water reminder snoozed ${m} min 💧`);
 };
 
-// Native Android Text-to-Speech (with sequence guard so rapid cues never overlap or speak out of order)
+// Native Android Music Ducking (AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK via AudioDuckPlugin)
+// Gently dips Spotify / YouTube Music during voice cues & chimes, then restores volume automatically
+App._unduckTimer = null;
+
+App.nativeDuckAudio = function (durationMs = 2500) {
+  if (!App.isNativeAndroid()) return;
+  const AD = App.getNativePlugin('AudioDuck');
+  if (!AD || !AD.duck) return;
+  clearTimeout(App._unduckTimer);
+  App._unduckTimer = null;
+  try {
+    AD.duck({ durationMs: Math.max(200, Math.min(12000, Math.round(durationMs))) }).catch(() => {});
+  } catch (e) {}
+};
+
+App.nativeUnduckAudio = function (delayMs = 0) {
+  if (!App.isNativeAndroid()) return;
+  const AD = App.getNativePlugin('AudioDuck');
+  if (!AD || !AD.unduck) return;
+  clearTimeout(App._unduckTimer);
+  const run = () => {
+    App._unduckTimer = null;
+    try { AD.unduck().catch(() => {}); } catch (e) {}
+  };
+  if (delayMs > 0) App._unduckTimer = setTimeout(run, delayMs);
+  else run();
+};
+
+// Native Android Text-to-Speech (with sequence guard + automatic music ducking)
 App._nativeSpeakSeq = 0;
 
 App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
@@ -488,8 +516,10 @@ App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
   if (!TTS) return false;
   try {
     const seq = ++App._nativeSpeakSeq;
+    const estMs = Math.max(1600, Math.min(10000, String(cleanText || '').length * 85 + 800));
     const runSpeak = () => {
       if (seq !== App._nativeSpeakSeq) return;
+      App.nativeDuckAudio(estMs);
       TTS.speak({
         text: cleanText,
         lang: 'en-US',
@@ -498,7 +528,9 @@ App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
         volume: Math.max(0.1, Math.min(1, volume)),
         category: 'playback',
         queueStrategy: interrupt ? 0 : 1
-      }).catch(() => {});
+      }).catch(() => {}).finally(() => {
+        if (seq === App._nativeSpeakSeq) App.nativeUnduckAudio(120);
+      });
     };
     if (interrupt && TTS.stop) {
       TTS.stop().catch(() => {}).finally(runSpeak);
@@ -517,4 +549,5 @@ App.nativeStopSpeak = function () {
   if (TTS && TTS.stop) {
     try { TTS.stop().catch(() => {}); } catch (e) {}
   }
+  App.nativeUnduckAudio(0);
 };
