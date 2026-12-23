@@ -282,20 +282,22 @@ App.prepGuidedStep = function (withReadyBuffer = true) {
   } else {
     App.guided.phase = 'WORK';
     App.guided.rem = step.sec;
-    App.announceGuidedStepStart(step);
+    App.announceGuidedStepStart(step, true);
   }
   App.guided.elapsed = 0;
   App.renderGuidedUI();
   App.resumeGuidedTimers();
 };
 
-App.announceGuidedStepStart = function (step) {
+App.announceGuidedStepStart = function (step, shortGo = false) {
   if (!step) return;
   const targetText = App.formatShortDur(step.sec);
   const lead = step.handLead ? `, ${step.handLead}` : '';
   if (step.subPhases && step.subPhases.length) {
     App.guided.lastSubIdx = 0;
-    App.speak(`${step.name}. ${step.subPhases[0].label}`);
+    App.speak(shortGo ? `Go! ${step.subPhases[0].label}` : `${step.name}. ${step.subPhases[0].label}`);
+  } else if (shortGo) {
+    App.speak(step.handLead ? `Go! ${step.handLead}` : 'Go!');
   } else {
     App.speak(`${step.name}, ${targetText}${lead}. Go!`);
   }
@@ -317,7 +319,7 @@ App.beginGuidedWorkNow = function () {
   App.guided.tenSecDone = false;
   App.guided.lastSubIdx = -1;
   App.guided.lastRepBeat = 1;
-  App.announceGuidedStepStart(step);
+  App.announceGuidedStepStart(step, true);
   App.renderGuidedUI();
   App.resumeGuidedTimers();
 };
@@ -432,7 +434,13 @@ App.resumeGuidedTimers = function () {
     } else if (App.guided.phase === 'REST') {
       if (App.guided.rem === 3) {
         const nextStep = App.guided.queue[App.guided.idx + 1];
-        if (nextStep) App.speak(`Up next, ${nextStep.name}`);
+        if (nextStep) {
+          if (nextStep.exId === step.exId && nextStep.name === step.name) {
+            App.speak(`Set ${nextStep.setNum} coming up`);
+          } else {
+            App.speak(`Up next, ${nextStep.name}`);
+          }
+        }
       }
     }
 

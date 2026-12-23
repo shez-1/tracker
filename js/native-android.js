@@ -474,12 +474,16 @@ App.snoozeWaterReminder = async function (mins = 30) {
   if (App.showToast) App.showToast(`Water reminder snoozed ${m} min 💧`);
 };
 
-// Native Android Text-to-Speech (crisper and more reliable than WebView speechSynthesis)
+// Native Android Text-to-Speech (with sequence guard so rapid cues never overlap or speak out of order)
+App._nativeSpeakSeq = 0;
+
 App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
   const TTS = App.getNativePlugin('TextToSpeech');
   if (!TTS) return false;
   try {
+    const seq = ++App._nativeSpeakSeq;
     const runSpeak = () => {
+      if (seq !== App._nativeSpeakSeq) return;
       TTS.speak({
         text: cleanText,
         lang: 'en-US',
@@ -501,6 +505,7 @@ App.nativeSpeak = function (cleanText, volume = 1, interrupt = true) {
 };
 
 App.nativeStopSpeak = function () {
+  App._nativeSpeakSeq++;
   const TTS = App.getNativePlugin('TextToSpeech');
   if (TTS && TTS.stop) {
     try { TTS.stop().catch(() => {}); } catch (e) {}

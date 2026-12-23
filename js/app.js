@@ -117,12 +117,40 @@ App.toggleEnergyMode = function () {
 
 App.selectDay = function (d) { App.state.activeDay = d; App.saveState(); App.renderAll(); };
 
-App.toggleDayCustomizePanel = function () {
-  const panel = document.getElementById('dayCustomizePanel');
-  const btn = document.getElementById('dayCustomizeToggleBtn');
-  if (!panel) return;
-  const open = panel.classList.toggle('hidden') === false;
-  if (btn) btn.textContent = open ? 'Focus ▴' : 'Focus ▾';
+App.openFocusPickerModal = function () {
+  const day = App.state.activeDay;
+  const cfg = App.getDayConfig(day);
+  const privOpen = App.isPrivateVisible();
+  const esc = App.escapeHtml;
+
+  const titleEl = document.getElementById('focusPickerTitle');
+  if (titleEl) titleEl.textContent = `${day} • Choose Focus`;
+
+  const listEl = document.getElementById('focusPickerList');
+  if (listEl) {
+    listEl.innerHTML = App.FOCUS_ORDER.map(id => {
+      const f = App.FOCUSES[id];
+      const isSelected = id === cfg.focusId;
+      const isSuggested = id === cfg.presetFocusId;
+      const isLocked = !!(f.privateModule && !privOpen);
+      const icon = isLocked ? '🔒' : f.icon;
+      return `<button onclick="App.overrideDayFocus('${id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+        isSelected
+          ? 'bg-sage-500/15 border-sage-500/50 text-stone-900 dark:text-stone-50 font-bold'
+          : 'bg-stone-50 dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200 font-semibold'
+      }">
+        <span class="flex items-center gap-2 text-xs min-w-0">
+          <span>${icon}</span>
+          <span class="truncate">${esc(f.name)}</span>
+        </span>
+        <span class="flex items-center gap-1.5 shrink-0">
+          ${isSuggested ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-stone-200/80 dark:bg-stone-800 text-stone-500 dark:text-stone-400">Suggested</span>' : ''}
+          ${isSelected ? '<span class="text-xs font-bold text-sage-600 dark:text-sage-400">✓</span>' : ''}
+        </span>
+      </button>`;
+    }).join('');
+  }
+  App.openModal('focusPickerModal');
 };
 
 App.openQuickBoostModal = function () {
@@ -163,11 +191,9 @@ App._pendingPrivateFocus = null;
 App.overrideDayFocus = function (focusId) {
   const day = App.state.activeDay;
   if (!App.FOCUSES[focusId]) return;
+  App.closeModal('focusPickerModal');
   if (App.FOCUSES[focusId].privateModule && !App.isPrivateVisible()) {
     App._pendingPrivateFocus = { day, focusId };
-    // Keep dropdown on current unlocked focus until passcode succeeds
-    const sel = document.getElementById('dayFocusOverrideSelect');
-    if (sel) sel.value = App.getDayConfig(day).focusId;
     const inp = document.getElementById('quickAccessCodeInput');
     if (inp) inp.value = '';
     const err = document.getElementById('quickAccessCodeError');
@@ -328,38 +354,6 @@ App.resetAllWeekOverrides = function () {
   App.state.dayVariantSwaps = {};
   App.saveState();
   App.renderAll();
-};
-
-// Automatic New-Week Rollover actions
-App.archiveAndStartNewWeek = function () {
-  const activeCount = App.DAYS.filter(d => App.getDayCompletion(d).anySetDone).length;
-  App.state.streak++;
-  App.state.history.unshift({
-    date: App.state.weekStartDate || new Date().toLocaleDateString(),
-    isoDate: App.getIsoDate(),
-    activeDays: activeCount,
-    level: App.state.level,
-    preset: App.getEffectivePreset().name,
-    note: App.state.weeklyNote || 'Auto-archived on new week'
-  });
-  App.state.completedSets = {};
-  App.state.dayVariantSwaps = {};
-  App.state.weekStartDate = App.getCurrentWeekStartIso();
-  App.state.activeDay = App.getTodayDayName();
-  if (!App.hasCloudSync()) {
-    App._promptBackupNow = true;
-    App.state.backupReminderDismissedAt = 0;
-  }
-  App.saveState();
-  App.renderAll();
-  App.playChime();
-  App.showToast('Last week archived — fresh week ready! 🎉');
-};
-
-App.dismissWeekRollover = function () {
-  App.state.weekStartDate = App.getCurrentWeekStartIso();
-  App.saveState();
-  App.renderBanners();
 };
 
 // Auto-Progression Nudge actions
@@ -655,42 +649,6 @@ App.handleSnoozeSelect = function (sel) {
   sel.value = '';
 };
 
-App.openAddCustomExModal = function () {
-  const cfg = App.getDayConfig(App.state.activeDay);
-  document.getElementById('addCustomExFocusLabel').textContent = `Adding to: ${cfg.focus.icon} ${cfg.focus.name}`;
-  document.getElementById('newExNameInput').value = '';
-  document.getElementById('newExGearInput').value = '';
-  document.getElementById('newExSetsInput').value = '3';
-  document.getElementById('newExRepsInput').value = '10 reps';
-  document.getElementById('newExSecInput').value = '40';
-  document.getElementById('newExCueInput').value = '';
-  App.openModal('addCustomExModal');
-};
-
-App.submitAddCustomEx = function () {
-  const name = (document.getElementById('newExNameInput').value || '').trim();
-  if (!name) return;
-  const cfg = App.getDayConfig(App.state.activeDay);
-  if (!Array.isArray(App.state.customExercises[cfg.focusId])) {
-    App.state.customExercises[cfg.focusId] = [];
-  }
-  App.state.customExercises[cfg.focusId].push({
-    id: `custom-${Date.now().toString(36)}`,
-    name,
-    gearTag: (document.getElementById('newExGearInput').value || '').trim() || 'Custom',
-    sets: parseInt(document.getElementById('newExSetsInput').value, 10) || 3,
-    reps: (document.getElementById('newExRepsInput').value || '').trim(),
-    sec: parseInt(document.getElementById('newExSecInput').value, 10) || 40,
-    cue: (document.getElementById('newExCueInput').value || '').trim() || 'Move with smooth control and steady breathing.'
-  });
-  App.saveState();
-  App.closeModal('addCustomExModal');
-  App.renderAll();
-  App.showToast(App.state.expressMode
-    ? `Added "${name}" (turn off 10m Express to view all moves)`
-    : `Added "${name}" to ${cfg.focus.short} ✓`);
-};
-
 // ---------------- GEAR & SETTINGS MODAL ----------------
 App.openGearModal = function () {
   if (!App.isPrivateVisible()) {
@@ -932,19 +890,7 @@ App.renderPrivateHeaderControls = function () {
 };
 
 App.renderBanners = function () {
-  // 1. New Week Rollover Banner
-  const rolloverEl = document.getElementById('weekRolloverBanner');
-  if (rolloverEl) {
-    const show = App.needsWeekRollover();
-    rolloverEl.classList.toggle('hidden', !show);
-    if (show) {
-      const cnt = App.DAYS.filter(d => App.getDayCompletion(d).anySetDone).length;
-      const txt = document.getElementById('weekRolloverText');
-      if (txt) txt.textContent = `New week started! Archive last week (${cnt}/7 active days) & start fresh?`;
-    }
-  }
-
-  // 2. Auto-Progression Level-Up Nudge Banner
+  // 1. Auto-Progression Level-Up Nudge Banner
   const lvlEl = document.getElementById('levelUpBanner');
   if (lvlEl) {
     const msg = App.getProgressionNudge();
@@ -1076,8 +1022,7 @@ App.renderDayTabs = function () {
   }).join('');
 
   document.getElementById('activeDaysCount').textContent = `${activeDays}/7`;
-  document.getElementById('weekStreakCount').textContent = `${App.state.streak}w`;
-  document.getElementById('archivedWeeksBadge').textContent = App.state.history.length;
+  document.getElementById('weekStreakCount').textContent = `${App.getAutoWeeklyStreak()}w`;
 };
 
 App.renderExercises = function () {
@@ -1089,20 +1034,6 @@ App.renderExercises = function () {
 
   document.getElementById('dayFocusTitle').textContent = `${day} • ${cfg.focus.name}`;
   document.getElementById('dayEstDurationBadge').textContent = `⏱️ ~${estMin} min`;
-
-  const focusSel = document.getElementById('dayFocusOverrideSelect');
-  if (focusSel) {
-    const privOpen = App.isPrivateVisible();
-    focusSel.innerHTML = App.FOCUS_ORDER.map(id => {
-      const f = App.FOCUSES[id];
-      const prefix = (f.privateModule && !privOpen) ? '🔒' : f.icon;
-      return `<option value="${id}" ${id === cfg.focusId ? 'selected' : ''}>${prefix} ${f.name}</option>`;
-    }).join('');
-  }
-
-  const dayHasSwap = Object.keys(App.state.dayVariantSwaps || {}).some(k => k.startsWith(`${day}:`));
-  const resetDayBtn = document.getElementById('dayOverrideResetBtn');
-  if (resetDayBtn) resetDayBtn.classList.toggle('hidden', !(cfg.isFocusOverridden || dayHasSwap));
 
   // Day Completion Banner + Tomorrow Preview + 1-Tap RPE Checkout
   const doneBanner = document.getElementById('dayCompleteBanner');
@@ -1182,7 +1113,11 @@ App.renderExercises = function () {
     ].filter(Boolean).join(' • ');
 
     const formattedCue = App.escapeHtml(App.formatCue(v.cue));
-    const formattedSteps = (v.steps || []).map(s => `<li>${App.escapeHtml(App.formatCue(s))}</li>`).join('');
+    const formattedSteps = (v.steps || []).map(s => {
+      const clean = App.escapeHtml(App.formatCue(s));
+      const labeled = clean.replace(/^(Start|Move|Tip|Setup):/, '<strong class="text-stone-800 dark:text-stone-100">$1:</strong>');
+      return `<li>${labeled}</li>`;
+    }).join('');
 
     return `<div class="p-3.5 sm:p-4 rounded-xl border transition space-y-2 ${
       isDone
@@ -1394,79 +1329,6 @@ App.executeClearHistory = function () {
   });
 };
 
-App.openArchiveModal = function () {
-  const activeCount = App.DAYS.filter(d => App.getDayCompletion(d).anySetDone).length;
-  document.getElementById('archiveStatsSummary').textContent =
-    `Active Days Completed: ${activeCount} / 7 • Current Streak: ${App.state.streak} Week(s)`;
-  App.openModal('archiveModal');
-};
-
-App.confirmArchiveWeek = function () {
-  const prevSnapshot = {
-    streak: App.state.streak,
-    history: App.state.history.slice(),
-    completedSets: JSON.parse(JSON.stringify(App.state.completedSets)),
-    dayVariantSwaps: JSON.parse(JSON.stringify(App.state.dayVariantSwaps || {})),
-    weekStartDate: App.state.weekStartDate,
-    promptBackupNow: !!App._promptBackupNow,
-    backupReminderDismissedAt: App.state.backupReminderDismissedAt
-  };
-  const activeCount = App.DAYS.filter(d => App.getDayCompletion(d).anySetDone).length;
-  App.state.streak++;
-  App.state.history.unshift({
-    date: new Date().toLocaleDateString(),
-    isoDate: App.getIsoDate(),
-    activeDays: activeCount,
-    level: App.state.level,
-    preset: App.getEffectivePreset().name,
-    note: document.getElementById('archiveSummaryNote').value.trim() || App.state.weeklyNote || ''
-  });
-  if (document.getElementById('archiveResetCheck').checked) {
-    App.state.completedSets = {};
-    App.state.dayVariantSwaps = {};
-  }
-  App.state.weekStartDate = App.getCurrentWeekStartIso();
-  document.getElementById('archiveSummaryNote').value = '';
-  if (!App.hasCloudSync()) {
-    App._promptBackupNow = true;
-    App.state.backupReminderDismissedAt = 0;
-  }
-  App.saveState();
-  App.closeModal('archiveModal');
-  App.renderAll();
-  App.playChime();
-  App.showToast('Week archived to History ✓', () => {
-    App.state.streak = prevSnapshot.streak;
-    App.state.history = prevSnapshot.history;
-    App.state.completedSets = prevSnapshot.completedSets;
-    App.state.dayVariantSwaps = prevSnapshot.dayVariantSwaps;
-    App.state.weekStartDate = prevSnapshot.weekStartDate;
-    App._promptBackupNow = prevSnapshot.promptBackupNow;
-    App.state.backupReminderDismissedAt = prevSnapshot.backupReminderDismissedAt;
-    App.saveState();
-    App.renderAll();
-  });
-};
-
-App.openHistoryModal = function () {
-  const esc = App.escapeHtml;
-  const priv = App.isPrivateVisible();
-  document.getElementById('historyListContainer').innerHTML = App.state.history.length
-    ? App.state.history.map((h, i) => {
-        const presetStr = (!priv && /grip|dexterity/i.test(String(h.preset || ''))) ? 'Balanced Home Fitness' : (h.preset || '');
-        return `<div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-xs">
-          <div class="flex justify-between font-bold">
-            <span>Week #${App.state.history.length - i} (${esc(h.date)})</span>
-            <span class="text-sage-500">${esc(h.activeDays)}/7 Days • Lv.${esc(h.level)}</span>
-          </div>
-          ${presetStr ? `<div class="text-[11px] text-stone-500 mt-0.5">${esc(presetStr)}</div>` : ''}
-          ${h.note ? `<div class="text-stone-400 mt-1">${esc(h.note)}</div>` : ''}
-        </div>`;
-      }).join('')
-    : '<div class="text-xs text-stone-400 py-4 text-center">No archived weeks yet.</div>';
-  App.openModal('historyModal');
-};
-
 App.renderAll = function () {
   App.renderPrivateHeaderControls();
   App.renderBanners();
@@ -1509,7 +1371,7 @@ App.closeTopOpenOverlay = function () {
     App.cancelPasscodePrompt();
     return true;
   }
-  const simpleModals = ['clearHistoryModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'archiveModal', 'historyModal', 'gearModal', 'addCustomExModal', 'syncModal'];
+  const simpleModals = ['clearHistoryModal', 'focusPickerModal', 'swapModal', 'quickScoreModal', 'quickBoostModal', 'gearModal', 'syncModal'];
   for (const id of simpleModals) {
     if (!document.getElementById(id)?.classList.contains('hidden')) {
       App.closeModal(id);

@@ -138,6 +138,7 @@ App.importBackupJSON = function (e) {
         gistToken: App.state.gistToken,
         gistId: App.state.gistId
       };
+      App.syncWeekStartIfClean();
       App.saveState();
       App.applyTheme();
       App.syncAudioControlsUI();

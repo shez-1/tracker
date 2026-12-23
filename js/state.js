@@ -640,19 +640,61 @@ App.hasMeaningfulLocalData = function () {
     || Object.keys(App.state.activityDates || {}).length > 0;
 };
 
+// Auto-calculate consecutive active weeks (Mon–Sun) directly from activityDates + current week sets
+App.getAutoWeeklyStreak = function () {
+  const toMondayIso = (iso) => {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    if (!y || !m || !d) return '';
+    const dt = new Date(y, m - 1, d);
+    const diff = (dt.getDay() + 6) % 7;
+    dt.setDate(dt.getDate() - diff);
+    return App.getIsoDate(dt);
+  };
+  const shiftDays = (iso, delta) => {
+    const [y, m, d] = String(iso).split('-').map(Number);
+    const dt = new Date(y, (m || 1) - 1, (d || 1) + delta);
+    return App.getIsoDate(dt);
+  };
+
+  const activeWeeks = new Set();
+  Object.entries(App.state.activityDates || {}).forEach(([iso, pts]) => {
+    if (Number(pts) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+      const mon = toMondayIso(iso);
+      if (mon) activeWeeks.add(mon);
+    }
+  });
+  if (App.hasAnyCompletedSet()) {
+    activeWeeks.add(App.getCurrentWeekStartIso());
+  }
+
+  const curMonday = App.getCurrentWeekStartIso();
+  const prevMonday = shiftDays(curMonday, -7);
+  let cursor = activeWeeks.has(curMonday) ? curMonday : (activeWeeks.has(prevMonday) ? prevMonday : '');
+  if (!cursor) return 0;
+
+  let streak = 0;
+  while (activeWeeks.has(cursor) && streak < 520) {
+    streak++;
+    cursor = shiftDays(cursor, -7);
+  }
+  return streak;
+};
+
+// Silent automatic Monday rollover: starts a fresh Mon–Sun grid while keeping 100% of past logs & dated notes
 App.syncWeekStartIfClean = function () {
   const curMonday = App.getCurrentWeekStartIso();
-  if (App.state.weekStartDate && App.state.weekStartDate < curMonday && !App.hasAnyCompletedSet()) {
+  if (!App.state.weekStartDate) {
+    App.state.weekStartDate = curMonday;
+    return;
+  }
+  if (App.state.weekStartDate < curMonday) {
+    App.state.completedSets = {};
+    App.state.dayVariantSwaps = {};
+    App.state.dailyNotes = {};
+    App.state.weeklyNote = '';
     App.state.weekStartDate = curMonday;
     try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state)); } catch (e) {}
   }
-};
-
-// Detect if current week rolled over past state.weekStartDate while prior checkmarks remain
-App.needsWeekRollover = function () {
-  const curMonday = App.getCurrentWeekStartIso();
-  if (!App.state.weekStartDate || App.state.weekStartDate >= curMonday) return false;
-  return App.hasAnyCompletedSet();
 };
 
 // Check whether user looks ready to level up
@@ -661,12 +703,8 @@ App.getProgressionNudge = function () {
   if (lv >= 3 || App.state.dismissedLevelNudge === lv) return null;
   const recentAtLv = (App.state.sessionLogs || []).filter(s => (Number(s.level) || 1) === lv).slice(0, 5);
   const recentEasy = recentAtLv.filter(s => s.rpe === 'easy').length;
-  const strongWeeksAtLevel = (App.state.history || []).slice(0, 3).filter(h => Number(h.level) === lv && Number(h.activeDays) >= 4).length;
   if (recentEasy >= 3) {
-    return `Your last ${recentEasy} sessions at Lv.${lv} felt Easy — ready to try Lv.${lv + 1} (${lv === 1 ? 'Building' : 'Sustained'})?`;
-  }
-  if (strongWeeksAtLevel >= 2) {
-    return `You crushed ${strongWeeksAtLevel} strong weeks at Lv.${lv} — ready to step up to Lv.${lv + 1}?`;
+    return `Your last ${recentEasy} sessions at Lv.${lv} felt Easy — ready to try Lv.${lv + 1} (${lv === 1 ? 'Build' : 'Pro'})?`;
   }
   return null;
 };

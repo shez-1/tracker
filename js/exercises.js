@@ -1,44 +1,55 @@
-// Gear-aware exercise library for all 7 focus modules + optional quick finishers
+// Gear-aware, plain-English exercise library for all 7 focus modules + quick 3–4 min boosts
 window.App = window.App || {};
 
 App.FOCUS_EXERCISES = {
-  // 1. UPPER BODY & ARMS (Push + Pull Balance)
+  // 1. UPPER BODY & ARMS (Push + Pull + Shoulders + Arm Endurance)
   upper: [
     {
       id: 'upper-1',
       isStrength: true,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box', highWristImpact: true,
-          name: 'Step Incline Push-Ups (Slow Lower)',
-          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [35, 45, 55], estRepSec: 35,
+          mode: 'full', requires: [], gearTag: 'Bodyweight',
+          name: 'Wall Push-Ups',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 4, diagram: 'pushup',
-          cue: 'Hands on the step platform (or wall if wrists prefer); lower for 3s, press cleanly without shrugging.',
+          cue: 'Stand an arm’s length from a wall with hands at chest height; bend elbows to lean slowly toward the wall, then push back out.',
           steps: [
-            'Place hands shoulder-width on the aerobic step edge with core gently braced.',
-            'Lower chest toward the step for 3 seconds, pause 1s, then exhale as you press up.'
+            'Start: Stand facing a wall about an arm’s length away and place both palms flat on the wall at chest height, slightly wider than your shoulders.',
+            'Move: Bend your elbows to lean your chest slowly toward the wall, pause briefly, then push back to straight arms. Step your feet a little further back as you get stronger.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Bodyweight', highWristImpact: false,
-          name: 'Wall Push-Ups (Wrist-Friendly Slow Lower)',
+          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB + Mat',
+          name: '6 kg KB Lying Chest Press',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
-          tool: 'timer', cadenceSec: 4, diagram: 'pushup',
-          cue: 'Hands on wall at shoulder height; slow 3s lower and smooth press with neutral wrists.',
+          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
+          cue: 'Lie on your back with knees bent holding the 6 kg kettlebell over your chest with both hands; lower it slowly to your chest and press straight up.',
           steps: [
-            'Stand an arm’s length from a wall with core gently braced.',
-            'Keep elbows tucked ~45° and press smoothly while keeping shoulders down.'
+            'Start: Lie flat on your back on your yoga mat with knees bent and feet flat on the floor, holding the 6 kg kettlebell with both hands straight up over your chest.',
+            'Move: Bend your elbows slowly to lower the weight until it lightly touches your chest, then press it straight back up toward the ceiling.'
+          ]
+        },
+        {
+          mode: 'full', requires: ['stepBands'], gearTag: '1 Unclipped Band',
+          name: 'Standing Band Chest Press',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
+          tool: 'timer', cadenceSec: 4, diagram: 'bands',
+          cue: 'Unclip 1 band from your step box, wrap it behind your upper back, and push both handles straight forward from your chest.',
+          steps: [
+            'Start: Unclip one loose band from your step box, wrap it behind your upper back under your armpits, and hold one handle in each hand at chest height.',
+            'Move: Stand tall with one foot slightly forward for balance, push both hands straight out in front of you, then bring them back slowly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'Seated Pillow Press-Outs + Knee Plank',
-          sets: [3, 3, 4], reps: ['10 presses', '12 presses', '15 presses'], sec: [30, 40, 50], estRepSec: 30,
-          tool: 'timer', cadenceSec: 4, diagram: 'plank',
-          cue: 'Squeeze a pillow between palms and press slowly forward for 3s, keeping shoulders relaxed.',
+          name: 'In-Bed Pillow Chest Press',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [30, 40, 50], estRepSec: 30,
+          tool: 'timer', cadenceSec: 4, diagram: 'towel',
+          cue: 'Sit up in bed squeezing a folded pillow firmly between both palms as you push it straight forward and bring it back.',
           steps: [
-            'Sit tall in bed holding a folded pillow at chest height.',
-            'Press inward while extending arms forward slowly, then return under control.'
+            'Start: Sit upright in bed holding a folded pillow between your flat palms at chest height.',
+            'Move: Press your hands firmly inward into the pillow while pushing your arms straight forward, then bring it slowly back to your chest.'
           ]
         }
       ]
@@ -48,47 +59,47 @@ App.FOCUS_EXERCISES = {
       isStrength: true,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands',
-          name: 'Step Box Band Rows (Posture Pull)',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
+          name: 'Step Box Band Rows',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Clip both resistance bands to the side rings of your step box, stand on the step, and row elbows back squeezing shoulder blades.',
+          cue: 'Clip both bands to the side rings of your step box, stand on the step, lean forward slightly, and pull your elbows back squeezing your shoulder blades.',
           steps: [
-            'Setup: Clip one resistance band to each metal ring on the sides of your aerobic step box, then stand in the middle of the step so your weight anchors it.',
-            'Hinge slightly forward at the hips with a flat back, pull both elbows back toward your ribs, pause 1s squeezing shoulder blades, and lower slowly.'
+            'Start: Clip one band to each side ring of your step box, stand in the middle of the box so it stays anchored, hold a handle in each hand, and lean forward slightly with a flat back.',
+            'Move: Pull both elbows straight back toward your waist, squeeze your shoulder blades together for 1 second, then lower your hands slowly.'
           ]
         },
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg Kettlebell 1-Arm Rows (L / R)',
+          name: '6 kg KB One-Arm Rows',
           sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [40, 50, 60], estRepSec: 45,
           tool: 'timer', diagram: 'kettlebell',
-          cue: 'Hinge slightly with free hand on a chair/knee; pull the 6 kg kettlebell toward your hip.',
+          cue: 'Rest one hand on a chair or knee, lean forward with a flat back, and pull the 6 kg kettlebell up toward your hip (switch arms at halfway).',
           steps: [
-            'Keep back flat and neck neutral while gripping the 6 kg kettlebell.',
-            'Row elbow smoothly toward your hip; switch arms at the halfway ping or after completing reps.'
+            'Start: Stand beside a sturdy chair, rest your free hand on it, lean forward slightly with a flat back, and let your other arm hang straight down holding the 6 kg kettlebell.',
+            'Move: Pull your elbow straight back to lift the kettlebell toward your hip, lower it slowly, and switch arms at the halfway ping.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Prone Y-T-W Posture Raises',
+          mode: 'full', requires: [], gearTag: 'Yoga Mat / Bodyweight',
+          name: 'Face-Down Y-T-W Arm Raises',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 4, diagram: 'core',
-          cue: 'Lie face-down on your yoga mat (or bend forward standing) and lift arms gently into Y, T, then W shapes.',
+          cue: 'Lie face-down on your mat and gently lift your arms a few inches off the floor, forming a Y overhead, a T out to the sides, then a W with bent elbows.',
           steps: [
-            'Keep thumbs pointed upward to open the chest and engage upper back muscles.',
-            'Hold each squeeze for 1 second before lowering smoothly.'
+            'Start: Lie face-down on your yoga mat with your forehead resting lightly down and thumbs pointing up toward the ceiling.',
+            'Move: Lift your arms slightly off the mat in a Y shape overhead, lower down, then lift out to the sides in a T, then bend elbows back into a W.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Wall / Pillow Scapular Squeezes',
+          name: 'In-Bed Shoulder Blade Squeezes',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 4, diagram: 'core',
-          cue: 'Sit tall in bed, pull elbows back into imaginary pockets and squeeze shoulder blades for 2s.',
+          cue: 'Sit tall in bed with elbows bent at your sides; pull your elbows straight back and squeeze your shoulder blades together for 2 seconds.',
           steps: [
-            'Keep ribs down and shoulders away from your ears.',
-            'Exhale gently as you squeeze your upper back together.'
+            'Start: Sit upright in bed with shoulders relaxed down away from your ears and elbows bent at your sides.',
+            'Move: Pull both elbows gently backward as if pinching a pencil between your shoulder blades, hold 2 seconds, then relax.'
           ]
         }
       ]
@@ -99,46 +110,46 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg Kettlebell Halos + Curl-to-Press',
-          sets: [3, 3, 4], reps: ['8 halos + 8 presses', '10 + 10', '12 + 12'], sec: [40, 50, 60], estRepSec: 45,
-          tool: 'timer', diagram: 'kettlebell',
-          cue: 'Hold the 6 kg KB upside-down by both sides of the handle; circle slowly around your head (switch at 50%), then press overhead.',
+          name: '6 kg KB Curl & Overhead Press',
+          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [40, 50, 60], estRepSec: 45,
+          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
+          cue: 'Hold the 6 kg kettlebell handle with both hands; curl it up to your chest, press it straight overhead, then lower back down slowly.',
           steps: [
-            'Brace your ribs down so your lower back does not arch during halos or presses.',
-            'Move with smooth control around the head—great for shoulder stability and arm endurance.'
+            'Start: Stand tall with feet shoulder-width apart, holding the kettlebell handle with both hands in front of your thighs.',
+            'Move: Bend your elbows to lift the kettlebell up to chest height, press it straight overhead without leaning back, then lower it back to your chest and down.'
           ]
         },
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands',
-          name: 'Step Box Band Bicep Curls & Shoulder Press',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
+          name: 'Step Box Band Curl & Overhead Press',
           sets: [3, 3, 4], reps: ['10–12 reps', '12–15 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'bands',
-          cue: 'Clip bands to the side rings of your step box, stand on the step, curl handles to shoulders, then press overhead.',
+          cue: 'Clip bands to the side rings of your step box, stand on the box, curl both handles up to your shoulders, then press straight overhead.',
           steps: [
-            'Setup: Clip one band to each side ring of your step box and stand in the center of the step holding both handles.',
-            'Keep elbows tucked by your sides to curl up to your shoulders, then press straight overhead without leaning back.'
+            'Start: Clip one band to each side ring of your step box, stand in the center of the box, and hold a handle in each hand down at your sides.',
+            'Move: Keep elbows close to your ribs to curl the handles to your shoulders, press straight up overhead, then lower smoothly back down.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Arm Circles & Isometric Chest/Back Pulses',
+          name: 'Standing Arm Circles',
           sets: [3, 3, 4], reps: ['20 circles', '25 circles', '30 circles'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', diagram: 'pushup',
-          cue: 'Keep arms raised at shoulder height and draw tight, controlled circles (reverse at 50%).',
+          cue: 'Hold both arms straight out to your sides at shoulder height and draw smooth, tight circles (reverse direction at halfway).',
           steps: [
-            'Relax your neck while maintaining constant tension through shoulders and arms.',
-            'Switch direction cleanly at the 50% ping.'
+            'Start: Stand tall with both arms raised straight out to your sides like a T and shoulders relaxed down.',
+            'Move: Make steady, controlled small circles forward until the halfway ping, then reverse and circle backward.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'Seated Overhead Reach & Isometric Arm Hold',
+          name: 'In-Bed Overhead Arm Raises',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', diagram: 'core',
-          cue: 'Press palms together at chest height, extend arms overhead slowly, and circle back down.',
+          cue: 'Sit up on the bed, press palms together at your chest, reach both arms straight overhead, then sweep them out and down.',
           steps: [
-            'Sit upright on the edge of the bed with core gently engaged.',
-            'Focus on smooth shoulder endurance without neck tension.'
+            'Start: Sit upright in bed (or on the edge of the bed) with your palms pressed lightly together in front of your chest.',
+            'Move: Raise both arms slowly straight up overhead, open them out to your sides as you lower back down, and repeat.'
           ]
         }
       ]
@@ -149,61 +160,50 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Arms)',
-          name: 'Tabletop Mini-Cycle Arm Endurance',
+          name: 'Tabletop Mini-Cycle Arm Crank',
           sets: [3, 3, 4], sec: [45, 60, 75], estRepSec: 45,
           tool: 'cardio', cardioType: 'cycle-arms', diagram: 'cycle',
           subPhases: [
-            { ratio: 0.5, label: '⏩ Crank Forward (Steady Pace)', tone: 'work' },
-            { ratio: 0.5, label: '⏪ Reverse Crank (Rear Shoulders)', tone: 'alt' }
+            { ratio: 0.5, label: '⏩ Crank Forward', tone: 'work' },
+            { ratio: 0.5, label: '⏪ Crank Backward', tone: 'alt' }
           ],
-          cue: 'Place your mini pedal exerciser on a sturdy table; crank forward for half the set, reverse at the 50% ping.',
+          cue: 'Put your mini pedal bike on a sturdy table, grip the pedals with your hands, and turn them forward until halfway, then backward.',
           steps: [
-            'Setup: Place your Node mini pedal exerciser on a sturdy table and turn the front tension knob to light-to-moderate.',
-            'Crank forward with your hands until the 50% chime, then reverse direction to balance front & rear shoulders and forearms.'
+            'Start: Set your mini pedal bike on a sturdy table with light-to-moderate tension and sit or stand comfortably in front of it holding the pedals.',
+            'Move: Turn the pedals smoothly forward until the halfway chime, then reverse and pedal backward to work both the front and back of your shoulders.'
           ]
         },
         {
           mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
-          name: 'Music Boxing Shoulder Endurance Rounds',
+          name: 'Music Boxing Arm Rounds',
           sets: [3, 3, 4], sec: [60, 75, 90], estRepSec: 60,
           tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
-          cue: 'Keep gloves high in guard and snap crisp light punches to the LED pads—stay loose and breathe!',
+          cue: 'Keep your hands up near your chin and throw light, crisp punches at the lit wall pads at a comfortable speed.',
           steps: [
-            'Wear gloves and keep wrists straight in line with forearms on contact.',
-            'Use moderate speed mode and focus on keeping your hands up the entire round.'
-          ]
-        },
-        {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box', highWristImpact: true,
-          name: 'Step Tricep Dips (Bent Knees)',
-          sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [30, 40, 50], estRepSec: 35,
-          tool: 'timer', diagram: 'step',
-          cue: 'Hands on the step edge behind you, knees bent; lower slowly just a few inches and press back up.',
-          steps: [
-            'Keep hips close to the step and elbows pointing straight back (never flared out).',
-            'Keep range comfortable for shoulders—stop before any front-shoulder pinching.'
+            'Start: Put on your boxing gloves, switch on your wall music boxing machine at a beginner speed, and stand with knees slightly soft.',
+            'Move: Hit the lit pads cleanly with straight wrists, bringing your hands back up to guard between punches.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Shadow Boxing Guard & Punch Flurries',
+          name: 'Standing Shadow Boxing',
           sets: [3, 3, 4], sec: [45, 60, 75], estRepSec: 45,
           tool: 'timer', diagram: 'boxing',
-          cue: 'Light, crisp jab-cross punches in the air with elbows tucked and shoulders relaxed.',
+          cue: 'Throw light, quick straight punches into the air in front of you while keeping your shoulders relaxed and breathing steadily.',
           steps: [
-            'Zero wrist impact while still building great shoulder and arm stamina.',
-            'Exhale sharply on every 2-punch combo.'
+            'Start: Stand with one foot slightly in front of the other and hands held up lightly by your chin.',
+            'Move: Alternate crisp left and right straight punches forward into the air at a steady, fun pace.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Pillow Isometric Squeeze & Hold',
-          sets: [3, 3, 4], sec: [25, 35, 45], estRepSec: 25,
-          tool: 'hold', diagram: 'towel',
-          cue: 'Press open palms firmly into a folded pillow at chest height while breathing smoothly.',
+          name: 'In-Bed Sitting Arm Circles',
+          sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
+          tool: 'timer', diagram: 'core',
+          cue: 'Sit up in bed with arms held straight out to your sides and draw steady small circles (switch direction at halfway).',
           steps: [
-            'Apply steady 70% inward pressure to fire chest, arms, and forearms without joint strain.',
-            'Keep shoulders dropped away from ears.'
+            'Start: Sit tall in bed with both arms lifted straight out to your sides at shoulder height.',
+            'Move: Make smooth small circles forward until the halfway ping, then reverse direction to circle backward.'
           ]
         }
       ]
@@ -218,35 +218,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box',
-          name: 'Aerobic Step-Ups (Alternating Legs)',
+          name: 'Step Box Step-Ups',
           sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '15 / leg'], sec: [45, 55, 65], estRepSec: 45,
           tool: 'timer', cadenceSec: 3, diagram: 'step',
-          cue: 'Drive through your full foot on the step to stand tall; step down gently with control.',
+          cue: 'Step up onto your aerobic step box with one foot, stand all the way up, then step back down gently and switch legs.',
           steps: [
-            'Keep torso upright and avoid pushing off your back toes—let the top leg do the work.',
-            'Hold the 6 kg kettlebell at your chest once Lv. 1 feels easy!'
+            'Start: Stand facing your step box with both feet flat on the floor (stay near a wall if you want extra balance).',
+            'Move: Place your whole right foot on the box, push through that leg to stand tall on top, step down gently, then repeat starting with your left foot.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Reverse Lunges or Split Squats (Wall Balance)',
+          name: 'Standing Step-Back Lunges',
           sets: [3, 3, 4], reps: ['8 / leg', '10 / leg', '12 / leg'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'step',
-          cue: 'Step back softly, drop back knee partway down, and drive up through the front heel.',
+          cue: 'Hold a wall or chair lightly for balance, step one foot backward, bend both knees partway down, then stand back up and switch legs.',
           steps: [
-            'Touch a wall or chair lightly for balance while building beginner knee stability.',
-            'Switch lead legs evenly across the set.'
+            'Start: Stand tall next to a wall or chair back with one hand resting lightly on it for balance.',
+            'Move: Take a comfortable step backward with one foot, bend both knees partway down slowly, then push through your front foot to stand back up. Switch legs each rep.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Supine Glute Bridge March',
+          name: 'In-Bed Hip Bridge Marches',
           sets: [3, 4, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 2, diagram: 'core',
-          cue: 'Lift hips into a strong bridge and slowly march one knee up at a time without hips dropping.',
+          cue: 'Lie on your back with knees bent, lift your hips off the bed, and slowly lift one foot a couple inches off the mattress at a time.',
           steps: [
-            'Plant heels firmly into mattress and squeeze glutes at the top.',
-            'Keep ribcage tucked down so your lower back stays comfortable.'
+            'Start: Lie on your back on the bed with your knees bent, feet flat on the mattress, and arms resting at your sides.',
+            'Move: Squeeze your bum to lift your hips up off the bed, then slowly lift one knee slightly toward your chest, set it back down, and switch legs.'
           ]
         }
       ]
@@ -257,35 +257,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg Kettlebell Goblet Squats',
+          name: '6 kg KB Chest-Hold Squats',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg kettlebell tight to your chest; sit hips back and down slowly, then drive through heels.',
+          cue: 'Hold the 6 kg kettlebell tight against your chest with both hands; sit your hips back and down like sitting into a chair, then stand back up.',
           steps: [
-            'Feet slightly wider than shoulder-width, toes turned slightly out.',
-            'Keep chest tall and knees tracking over your middle toes as you stand.'
+            'Start: Stand with feet slightly wider than shoulder-width, toes turned slightly out, holding the 6 kg kettlebell close to your chest with both hands.',
+            'Move: Bend your knees and sit your hips back and down slowly while keeping your chest tall, then push through your heels to stand back up.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Slow Tempo Bodyweight Squats',
+          name: 'Slow Bodyweight Squats',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 4, diagram: 'core',
-          cue: 'Lower for 3 seconds, pause 1 second at the bottom, and stand tall squeezing glutes.',
+          cue: 'Reach arms forward for balance, lower slowly for 3 seconds like sitting into a chair, pause briefly, and stand back up.',
           steps: [
-            'Reach arms forward for counterbalance and keep weight evenly across feet.',
-            'Breathe in on the way down, exhale on the way up.'
+            'Start: Stand with feet slightly wider than shoulder-width apart and weight evenly across both feet.',
+            'Move: Sit your hips back and down slowly for 3 seconds while reaching your arms forward, then push through your feet to stand tall.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Side-Lying Clamshells & Leg Lifts',
+          name: 'In-Bed Side Knee Opens',
           sets: [3, 3, 4], reps: ['12 / side', '15 / side', '18 / side'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'core',
-          cue: 'Lie on your side with knees bent; lift top knee slowly (switch sides at the 50% ping).',
+          cue: 'Lie on your side with knees bent and feet stacked together; lift your top knee up like opening a book (roll onto your other side at halfway).',
           steps: [
-            'Keep hips stacked vertically—do not roll backward as you lift.',
-            'Great hip-stabilizer strength with zero knee load.'
+            'Start: Lie comfortably on your side in bed with your knees bent slightly in front of you and your feet resting on top of each other.',
+            'Move: Keep your feet touching and lift your top knee up toward the ceiling without rolling your hips backward, then lower slowly. Switch sides at the halfway ping.'
           ]
         }
       ]
@@ -296,46 +296,46 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg Kettlebell Romanian Deadlifts (RDLs)',
+          name: '6 kg KB Hip Hinges',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Hold the 6 kg KB with both hands in front of your thighs; soft knees, push hips straight back until you feel a hamstring stretch.',
+          cue: 'Hold the 6 kg kettlebell in front of your thighs with soft knees; push your bum straight back with a flat back until you feel a stretch down the back of your legs, then stand up.',
           steps: [
-            'Keep spine long and shoulders pulled gently back—never round your lower back.',
-            'Drive hips forward and squeeze glutes cleanly to stand tall.'
+            'Start: Stand tall with feet hip-width apart, knees slightly soft, holding the 6 kg kettlebell with both hands hanging in front of your thighs.',
+            'Move: Keeping your back flat, push your bum straight backward (like closing a car door behind you) as the kettlebell slides down toward your shins, then squeeze your glutes to stand tall.'
           ]
         },
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Yoga Mat',
-          name: 'Step-Elevated Glute Bridges',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Mat',
+          name: 'Step-Elevated Hip Bridges',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'step',
-          cue: 'Rest heels on the aerobic step while lying on your mat; drive hips high and pause 1s at the top.',
+          cue: 'Lie on your back on your mat with your heels resting up on the step box; lift your hips high, squeeze for 1 second, and lower slowly.',
           steps: [
-            'Tuck tailbone slightly so glutes and hamstrings do the lifting instead of your lower back.',
-            'Lower slowly with control between every rep.'
+            'Start: Lie on your back on your yoga mat with knees bent and both heels resting firmly on top of your step box.',
+            'Move: Push down through your heels to lift your hips up until your body forms a straight line from knees to shoulders, pause 1 second, then lower slowly.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Mat / Bodyweight',
-          name: 'Floor Glute Bridges (Slow Squeeze)',
+          mode: 'full', requires: [], gearTag: 'Yoga Mat',
+          name: 'Floor Hip Bridges',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Drive through heels to lift hips into a straight line from knees to shoulders.',
+          cue: 'Lie on your back with knees bent and feet flat; push through your heels to lift your hips up, pause 1 second, and lower slowly.',
           steps: [
-            'Hold a 1-second glute squeeze at the top of each rep.',
-            'Breathe smoothly throughout.'
+            'Start: Lie on your back on your yoga mat with knees bent, feet flat about hip-width apart, and arms relaxed by your sides.',
+            'Move: Push through your heels and squeeze your bum to lift your hips off the floor, hold 1 second at the top, then lower slowly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Rhythmic Hip Thrust Pulses',
-          sets: [3, 3, 4], sec: [30, 40, 50], estRepSec: 30,
-          tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
-          cue: 'Heels planted in mattress, hips lifted; pulse smoothly to the 120 BPM beat.',
+          name: 'In-Bed Straight-Leg Raises',
+          sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60], estRepSec: 40,
+          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          cue: 'Lie on your back with one knee bent and the other leg straight; slowly lift your straight leg up to match the bent knee, then lower it down (switch at halfway).',
           steps: [
-            'Keep ribs tucked and glutes engaged without arching your lower back.',
-            'Focus on relaxed, rhythmic breathing.'
+            'Start: Lie on your back in bed with one knee bent (foot flat on the bed) and your other leg stretched straight out.',
+            'Move: Tighten the front of your straight thigh, lift that straight leg smoothly up to knee height, and lower it slowly back down. Switch legs at the halfway ping.'
           ]
         }
       ]
@@ -346,35 +346,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box',
-          name: 'Step Edge Calf Raises & Ankle Balance',
+          name: 'Step Edge Calf Raises',
           sets: [3, 3, 3], reps: ['15 reps', '18 reps', '20 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 2, diagram: 'step',
-          cue: 'Stand with balls of feet on the step edge (hand near wall); rise high for 1s, lower gently for 2s.',
+          cue: 'Stand with the front half of your feet on the edge of the step box (touch a wall for balance); rise up onto your tiptoes, then lower your heels slowly.',
           steps: [
-            'Move straight up through your big and second toes without rolling ankles outward.',
-            'Strengthens calves and protects ankles for treadmill walking/jogging.'
+            'Start: Stand near a wall with the balls of your feet on the edge of your step box and your heels hanging slightly off the back.',
+            'Move: Push up smoothly onto your tiptoes, pause 1 second at the top, then lower your heels down gently for 2 seconds.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Standing Calf Raises & Ankle Flow',
+          name: 'Standing Calf Raises',
           sets: [3, 3, 3], reps: ['15 reps', '18 reps', '20 reps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 2, diagram: 'treadmill',
-          cue: 'Rise onto balls of feet for 1s, pause briefly, and lower smoothly for 2s.',
+          cue: 'Stand flat on the floor touching a wall lightly for balance; rise up high onto your tiptoes, pause briefly, and lower smoothly.',
           steps: [
-            'Use a wall lightly for balance so you get full height on every rep.',
-            'Great ankle conditioning for walking and jogging.'
+            'Start: Stand tall on flat ground with fingertips resting lightly on a wall or chair for balance.',
+            'Move: Lift your heels high up onto the balls of your feet, pause 1 second, then lower gently back down.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Ankle Pumps & Hamstring Hold',
+          name: 'In-Bed Ankle Pumps',
           sets: [3, 3, 3], reps: ['20 pumps', '25 pumps', '30 pumps'], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 2, diagram: 'core',
-          cue: 'Point and flex ankles briskly to flush lower legs, then hold a gentle heel dig.',
+          cue: 'Lie on your back with legs stretched out; point your toes all the way away from you, then pull your toes back toward your shins.',
           steps: [
-            'Full range of motion pointing toes away and pulling back toward shins.',
-            'Finish the last 10s pressing heels gently down into the mattress.'
+            'Start: Lie comfortably on your back in bed with both legs stretched out straight.',
+            'Move: Slowly point your toes away like pressing a gas pedal, then flex your feet all the way back toward your shins. Great for lower-leg blood flow and ankle strength.'
           ]
         }
       ]
@@ -389,57 +389,57 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['treadmill'], gearTag: 'Treadmill',
-          name: 'Beginner Treadmill Incline Walk (Zone 2)',
+          name: 'Treadmill Incline Walk',
           sets: [1, 1, 1], sec: [600, 840, 1080], estRepSec: 600,
           tool: 'cardio', cardioType: 'treadmill', diagram: 'treadmill',
-          cue: 'Walk briskly at {inclineWalkSpeed} {unit} on incline {inclineLevel} (conversational pace, ~125–145 bpm).',
+          cue: 'Walk briskly at {inclineWalkSpeed} {unit} on incline {inclineLevel} — a steady pace where you can still talk in short sentences.',
           steps: [
-            'Start 2 min easy at {walkSpeed} {unit} to warm up, then raise incline to {inclineLevel} at {inclineWalkSpeed} {unit}.',
-            'Swing arms naturally without gripping rails; tap Log on the card when done to save your speed/incline.'
+            'Start: Step onto your treadmill and walk easy for 2 minutes at {walkSpeed} {unit} to warm up.',
+            'Move: Raise incline to {inclineLevel} and speed to {inclineWalkSpeed} {unit}. Swing your arms naturally without holding the handrails if you feel steady.'
           ]
         },
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
-          name: 'Seated Mini-Cycle Steady Endurance Ride',
+          name: 'Seated Mini-Cycle Steady Ride',
           sets: [1, 1, 1], sec: [600, 840, 1080], estRepSec: 600,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Place your mini pedal exerciser on the floor in front of a sturdy chair; pedal smoothly at moderate tension.',
+          cue: 'Put your mini pedal bike on the floor in front of a sturdy chair and pedal at a steady, comfortable pace.',
           steps: [
-            'Keep knees aligned straight over pedals and hold a steady cadence for the whole block.',
-            'Adjust the tension knob up slightly every 3 minutes if breathing feels very easy.'
+            'Start: Sit upright in a sturdy chair with your mini pedal bike on the floor in front of you set to moderate tension.',
+            'Move: Pedal smoothly at a steady rhythm for the whole block, keeping your knees lined up straight over the pedals.'
           ]
         },
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box',
-          name: 'Rhythmic Step-Up Cardio Flow',
+          name: 'Steady Step-Box Marching',
           sets: [3, 4, 4], sec: [120, 150, 180], estRepSec: 120,
           tool: 'cardio', cardioType: 'step', diagram: 'step',
-          cue: 'Steady up-up, down-down marching onto the step box at a lively, sustainable rhythm.',
+          cue: 'March smoothly up-up, down-down onto your step box at a lively, comfortable rhythm.',
           steps: [
-            'Switch your lead foot every minute so both legs share the work equally.',
-            'Keep shoulders relaxed and swing arms naturally to elevate heart rate.'
+            'Start: Stand facing your step box with arms relaxed at your sides.',
+            'Move: Step up right-left, then back down right-left at a steady beat, swinging your arms naturally. Switch which foot leads halfway through.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Low-Impact Brisk March & High-Knee Intervals',
+          name: 'Brisk Indoor March in Place',
           sets: [3, 4, 4], sec: [120, 150, 180], estRepSec: 120,
           tool: 'timer', diagram: 'treadmill',
-          cue: 'March briskly in place pumping arms; pick up pace cleanly for the last 30s of each round.',
+          cue: 'March briskly on the spot pumping your arms, and lift your knees a bit higher for the last 30 seconds.',
           steps: [
-            'Land softly on the balls of your feet to keep knees and ankles happy.',
-            'Focus on deep, rhythmic breathing throughout.'
+            'Start: Stand tall with plenty of clear space around you.',
+            'Move: March briskly on the spot landing softly on your feet, pumping your arms to bring your heart rate up.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Supine Bicycle & Glute March Intervals',
+          name: 'In-Bed Air Bicycle',
           sets: [3, 4, 4], sec: [45, 60, 75], estRepSec: 45,
           tool: 'timer', diagram: 'core',
-          cue: 'Cycle legs smoothly in the air until the 50% ping, then switch to controlled glute bridge marches.',
+          cue: 'Lie on your back, lift your feet off the bed, and pedal your legs in smooth circles like riding a bicycle.',
           steps: [
-            'Keep lower back gently pressed into the mattress as you pedal.',
-            'Steady breathing elevates heart rate gently right from bed.'
+            'Start: Lie flat on your back in bed with your hands resting at your sides and lift both feet comfortably off the mattress.',
+            'Move: Pedal your legs smoothly in big circles through the air at a steady rhythm. Keep your legs a bit higher if your lower back feels tight.'
           ]
         }
       ]
@@ -450,65 +450,65 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
-          name: 'Wall Music Boxing Rhythm Rounds',
+          name: 'Wall Music Boxing Rounds',
           sets: [3, 4, 4], sec: [120, 150, 180], estRepSec: 120,
           tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
-          cue: 'Follow the illuminated LED pads in rhythm! Stay light on your feet, rotate hips gently, and log your hit score.',
+          cue: 'Put on your gloves and punch the lit LED pads to the beat! Stay light on your feet and keep breathing.',
           steps: [
-            'Setup: Put on your boxing gloves, turn on your wall LED Music Boxing machine on a comfortable beginner speed mode, and stand in an athletic stance.',
-            'Keep wrists straight in line with forearms inside your gloves and breathe out on punch flurries.'
+            'Start: Put on your boxing gloves, turn on your wall music boxing machine on a comfortable speed mode, and stand slightly angled with knees soft.',
+            'Move: Hit the lit pads cleanly with straight wrists, breathe out on fast punch combos, and save your hit score when finished.'
           ]
         },
         {
           mode: 'full', requires: ['treadmill'], gearTag: 'Treadmill',
-          name: 'Beginner Walk / Jog Intervals (1m Jog / 2m Walk)',
+          name: 'Treadmill Walk / Jog Intervals',
           sets: [2, 3, 4], sec: [180, 180, 180], estRepSec: 180,
           tool: 'cardio', cardioType: 'treadmill', diagram: 'treadmill',
           subPhases: [
-            { sec: 60, label: '🏃 Beginner Jog @ {jogSpeed} {unit}', tone: 'work' },
+            { sec: 60, label: '🏃 Easy Jog @ {jogSpeed} {unit}', tone: 'work' },
             { sec: 120, label: '🚶 Recovery Walk @ {walkSpeed} {unit}', tone: 'rest' }
           ],
-          cue: '1 min light beginner jog at {jogSpeed} {unit}, followed by 2 min recovery walk at {walkSpeed} {unit}.',
+          cue: '1 minute of light, easy jogging at {jogSpeed} {unit}, followed by 2 minutes of easy walking at {walkSpeed} {unit}.',
           steps: [
-            'Keep your jog stride short, light, and relaxed—never sprint all-out as a beginner.',
-            'Use the 2-minute walk to let your heart rate drop smoothly before the next round.'
+            'Start: Begin walking on the treadmill, then turn speed up to {jogSpeed} {unit} for your 1-minute light jog.',
+            'Move: Keep your jog steps short and relaxed (not a sprint), then slow back down to {walkSpeed} {unit} for 2 minutes to catch your breath.'
           ]
         },
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
-          name: 'Mini-Cycle Speed Surge Intervals (30s Fast / 30s Easy)',
+          name: 'Mini-Cycle Fast / Easy Intervals',
           sets: [3, 4, 5], sec: [60, 60, 60], estRepSec: 60,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
           subPhases: [
-            { ratio: 0.5, label: '⚡ Fast Spin Surge', tone: 'work' },
-            { ratio: 0.5, label: '🚴 Easy Recovery Cruise', tone: 'rest' }
+            { ratio: 0.5, label: '⚡ Fast Pedal', tone: 'work' },
+            { ratio: 0.5, label: '🚴 Easy Pedal', tone: 'rest' }
           ],
-          cue: 'Pedal briskly until the 50% ping, then cruise smoothly for the second half of the minute.',
+          cue: 'Pedal briskly for the first 30 seconds, then slow down to an easy cruise for the second 30 seconds.',
           steps: [
-            'Setup: Place your Node mini pedal exerciser on the floor in front of a sturdy chair with light tension so you can spin fast without bouncing.',
-            'Focus on quick heart-rate recovery during the easy 30 seconds.'
+            'Start: Place your mini pedal bike on the floor in front of a sturdy chair on light tension so you can spin smoothly.',
+            'Move: Spin fast until the halfway chime, then pedal slowly and catch your breath until the timer ends.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Shadow Boxing & Step-Touch Cardio Rounds',
+          name: 'Side-Step & Air Punch Rounds',
           sets: [3, 4, 4], sec: [90, 120, 150], estRepSec: 90,
           tool: 'timer', diagram: 'boxing',
-          cue: 'Bounce lightly side-to-side mixing fast straight punches and gentle knee drives.',
+          cue: 'Step side-to-side smoothly while throwing light straight punches forward into the air.',
           steps: [
-            'Zero impact on wrists while still delivering an awesome cardio sweat.',
-            'Keep shoulders dropped and breathing steady.'
+            'Start: Stand with knees slightly bent and hands raised lightly by your chin.',
+            'Move: Step left and right at a fun rhythm while throwing quick, relaxed straight punches forward.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Flutter Kicks + Seated Air Punches',
+          name: 'In-Bed Leg Kicks & Ceiling Punches',
           sets: [3, 4, 4], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'core',
-          cue: 'Lie on your back with straight legs lifted a few inches and kick up and down until halfway, then sit up and throw quick air punches.',
+          cue: 'Lie on your back with legs lifted comfortably off the bed; do small leg kicks while punching straight up toward the ceiling at the same time.',
           steps: [
-            'First half (lying on your back): Tuck hands under your lower back or hips, lift straight legs a few inches off the bed, and do small, gentle up-and-down kicks.',
-            'Second half (after the halfway ping): Sit upright and throw light, brisk straight punches into the air until time runs out.'
+            'Start: Lie on your back in bed with your lower back flat, legs lifted about halfway up (slight bend in knees is fine), and fists ready at your chest.',
+            'Move: Kick your legs gently up and down while throwing steady punches straight up toward the ceiling at the same time.'
           ]
         }
       ]
@@ -519,13 +519,13 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle',
-          name: 'Cool-Down Mini-Cycle Easy Flush + Calf Stretch',
+          name: 'Easy Cool-Down Mini-Cycle Spin',
           sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
           tool: 'timer', breathCue: true, diagram: 'cycle',
-          cue: 'Place your Node mini-cycle on the floor in front of a chair, drop tension very low, and spin gently with 4s-in / 6s-out breathing.',
+          cue: 'Dial your mini pedal bike down to very light tension and pedal gently while taking slow 4-second inhales and 6-second exhales.',
           steps: [
-            'Lowers heart rate smoothly after treadmill or boxing intervals.',
-            'Finish with a quick 20s calf stretch per side.'
+            'Start: Sit comfortably in front of your mini pedal bike with the resistance turned all the way down.',
+            'Move: Spin effortlessly to bring your heart rate back down smoothly, taking slow calm breaths.'
           ]
         },
         {
@@ -533,32 +533,32 @@ App.FOCUS_EXERCISES = {
           name: 'Treadmill Easy Cool-Down Walk',
           sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
           tool: 'timer', breathCue: true, diagram: 'treadmill',
-          cue: 'Flat incline (1%), easy stroll at {walkSpeed} {unit} paired with slow 4–6 breathing.',
+          cue: 'Walk flat at an easy stroll ({walkSpeed} {unit}) with relaxed shoulders and slow 4-second inhales / 6-second exhales.',
           steps: [
-            'Let your shoulders drop and shake out your hands while cooling down.',
-            'Great habit for faster aerobic recovery.'
+            'Start: Lower treadmill incline to flat (0–1) and speed down to {walkSpeed} {unit}.',
+            'Move: Stroll casually, shake out your arms, and let your breathing slow all the way down.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Mat / Bodyweight',
-          name: '4–6 Breath Cool-Down & Lower-Body Stretch',
+          mode: 'full', requires: [], gearTag: 'Bodyweight',
+          name: 'Slow Cool-Down Walk & Calf Stretch',
           sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
           tool: 'timer', breathCue: true, diagram: 'core',
-          cue: 'Slow nasal inhales (4s) and long exhales (6s) while stretching calves and hamstrings.',
+          cue: 'Walk casually around the room taking slow breaths, then finish with a gentle wall calf stretch on each leg.',
           steps: [
-            'Bring your heart rate gently back to resting levels.',
-            'Unclench jaw, shoulders, and hands.'
+            'Start: Walk slowly around your room shaking out your shoulders and arms.',
+            'Move: Breathe in for 4 seconds and out for 6 seconds; finish by leaning hands on a wall with one leg back to stretch each calf gently.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed 4–6 Breath Recovery Reset',
-          sets: [1, 1, 1], sec: [120, 180, 240], estRepSec: 120,
-          tool: 'timer', breathCue: true, diagram: 'core',
-          cue: 'Inhale 4 counts, exhale 6 counts to settle your heart rate smoothly.',
+          name: 'In-Bed Fast Air Punches',
+          sets: [3, 4, 4], sec: [45, 60, 75], estRepSec: 45,
+          tool: 'timer', diagram: 'boxing',
+          cue: 'Sit upright in bed and throw quick, steady straight punches forward into the air to keep your heart rate up.',
           steps: [
-            'Place one hand on chest and one on belly—feel the belly expand gently on inhale.',
-            'Stretch ankles and roll wrists loosely.'
+            'Start: Sit tall in bed with shoulders relaxed down and fists held lightly up by your chest.',
+            'Move: Alternate fast, light straight punches forward in front of you, breathing out smoothly as you punch.'
           ]
         }
       ]
@@ -573,35 +573,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: 'Slow Controlled Dead Bugs',
+          name: 'Lying Opposite Arm & Leg Reach',
           sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Glue your lower back gently into the yoga mat; exhale as you extend opposite arm & leg slowly.',
+          cue: 'Lie on your back with knees bent up over your hips and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg out, then switch.',
           steps: [
-            'Start lying on your mat with knees stacked over hips and arms reaching straight up.',
-            'Only lower your heel as far as you can without your lower back arching off the mat.'
+            'Start: Lie flat on your back on your yoga mat with knees bent at 90 degrees over your hips (like a tabletop) and both arms pointing straight up.',
+            'Move: Keep your lower back gently flat on the mat as you slowly lower your right arm behind your head and straighten your left leg out, then bring them back and switch sides.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Standing Cross-Body Core March',
+          name: 'Standing Cross-Body Knee Press',
           sets: [3, 3, 4], reps: ['10 / side', '12 / side', '15 / side'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Stand tall, brace abs, and press opposite hand gently into lifted knee for 2s per rep.',
+          cue: 'Stand tall, lift one knee up, and press your opposite hand firmly against that knee for 2 seconds to wake up your tummy muscles, then switch.',
           steps: [
-            'Exhale firmly as hand meets knee to ignite deep core stabilizers.',
-            'Keep torso tall—never hunch forward.'
+            'Start: Stand tall with feet hip-width apart and gently tighten your tummy.',
+            'Move: Lift your right knee up to hip height and press your left hand gently into it for 2 seconds while breathing out, then lower and switch sides.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Dead Bugs (Mattress Support)',
+          name: 'In-Bed Opposite Arm & Leg Reach',
           sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Keep ribs pulled down toward hips; extend opposite arm & leg slowly on each 3s chime.',
+          cue: 'Lie on your back with knees bent up and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg, then switch.',
           steps: [
-            'Move with slow control—exhale smoothly during every extension.',
-            'Keep head and shoulders resting comfortably.'
+            'Start: Lie on your back in bed with knees lifted and bent over your hips, and arms reaching straight up toward the ceiling.',
+            'Move: Slowly lower your right arm overhead while straightening your left leg partway out, bring both back to center, and switch sides.'
           ]
         }
       ]
@@ -612,13 +612,13 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: 'Forearm Plank Hold (with Gentle Shifts)',
+          name: 'Forearm Plank Hold',
           sets: [3, 3, 3], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
-          cue: 'Forearms parallel on your mat, ribs tucked, glutes gently squeezed—breathe steadily the whole hold.',
+          cue: 'Rest on your forearms on your mat with knees down (beginner) or toes down, keep your body in a straight line, and breathe steadily.',
           steps: [
-            'Drop to knees anytime your lower back starts to dip—clean form always beats shaky holds.',
-            'Optional: glide shoulders 1 inch forward and back slowly for extra shoulder stability.'
+            'Start: Place both forearms flat on your yoga mat with elbows directly under your shoulders. Rest on your knees (great for Level 1!) or lift onto your toes.',
+            'Move: Gently tighten your tummy and bum so your hips don’t sag, keep breathing smoothly, and rest early whenever your lower back feels tired.'
           ]
         },
         {
@@ -626,32 +626,32 @@ App.FOCUS_EXERCISES = {
           name: 'Incline Forearm Plank on Step',
           sets: [3, 3, 4], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
-          cue: 'Forearms on the aerobic step; keep body straight from head to heels with quiet nasal breaths.',
+          cue: 'Rest your forearms on your step box and step feet back into a straight line — easier on shoulders and lower back than floor planks.',
           steps: [
-            'Slight elevation makes plank form cleaner and easier on shoulders and lower back.',
-            'Save a new Hold PR whenever you beat your longest clean hold!'
+            'Start: Place both forearms on your step box (or knees down on the floor) with shoulders directly over your elbows.',
+            'Move: Keep your body straight from head to heels (or knees), tighten your tummy gently, and take steady breaths.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'High-Incline Counter / Couch Plank Hold',
+          mode: 'full', requires: [], gearTag: 'Couch / Counter',
+          name: 'Couch / Counter Forearm Plank',
           sets: [3, 3, 4], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
-          cue: 'Forearms on a sturdy couch or counter; keep ribs tucked and breathe smoothly.',
+          cue: 'Lean your forearms on a sturdy couch or kitchen counter, step feet back into a straight diagonal line, and hold.',
           steps: [
-            'Press elbows actively down to keep shoulders away from your ears.',
-            'Reset briefly if form breaks.'
+            'Start: Place both forearms on the edge of a sturdy couch or counter and walk your feet back until your body forms a straight angled line.',
+            'Move: Gently tighten your tummy, keep shoulders relaxed down, and breathe evenly until the chime.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Supported Knee / Forearm Plank',
+          name: 'In-Bed Knee Forearm Plank',
           sets: [3, 3, 3], sec: [20, 30, 40], estRepSec: 20,
           tool: 'hold', diagram: 'plank',
-          cue: 'Press forearms into mattress, knees supported, ribs tucked, and never hold your breath.',
+          cue: 'Rest on your forearms and knees on the mattress, keep a straight line from shoulders to knees, and breathe calmly.',
           steps: [
-            'Keep hips in a straight line from shoulders to knees.',
-            'Steady breathing keeps core tension smooth.'
+            'Start: Get onto your forearms and knees on the bed, walking your knees back slightly so your hips are in line with your shoulders.',
+            'Move: Gently tighten your tummy and hold steady while breathing smoothly — never hold your breath.'
           ]
         }
       ]
@@ -662,89 +662,104 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg Kettlebell Suitcase March (Anti-Lean Core)',
+          name: '6 kg KB Suitcase March',
           sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', diagram: 'kettlebell',
           subPhases: [
-            { ratio: 0.5, label: '✋ Left Hand Hold — Tall Posture', tone: 'work' },
-            { ratio: 0.5, label: '✋ Right Hand Hold — Tall Posture', tone: 'alt' }
+            { ratio: 0.5, label: '✋ Hold in Left Hand', tone: 'work' },
+            { ratio: 0.5, label: '✋ Switch to Right Hand', tone: 'alt' }
           ],
-          cue: 'Hold the 6 kg KB in ONE hand like a suitcase; march slowly in place without leaning sideways (switch at 50%).',
+          cue: 'Hold the 6 kg kettlebell down at your side in ONE hand like a suitcase and march slowly in place without leaning sideways (switch hands at halfway).',
           steps: [
-            'Keep shoulders completely level—your side abs work hard to stop you leaning sideways.',
-            'Bonus: builds real functional grip and forearm endurance at the same time!'
+            'Start: Stand tall holding the 6 kg kettlebell down by your left side like carrying a heavy suitcase.',
+            'Move: March slowly on the spot keeping both shoulders completely level (don’t lean to the side). Switch to your right hand at the halfway ping.'
           ]
         },
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: 'Bird-Dog Stability Holds (Alternating)',
+          name: 'Hands & Knees Arm-Leg Reach',
           sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 4, diagram: 'core',
-          cue: 'On hands and knees on the mat, reach opposite arm & leg long without letting your hips twist.',
+          cue: 'On hands and knees on your mat, slowly reach one arm straight forward and the opposite leg straight back, pause 2 seconds, then switch.',
           steps: [
-            'Pause 2 seconds at full extension while bracing your core.',
-            'Move quietly and steadily rather than rushing.'
+            'Start: Get onto all fours on your yoga mat with hands directly under your shoulders and knees under your hips.',
+            'Move: Slowly extend your right arm straight forward and your left leg straight back without twisting your hips, pause 2 seconds, then switch sides.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Hollow-Body Core Brace Hold',
+          mode: 'full', requires: [], gearTag: 'Yoga Mat',
+          name: 'Lying Leg-Lift Core Hold',
           sets: [3, 3, 3], sec: [20, 30, 40], estRepSec: 20,
           tool: 'hold', diagram: 'core',
-          cue: 'Press lower back flat, lift shoulders slightly (knees bent for beginner), and breathe steadily.',
+          cue: 'Lie on your back, press your lower back flat, lift your feet slightly off the floor (bend knees if needed), and hold steady.',
           steps: [
-            'Keep knees tucked slightly toward chest to keep lower back glued down.',
-            'Extend legs slightly lower as your core gets stronger.'
+            'Start: Lie flat on your back on your mat with hands resting at your sides and lower back pressed gently down.',
+            'Move: Lift your feet off the floor with knees slightly bent (straighten legs more as you get stronger) and hold while breathing calmly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Supine Hollow Hold & Tiny Kicks',
+          name: 'In-Bed Raised-Leg Core Hold',
           sets: [3, 3, 3], sec: [20, 30, 40], estRepSec: 20,
           tool: 'hold', diagram: 'core',
-          cue: 'Brace abs gently on mattress, lift heels 6 inches, and breathe cleanly.',
+          cue: 'Lie on your back, press your lower back gently into the bed, lift your feet slightly off the mattress, and hold while breathing.',
           steps: [
-            'Bend knees slightly if you feel any lower-back strain.',
-            'Focus on smooth tension across your front core.'
+            'Start: Lie flat on your back in bed with arms resting at your sides.',
+            'Move: Lift your heels a few inches off the bed (bend knees slightly if your lower back arches) and hold steady while breathing smoothly.'
           ]
         }
       ]
     },
     {
       id: 'core-4',
-      isStrength: false,
+      isStrength: true,
       variants: [
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: 'Rhythmic Hip Thrust Pulses (120 BPM)',
-          sets: [3, 3, 4], sec: [30, 40, 50], estRepSec: 30,
-          tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
-          cue: 'Lie on your back on your yoga mat with knees bent and feet flat; lift hips into a bridge and pulse smoothly at 120 BPM.',
+          name: 'Seated Core Twists',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [35, 45, 55], estRepSec: 35,
+          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          cue: 'Sit on your mat with knees bent and heels on the floor, lean back slightly, and slowly twist your upper body side to side.',
           steps: [
-            'Keep glutes engaged and ribcage tucked down.',
-            'Follow the 120 BPM pacer cleanly without rushing.'
+            'Start: Sit on your yoga mat with knees bent, feet resting flat on the floor, hands clasped in front of your chest, and lean back slightly until your tummy feels gently active.',
+            'Move: Slowly turn your chest and hands to the right, return to center, then turn to the left. Keep your back tall instead of slumping.'
+          ]
+        },
+        {
+          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
+          name: '6 kg KB Standing Side Bends',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [40, 50, 60], estRepSec: 40,
+          tool: 'timer', diagram: 'kettlebell',
+          subPhases: [
+            { ratio: 0.5, label: '✋ Left Side Bends', tone: 'work' },
+            { ratio: 0.5, label: '✋ Switch to Right Side', tone: 'alt' }
+          ],
+          cue: 'Hold the 6 kg kettlebell in one hand at your side, lean smoothly down toward that side, then use your opposite waist muscles to pull back upright.',
+          steps: [
+            'Start: Stand tall with feet hip-width apart holding the 6 kg kettlebell down at your left side.',
+            'Move: Lean gently sideways to the left (don’t lean forward), then pull back up straight using your right waist. Switch hands at the halfway ping.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Rhythmic Standing Hip Hinge Pulses (120 BPM)',
-          sets: [3, 3, 4], sec: [30, 40, 50], estRepSec: 30,
-          tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
-          cue: 'Gentle athletic stance; drive hips smoothly to the 120 BPM rhythm with relaxed breathing.',
+          name: 'Standing Side-to-Side Knee Crunches',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '15 / side'], sec: [35, 45, 55], estRepSec: 35,
+          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          cue: 'Stand tall with hands lightly behind your head; lift your knee out to the side while bringing the same-side elbow down toward it, then switch.',
           steps: [
-            'Keep knees soft and core lightly braced.',
-            'Match the beat effortlessly without tension in your shoulders.'
+            'Start: Stand tall with feet shoulder-width apart and fingertips resting lightly behind your ears.',
+            'Move: Lift your right knee out to the side while tilting your right elbow gently toward it to squeeze your waist, then lower and switch sides.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Rhythmic Hip Thrust Pulses',
-          sets: [3, 3, 4], sec: [30, 40, 50], estRepSec: 30,
-          tool: 'pacer', pacerBpm: 120, pacerRamp: false, diagram: 'core',
-          cue: 'Heels planted into mattress, hips lifted; pulse smoothly to the 120 BPM pacer.',
+          name: 'In-Bed Seated Core Twists',
+          sets: [3, 3, 4], reps: ['10 / side', '12 / side', '14 / side'], sec: [35, 45, 55], estRepSec: 35,
+          tool: 'timer', cadenceSec: 3, diagram: 'core',
+          cue: 'Sit up in bed with knees bent and hands clasped in front of your chest; lean back slightly and slowly twist your upper body left and right.',
           steps: [
-            'Keep ribs tucked so glutes and core carry the rhythm.',
-            'Breathe naturally throughout the set.'
+            'Start: Sit upright in bed with knees bent, feet planted on the mattress, and hands held together in front of your chest.',
+            'Move: Lean back slightly until your tummy feels lightly engaged, then slowly turn your upper body gently to the right and then to the left.'
           ]
         }
       ]
@@ -761,24 +776,24 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: [], gearTag: 'Reflex Tap Lab',
-          name: 'Reflex Tap Intervals (Cadence Endurance)',
+          name: 'Reflex Tap Intervals',
           sets: [4, 4, 5], sec: [20, 30, 40], estRepSec: 25,
           tool: 'tapLab', diagram: 'taps',
-          cue: 'Keep wrists relaxed, breathe naturally, and tap evenly on the on-screen touch pads.',
+          cue: 'Rest your wrists comfortably and tap evenly on the Left & Right screen pads at a smooth, steady pace.',
           steps: [
-            'Rest forearms comfortably with neutral wrists and loose shoulders.',
-            'Focus on zero pace drop-off in the final 8 seconds; alternate lead hand each set.'
+            'Start: Rest your forearms comfortably with loose shoulders and place fingers lightly over the Left and Right touch pads.',
+            'Move: Tap steadily through the whole timer without tensing your wrists, trying to hold the same pace all the way to the finish.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Reflex Tap Intervals',
+          name: 'In-Bed Reflex Taps',
           sets: [4, 4, 5], sec: [20, 30, 40], estRepSec: 25,
           tool: 'tapLab', diagram: 'taps',
-          cue: 'Tap rapidly on pillow or screen pads with relaxed wrists and steady breathing.',
+          cue: 'Rest your forearms on a pillow and tap rapidly and evenly on the screen pads with relaxed wrists.',
           steps: [
-            'Rest forearm on pillow so shoulders stay completely dropped.',
-            'Keep rhythm crisp through the full interval.'
+            'Start: Prop your forearms comfortably on a pillow so your shoulders stay completely relaxed.',
+            'Move: Tap smoothly on the Left and Right pads at a steady, crisp rhythm until the chime.'
           ]
         }
       ]
@@ -791,24 +806,24 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: [], gearTag: 'Tempo Pacer',
-          name: 'Tempo Mobility Glides (1–2 in)',
+          name: 'Tempo Glides (1–2 in)',
           sets: [3, 4, 4], sec: [25, 35, 45], estRepSec: 30,
           tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
-          cue: 'Rest flat, relaxed fingers on the glide pad or pillow; keep tight 1–2 inch lateral rhythm.',
+          cue: 'Rest flat, relaxed fingers on the glide pad or pillow and move smoothly side-to-side in tight 1–2 inch strokes to the beat.',
           steps: [
-            'Maintain light, steady downward contact so movement stays smooth.',
-            'Ride the 220+ BPM build-up pacer with compact 1–2 inch strokes.'
+            'Start: Rest flat fingers lightly on the on-screen glide pad (or a smooth pillow) with loose elbows.',
+            'Move: Glide back and forth in compact 1–2 inch strokes matching the 220+ BPM build-up beat.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Tempo Mobility Glides',
+          name: 'In-Bed Tempo Glides',
           sets: [3, 4, 4], sec: [25, 35, 45], estRepSec: 30,
           tool: 'pacer', pacerBpm: 220, pacerRamp: true, diagram: 'glide',
-          cue: 'Glide smoothly 1–2 inches side-to-side across pillow or sheet.',
+          cue: 'Glide flat, relaxed fingers smoothly 1–2 inches side-to-side across your pillow or sheet to the beat.',
           steps: [
-            'Keep elbow loose and strokes tight (1–2 in).',
-            'Follow the 220+ BPM pacer smoothly without tension.'
+            'Start: Rest your elbow comfortably on the mattress with flat fingers touching the pillow or sheet.',
+            'Move: Keep your strokes short (1–2 inches) and relaxed as you match the pacer beat.'
           ]
         }
       ]
@@ -819,35 +834,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg Kettlebell Grip Hold & Wrist Control',
+          name: '6 kg KB Grip Hold',
           sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
           tool: 'hold', diagram: 'kettlebell',
-          cue: 'Stand tall holding the 6 kg KB firmly (switch hands at 50% ping), keeping wrist neutral and shoulder packed.',
+          cue: 'Stand tall holding the 6 kg kettlebell down at your side in one hand with a firm grip and straight wrist (switch hands at halfway).',
           steps: [
-            'Grip tightly through all fingers without shrugging your shoulder.',
-            'Optional: alternate 1 set KB farmer hold and 1 set damp towel wringing.'
+            'Start: Stand tall with relaxed shoulders holding the 6 kg kettlebell handle firmly down at your side.',
+            'Move: Squeeze the handle evenly with all fingers without shrugging your shoulder, and switch to your other hand at the halfway ping.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Towel / Bodyweight',
-          name: 'Towel Wringing Grip Hold (Switch Every 5s)',
+          mode: 'full', requires: [], gearTag: 'Rolled Towel',
+          name: 'Towel Twist Grip Hold',
           sets: [3, 3, 4], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 5, diagram: 'towel',
-          cue: 'Twist a rolled towel tightly in front of your chest, reversing twist direction on every 5s chime.',
+          cue: 'Roll up a hand towel, grip it firmly in front of your chest, and wring it like squeezing out water — reversing twist direction every 5-second chime.',
           steps: [
-            'Keep elbows slightly hovering away from ribs for bonus shoulder endurance.',
-            'Breathe smoothly—never hold your breath during isometric squeezes.'
+            'Start: Roll up a normal hand towel and grip it tightly with both hands in front of your chest.',
+            'Move: Twist one hand forward and the other backward firmly for 5 seconds, then reverse direction on every chime while breathing calmly.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'Bedside Pillow / Towel Twist Hold',
+          name: 'In-Bed Towel Twist Hold',
           sets: [3, 3, 4], sec: [35, 45, 55], estRepSec: 35,
           tool: 'timer', cadenceSec: 5, diagram: 'towel',
-          cue: 'Twist a rolled towel or pillow edge tightly, reversing every 5s chime with calm breathing.',
+          cue: 'Sit up in bed holding a rolled towel or pillow edge and twist firmly in opposite directions, switching every 5 seconds.',
           steps: [
-            'Sit upright in bed holding a rolled towel or pillow edge.',
-            'Hold firm, smooth grip tension and switch direction at every ping.'
+            'Start: Sit upright in bed holding a rolled towel (or the firm edge of a folded pillow) with both hands.',
+            'Move: Wring firmly with smooth tension, switching twist direction on each 5-second ping.'
           ]
         }
       ]
@@ -858,32 +873,32 @@ App.FOCUS_EXERCISES = {
       bothHands: true,
       variants: [
         {
-          mode: 'full', requires: [], gearTag: 'Tendon Care',
-          name: 'Extensor Spreads & Wrist Tendon Glides',
+          mode: 'full', requires: [], gearTag: 'Hand Care',
+          name: 'Finger Spreads & Fist Curls',
           sets: [2, 3, 3], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Open fingers wide for 20s to balance flexors, then cycle smooth tendon glides with 4–6 breathing.',
+          cue: 'Spread all fingers wide like a star, then slowly curl from straight fingers → hooked fingers → soft fist → open wide.',
           steps: [
-            'Open hands briskly against air or a light hair tie/rubber band.',
-            'Finish with gentle palm-up and palm-down stretches.'
+            'Start: Hold both hands comfortably in front of you with wrists relaxed.',
+            'Move: Open your fingers wide like a star for 20 seconds (opening & closing smoothly), then slowly cycle straight hand → hooked fingers → full fist → open.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Extensor Flicks & Wrist Circles',
+          name: 'In-Bed Finger Spreads & Wrist Circles',
           sets: [2, 3, 3], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Loose fist then flick fingers wide repeatedly, followed by slow wrist circles.',
+          cue: 'Make a loose fist then flick your fingers open wide repeatedly, followed by slow gentle wrist circles.',
           steps: [
-            'Flushes grip tightness and keeps tendons healthy.',
-            'Pair with slow 4s-in / 6s-out breaths.'
+            'Start: Rest your elbows comfortably on the bed or pillow with hands lifted.',
+            'Move: Open and flick your fingers wide like stars to release tightness, then slowly roll both wrists in calm circles.'
           ]
         }
       ]
     }
   ],
 
-  // 6. FULL-BODY CONDITIONING (Circuit)
+  // 6. FULL-BODY CONDITIONING
   fullbody: [
     {
       id: 'full-1',
@@ -891,61 +906,61 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
-          name: 'Music Boxing Warmup & Speed Rounds',
+          name: 'Music Boxing Speed Rounds',
           sets: [3, 4, 4], sec: [90, 120, 150], estRepSec: 90,
           tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
-          cue: 'Fast, light punches to the LED pads—stay bouncy on your feet and keep breathing rhythmically.',
+          cue: 'Throw fast, light punches to the lit LED pads — stay bouncy on your feet and keep breathing smoothly.',
           steps: [
-            'Setup: Put on your boxing gloves and turn on your wall LED Music Boxing machine at an easy-to-moderate speed.',
-            'Tap Log on the card when finished to track your hit score trend!'
+            'Start: Put on your boxing gloves and switch on your wall music boxing machine at an easy-to-moderate speed.',
+            'Move: Keep your hands up, punch the lit pads cleanly with straight wrists, and save your hit score when finished.'
           ]
         },
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle',
-          name: 'Mini-Cycle Energetic Leg Spin',
+          name: 'Mini-Cycle Brisk Leg Spin',
           sets: [3, 4, 4], sec: [90, 120, 150], estRepSec: 90,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Place your Node mini-cycle on the floor in front of a chair at moderate tension—pick up cadence in the final 20 seconds.',
+          cue: 'Pedal briskly on your mini pedal bike at moderate tension, speeding up slightly for the last 20 seconds.',
           steps: [
-            'Sit upright with core lightly braced to keep energy high.',
-            'Use the rest period to shake out arms and breathe 4–6.'
+            'Start: Put your mini pedal bike on the floor in front of a sturdy chair set to moderate tension.',
+            'Move: Sit tall and pedal smoothly at a lively pace, then pick up your speed gently for the final 20 seconds.'
           ]
         },
         {
           mode: 'full', requires: ['treadmill'], gearTag: 'Treadmill',
-          name: 'Treadmill Brisk Walk / Jog Opener',
+          name: 'Treadmill Walk / Jog Opener',
           sets: [1, 1, 1], sec: [360, 480, 600], estRepSec: 360,
           tool: 'cardio', cardioType: 'treadmill', diagram: 'treadmill',
           subPhases: [
             { sec: 120, label: '🚶 Brisk Walk @ {inclineWalkSpeed} {unit}', tone: 'rest' },
-            { sec: 60, label: '🏃 Beginner Jog @ {jogSpeed} {unit}', tone: 'work' }
+            { sec: 60, label: '🏃 Easy Jog @ {jogSpeed} {unit}', tone: 'work' }
           ],
-          cue: 'Alternate 2 min brisk walk ({inclineWalkSpeed} {unit}) and 1 min beginner jog ({jogSpeed} {unit}).',
+          cue: 'Alternate 2 minutes of brisk walking ({inclineWalkSpeed} {unit}) and 1 minute of easy jogging ({jogSpeed} {unit}).',
           steps: [
-            'Builds heat smoothly before jumping into kettlebell and band work.',
-            'Keep stride light and relaxed.'
+            'Start: Start walking briskly on your treadmill at {inclineWalkSpeed} {unit}.',
+            'Move: Every 2 minutes, bump up to a light 1-minute jog at {jogSpeed} {unit}, then come back down to your brisk walk.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Shadow Boxing & High-Knee March Rounds',
+          name: 'Brisk March & Air Punches',
           sets: [3, 3, 4], sec: [60, 75, 90], estRepSec: 60,
           tool: 'timer', diagram: 'boxing',
-          cue: 'Shadow box briskly until the 50% ping, then switch straight into brisk knee drives.',
+          cue: 'March briskly in place while throwing light, steady straight punches forward into the air.',
           steps: [
-            'Low-impact full-body warmup with zero gear needed.',
-            'Keep shoulders loose and exhale sharply on combos.'
+            'Start: Stand tall with hands up lightly near your chin.',
+            'Move: March on the spot while punching straight forward left and right — simple full-body cardio with zero gear.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Glute Bridge + Air Punch Circuit',
+          name: 'In-Bed Hip Bridge + Ceiling Punches',
           sets: [3, 3, 4], sec: [45, 60, 75], estRepSec: 45,
           tool: 'timer', diagram: 'core',
-          cue: 'Hold a steady glute bridge while throwing crisp, light ceiling punches.',
+          cue: 'Lie on your back with knees bent, lift your hips up off the bed, and hold them steady while throwing quick punches up toward the ceiling.',
           steps: [
-            'Fires lower body, core, and arms simultaneously with zero joint impact.',
-            'Breathe continuously.'
+            'Start: Lie on your back in bed with knees bent, feet flat on the mattress, and fists ready at your chest.',
+            'Move: Lift your hips into a steady bridge and keep them lifted while throwing light, quick punches straight up toward the ceiling.'
           ]
         }
       ]
@@ -956,24 +971,24 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg KB Goblet Squat-to-Press (Thrusters)',
+          name: '6 kg KB Squat & Overhead Press',
           sets: [3, 3, 4], reps: ['8–10 reps', '10–12 reps', '12–15 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
-          cue: 'Squat down holding the 6 kg KB at your chest, then use your leg drive to press it smoothly overhead.',
+          cue: 'Hold the 6 kg kettlebell tight to your chest, sit back into a squat, then stand tall and press it straight overhead.',
           steps: [
-            'Exhale as you drive upward and lock ribs down at the top.',
-            'A total-body classic combining legs, core, shoulders, and cardio!'
+            'Start: Stand with feet slightly wider than shoulders, holding the 6 kg kettlebell close to your chest with both hands.',
+            'Move: Bend your knees and sit your hips back into a squat, then stand up smoothly and press the weight straight overhead before bringing it back to your chest.'
           ]
         },
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands',
-          name: 'Step-Up + Band Bicep Curl Combo',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
+          name: 'Step-Up + Band Bicep Curl',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '14 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'step',
-          cue: 'Clip both resistance bands to the side rings of your step box; hold the handles as you step up, curl at the top, and step down.',
+          cue: 'Clip both bands to the side rings of your step box; step up onto the box holding the handles, curl them to your shoulders at the top, then step down.',
           steps: [
-            'Setup: Clip one resistance band onto each side ring of your aerobic step box and hold a handle in each hand.',
-            'Step up onto the box, curl handles to shoulders at the top, lower hands, and step down—alternating lead legs.'
+            'Start: Clip one band to each side ring of your step box and stand in front of the box holding a handle in each hand.',
+            'Move: Step up onto the box, curl both handles toward your shoulders at the top, lower your hands, and step down — alternating which leg steps up first.'
           ]
         },
         {
@@ -981,21 +996,21 @@ App.FOCUS_EXERCISES = {
           name: 'Squat to Overhead Reach',
           sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 3, diagram: 'core',
-          cue: 'Sit hips back into a smooth squat, stand tall, and reach both arms cleanly overhead.',
+          cue: 'Sit your hips back into a smooth squat, then stand tall and reach both arms straight up overhead.',
           steps: [
-            'Keep weight evenly across feet and breathing rhythmic.',
-            'Great full-body blood flow without equipment.'
+            'Start: Stand with feet shoulder-width apart and arms relaxed by your sides.',
+            'Move: Bend your knees to squat down comfortably, then push through your feet to stand up while reaching both arms straight up toward the ceiling.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Seated Pillow Press + Knee Extensions',
+          name: 'In-Bed Sitting Marches',
           sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '14 / leg'], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', diagram: 'core',
-          cue: 'Sit tall, press pillow forward while extending one leg straight, squeezing your quad.',
+          cue: 'Sit upright on the edge of your bed and march your knees up briskly one by one while swinging your arms.',
           steps: [
-            'Alternate legs smoothly on every rep.',
-            'Keep shoulders down and relaxed.'
+            'Start: Sit tall near the edge of your bed with both feet flat on the floor and elbows bent at your sides.',
+            'Move: Lift your right knee up while swinging your left arm forward, set it down, and switch sides at a lively, steady rhythm.'
           ]
         }
       ]
@@ -1005,51 +1020,47 @@ App.FOCUS_EXERCISES = {
       isStrength: true,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Clip-On Bands', highWristImpact: true,
-          name: 'Superset: Step Box Band Rows + Incline Push-Ups',
-          sets: [3, 3, 4], reps: ['8 rows + 8 push-ups', '10 + 10', '12 + 12'], sec: [45, 55, 65], estRepSec: 45,
-          tool: 'timer', diagram: 'bands',
-          subPhases: [
-            { ratio: 0.5, label: '💪 Step Box Band Rows', tone: 'work' },
-            { ratio: 0.5, label: '🪜 Step Incline Push-Ups', tone: 'alt' }
-          ],
-          cue: 'Stand on your step box and row the clipped bands until 50%, then place hands on the step edge for incline push-ups.',
+          mode: 'full', requires: ['stepBands'], gearTag: 'Step Box + Bands',
+          name: 'Step Box Band Rows',
+          sets: [3, 3, 4], reps: ['12 reps', '15 reps', '18 reps'], sec: [40, 50, 60], estRepSec: 40,
+          tool: 'timer', cadenceSec: 3, diagram: 'bands',
+          cue: 'Clip both bands to the side rings of your step box, stand on the box, lean slightly forward, and pull both elbows back squeezing your shoulder blades.',
           steps: [
-            'Setup: Clip both bands to the side rings of your step box; stand on the step for rows, then drop handles and put hands on the step edge for push-ups.',
-            'Pairs upper-back pulling with chest/arm pushing for balanced strength.'
+            'Start: Clip one band to each side ring of your step box, stand in the center of the box holding both handles, and lean forward slightly with a flat back.',
+            'Move: Pull both elbows back toward your waist, squeeze your shoulder blades together for 1 second, then lower slowly.'
           ]
         },
         {
           mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB',
-          name: '6 kg KB Hinges + Halos Combo',
-          sets: [3, 3, 4], reps: ['8 RDLs + 6 halos', '10 + 8', '12 + 10'], sec: [45, 55, 65], estRepSec: 45,
-          tool: 'timer', diagram: 'kettlebell',
-          cue: 'Hold 6 kg KB in both hands for hip hinges (push hips back, flat back) until 50%, then hold upside-down by handle sides to circle slowly around your head.',
+          name: '6 kg KB Hip Hinges',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60], estRepSec: 40,
+          tool: 'timer', cadenceSec: 4, diagram: 'kettlebell',
+          cue: 'Hold the 6 kg kettlebell in front of your thighs with soft knees; push your bum straight back with a flat back, then squeeze your glutes to stand tall.',
           steps: [
-            'Keep spine long during hinges and ribs tucked during halos.',
-            'Zero wrist impact—super joint-friendly.'
+            'Start: Stand tall with feet hip-width apart and slightly bent knees, holding the 6 kg kettlebell in both hands in front of your thighs.',
+            'Move: Push your bum straight back (like closing a car door behind you) keeping your back flat, lower the weight toward your shins, then stand back up.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Bodyweight',
-          name: 'Wall Push-Ups + Posture Pull-Backs',
-          sets: [3, 3, 4], reps: ['10 + 10', '12 + 12', '15 + 15'], sec: [40, 50, 60], estRepSec: 40,
-          tool: 'timer', diagram: 'pushup',
-          cue: 'Slow wall push-ups until the 50% ping, then stand tall and squeeze shoulder blades back.',
+          name: 'Wall Push-Ups',
+          sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [35, 45, 55], estRepSec: 35,
+          tool: 'timer', cadenceSec: 4, diagram: 'pushup',
+          cue: 'Stand an arm’s length from a wall with palms flat at chest height; bend elbows to lean slowly toward the wall, then push back out.',
           steps: [
-            'Balances front and back of upper body cleanly.',
-            'Wrist-friendly and beginner-accessible.'
+            'Start: Stand facing a wall about an arm’s length away and place palms flat on the wall at chest height.',
+            'Move: Lower your chest slowly toward the wall keeping shoulders relaxed, then push cleanly back to straight arms.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Towel Wringing + Scapular Squeezes',
+          name: 'In-Bed Towel Twist',
           sets: [3, 3, 4], sec: [40, 50, 60], estRepSec: 40,
           tool: 'timer', cadenceSec: 5, diagram: 'towel',
-          cue: 'Wring a rolled towel tightly reversing every 5s, keeping shoulder blades pulled gently back.',
+          cue: 'Sit up holding a rolled towel in front of your chest and wring it firmly like squeezing out water, reversing direction every 5 seconds.',
           steps: [
-            'Works forearms, arms, and posture together.',
-            'Keep neck loose and breathing steady.'
+            'Start: Sit tall in bed holding a rolled hand towel (or folded pillow edge) with both hands at chest height and shoulders pulled gently back.',
+            'Move: Twist firmly in opposite directions, switching twist direction on every 5-second chime while breathing steadily.'
           ]
         }
       ]
@@ -1060,35 +1071,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: 'Plank or Hollow-Body Core Hold',
+          name: 'Forearm Plank Hold',
           sets: [2, 3, 3], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
-          cue: 'Choose forearm plank or hollow-body hold on your yoga mat; hold clean tension with quiet breaths.',
+          cue: 'Rest on your forearms on your mat (knees down is great for Level 1!) keeping a straight line and breathing calmly.',
           steps: [
-            'Stop a second early if form breaks—save your best clean time as a Hold PR.',
-            'Shake out forearms and finish strong!'
+            'Start: Place both forearms flat on your yoga mat with elbows under your shoulders, resting on your knees or toes.',
+            'Move: Gently tighten your tummy and hold a steady straight line while breathing normally — stop early if your lower back dips.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Step Box / Couch',
-          name: 'Incline Plank Core Hold',
+          mode: 'full', requires: [], gearTag: 'Couch / Step Box',
+          name: 'Incline Forearm Plank Hold',
           sets: [2, 3, 3], sec: [25, 35, 45], estRepSec: 25,
           tool: 'hold', diagram: 'plank',
-          cue: 'Forearms on couch/step; lock ribs down and hold steady breathing to finish the session.',
+          cue: 'Rest forearms on a sturdy couch or your step box, walk your feet back into a straight line, and hold while breathing smoothly.',
           steps: [
-            'Squeeze glutes gently to protect your lower back.',
-            'Relax jaw and shoulders.'
+            'Start: Place forearms on a sturdy couch or step box with shoulders directly over elbows.',
+            'Move: Gently tighten your tummy and bum, relax your neck, and hold steady until the finish chime.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Hollow Hold Finisher',
+          name: 'In-Bed Raised-Leg Core Hold',
           sets: [2, 3, 3], sec: [20, 30, 40], estRepSec: 20,
           tool: 'hold', diagram: 'core',
-          cue: 'Press lower back gently into mattress and hold legs slightly lifted (knees softly bent if needed).',
+          cue: 'Lie on your back, keep your lower back gently flat on the bed, and hold your feet slightly lifted off the mattress (knees slightly bent if needed).',
           steps: [
-            'Keep breathing smooth—never hold your breath.',
-            'Great low-strain finisher.'
+            'Start: Lie flat on your back in bed with arms relaxed at your sides.',
+            'Move: Lift your feet slightly off the bed with a soft bend in your knees and hold steady while breathing smoothly.'
           ]
         }
       ]
@@ -1103,35 +1114,35 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-          name: '4–6 Calm Breath Wind-Down & Full-Body Stretch',
+          name: 'Calm Breathing & Gentle Floor Stretches',
           sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
           tool: 'timer', breathCue: true, diagram: 'core',
-          cue: 'Inhale 4s, exhale 6s (6 breaths/min) on your yoga mat while gently stretching hips, hamstrings & chest.',
+          cue: 'Breathe in for 4 seconds, out for 6 seconds on your mat while gently hugging your knees to your chest and rolling legs softly side to side.',
           steps: [
-            'Cycle slowly through child’s pose, gentle supine spinal twist, and doorway chest opener.',
-            'Unclench jaw, shoulders, and forearms—let your nervous system downshift.'
+            'Start: Lie comfortably on your back on your yoga mat with shoulders relaxed down.',
+            'Move: Follow the calm 4s-in / 6s-out breathing while gently hugging both knees to your chest, then letting bent knees drop softly to one side and then the other.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Mobility',
-          name: '4–6 Breath Wind-Down & Standing Stretch',
+          name: 'Calm Breathing & Standing Stretches',
           sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
           tool: 'timer', breathCue: true, diagram: 'core',
-          cue: 'Inhale 4s, exhale 6s while flowing through gentle doorway chest stretch, calf stretch & shoulder rolls.',
+          cue: 'Breathe in for 4 seconds, out for 6 seconds while rolling your shoulders backward and doing a gentle doorway chest stretch.',
           steps: [
-            'Move effortlessly—recovery stretches should feel soothing, never forced.',
-            'Great time to archive your completed week!'
+            'Start: Stand relaxed near an open doorway with shoulders loose.',
+            'Move: Take slow 4-second inhales and 6-second exhales while slowly rolling your shoulders backward, stretching your calves, and resting forearms on the doorway to open your chest.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed 4–6 Calm Breath & Full-Body Stretch',
+          name: 'In-Bed Calm Breathing & Knee Hugs',
           sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
           tool: 'timer', breathCue: true, diagram: 'core',
-          cue: 'Inhale 4 counts, exhale 6 counts right from bed with gentle knee-to-chest & shoulder stretches.',
+          cue: 'Lie on your back breathing in for 4 seconds and out for 6 seconds while gently hugging one knee (or both knees) toward your chest.',
           steps: [
-            'Let your shoulders melt away from your ears on every 6-second exhale.',
-            'Finish with loose ankle and wrist circles.'
+            'Start: Lie comfortably on your back in bed and let your shoulders sink into the mattress.',
+            'Move: Hug your knees softly toward your chest to ease your lower back while taking slow 4-second inhales and 6-second exhales.'
           ]
         }
       ]
@@ -1141,36 +1152,36 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
-          mode: 'full', requires: ['stepBands'], gearTag: 'Step Band (1 Unclipped)',
-          name: 'Gentle Step-Band Pull-Aparts & Wrist Glides',
+          mode: 'full', requires: ['stepBands'], gearTag: '1 Unclipped Band',
+          name: 'Gentle Band Chest Opener',
           sets: [2, 2, 3], sec: [60, 60, 75], estRepSec: 60,
           tool: 'timer', breathCue: true, diagram: 'bands',
-          cue: 'Unclip 1 loose band from your step box for light chest-height pull-aparts until 50%, then slow finger tendon glides.',
+          cue: 'Unclip 1 loose band from your step box, hold it out in front of your chest with straight arms, and slowly pull your hands apart sideways, then back together.',
           steps: [
-            'Setup: Unclip ONE loose resistance band from your step box and hold it in front of your chest with both hands.',
-            'Pull hands apart sideways gently to open desk shoulders until 50%, then cycle fingers through straight, hook fist, and full fist.'
+            'Start: Unclip one loose band from your step box and hold it straight out in front of your chest with both hands about shoulder-width apart.',
+            'Move: Keeping your arms straight and shoulders down, slowly pull your hands apart sideways until the band lightly touches your chest, then return slowly.'
           ]
         },
         {
-          mode: 'full', requires: [], gearTag: 'Tendon Care',
-          name: 'Wrist Tendon Glides & Shoulder Roll Flow',
+          mode: 'full', requires: [], gearTag: 'Mobility',
+          name: 'Wrist, Finger & Shoulder Loosener',
           sets: [2, 2, 3], sec: [60, 60, 75], estRepSec: 60,
           tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Smooth finger tendon glides, palm-up/palm-down stretches & slow backward shoulder rolls.',
+          cue: 'Slowly circle your wrists, spread your fingers wide like a star then curl into a soft fist, and roll your shoulders gently backward.',
           steps: [
-            'Flushes forearm tightness and supports healthy wrists.',
-            'Stay paired with gentle 4–6 breathing.'
+            'Start: Stand or sit comfortably with arms relaxed.',
+            'Move: Take calm breaths as you slowly circle both wrists, open and close your fingers wide, and roll your shoulders in big gentle backward circles.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Wrist, Finger & Shoulder Mobility Flow',
+          name: 'In-Bed Wrist & Shoulder Loosener',
           sets: [2, 2, 3], sec: [50, 60, 75], estRepSec: 50,
           tool: 'timer', breathCue: true, diagram: 'taps',
-          cue: 'Rest elbows on pillows for slow wrist circles, gentle finger spreads & shoulder squeezes.',
+          cue: 'Rest elbows on pillows for slow wrist circles, gentle finger spreads, and relaxed shoulder rolls.',
           steps: [
-            'Zero strain—keeps tendons supple before next week.',
-            'Archive your week once finished!'
+            'Start: Sit or lie back comfortably with your elbows propped on a pillow.',
+            'Move: Slowly roll your wrists, open your fingers wide like stars, and gently roll your shoulders backward to melt away tension.'
           ]
         }
       ]
@@ -1181,13 +1192,13 @@ App.FOCUS_EXERCISES = {
       variants: [
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle',
-          name: 'Easy Low-Tension Mini-Cycle Recovery Flush',
+          name: 'Easy Low-Tension Mini-Cycle Spin',
           sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Place your Node mini-cycle in front of a chair (or on a table for arms) and dial tension all the way down for an effortless spin.',
+          cue: 'Put your mini pedal bike on the floor in front of a chair, turn tension all the way down, and pedal effortlessly to loosen your legs.',
           steps: [
-            'Should feel effortless (2/10 effort)—pure light circulation to speed up muscle recovery.',
-            'Great while watching YouTube or listening to music.'
+            'Start: Sit comfortably in front of your mini pedal bike with the resistance knob turned to its lightest setting.',
+            'Move: Spin easily without straining — great light circulation while watching a video or listening to music.'
           ]
         },
         {
@@ -1195,32 +1206,32 @@ App.FOCUS_EXERCISES = {
           name: 'Easy Flat Treadmill Stroll',
           sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
           tool: 'cardio', cardioType: 'treadmill', diagram: 'treadmill',
-          cue: 'Flat incline (1%) at a relaxed stroll ({walkSpeed} {unit}) with loose arms and easy nasal breathing.',
+          cue: 'Flat incline at a relaxed stroll ({walkSpeed} {unit}) with loose arms and easy, unhurried breathing.',
           steps: [
-            'Gentle active recovery flushes leg stiffness without adding fatigue.',
-            'Keep effort completely conversational.'
+            'Start: Set your treadmill to flat incline (0–1) and an easy speed ({walkSpeed} {unit}).',
+            'Move: Walk gently to loosen stiff legs without breaking a sweat.'
           ]
         },
         {
           mode: 'full', requires: [], gearTag: 'Mobility',
-          name: 'Easy Indoor Walk & Posture Shake-Out',
+          name: 'Easy Indoor Walk & Shake-Out',
           sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
           tool: 'timer', breathCue: true, diagram: 'treadmill',
-          cue: 'Walk casually around the room shaking out arms and wrists with slow 4–6 breaths.',
+          cue: 'Walk casually around the room shaking out your arms and hands with slow 4-second inhales and 6-second exhales.',
           steps: [
-            'Simple circulation boost to wrap up recovery day.',
-            'Celebrate showing up all week!'
+            'Start: Stand up and stroll comfortably around your room.',
+            'Move: Shake out your hands, drop your shoulders, and breathe slowly to finish recovery day feeling refreshed.'
           ]
         },
         {
           mode: 'bed', requires: [], gearTag: 'In-Bed',
-          name: 'In-Bed Ankle Circles & Deep Relaxation',
+          name: 'In-Bed Ankle Circles & Full-Body Relax',
           sets: [1, 1, 1], sec: [120, 180, 240], estRepSec: 120,
           tool: 'timer', breathCue: true, diagram: 'core',
-          cue: 'Slow ankle circles and full-body muscle release on each 6-second exhale.',
+          cue: 'Slowly roll both ankles in gentle circles, then let your whole body sink heavy and relaxed into the mattress on each 6-second exhale.',
           steps: [
-            'Let legs, hips, back, and hands go completely heavy into the mattress.',
-            'Ready for a fresh week tomorrow!'
+            'Start: Lie flat on your back in bed with legs stretched out comfortably.',
+            'Move: Draw slow circles with both feet to loosen your ankles, then relax your legs, shoulders, jaw, and hands completely.'
           ]
         }
       ]
@@ -1228,7 +1239,7 @@ App.FOCUS_EXERCISES = {
   ]
 };
 
-// Optional Quick Finishers (3–5 min per-day add-ons)
+// Optional Quick 3–4 Min Boosts (Short on time? Pick one quick move!)
 App.FINISHER_EXERCISES = {
   boxing: {
     id: 'fin-boxing',
@@ -1240,21 +1251,21 @@ App.FINISHER_EXERCISES = {
         name: '3-Min Music Boxing Burst',
         sets: [2, 2, 3], sec: [90, 105, 120], estRepSec: 90,
         tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
-        cue: 'Quick 3-minute boxing boost on your wall LED boxing machine—keep hands high and stay loose!',
+        cue: 'Two quick, upbeat rounds on your wall music boxing machine to get your heart rate up fast.',
         steps: [
-          'Two upbeat rounds to get your heart rate up fast when short on time.',
-          'Wear gloves, keep wrists straight, and breathe out sharply on combos.'
+          'Start: Put on your boxing gloves and switch on your wall music boxing machine at a fun speed.',
+          'Move: Keep your wrists straight, stay light on your feet, and punch the lit pads steadily.'
         ]
       },
       {
         mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
-        name: 'Mini-Cycle Sprint Burst (Wrist-Safe)',
+        name: '3-Min Mini-Cycle Brisk Spin',
         sets: [2, 2, 3], sec: [60, 75, 90], estRepSec: 60,
         tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-        cue: 'Place mini pedal exerciser in front of a chair—30s brisk push, then smooth spin.',
+        cue: 'Place your mini pedal bike in front of a chair and spin briskly for 30 seconds, then steady for the rest of the minute.',
         steps: [
-          'Automatic wrist-safe option when boxing is off or wrists are tight.',
-          'Quick heart-rate spike with zero upper-body joint impact.'
+          'Start: Sit in a sturdy chair with your mini pedal bike on light-to-moderate tension.',
+          'Move: Pedal briskly for the first half, then cruise smoothly until the chime.'
         ]
       },
       {
@@ -1262,21 +1273,21 @@ App.FINISHER_EXERCISES = {
         name: '3-Min Shadow Boxing Burst',
         sets: [2, 2, 3], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', diagram: 'boxing',
-        cue: 'Crisp, fast shadow-boxing flurries in the air—zero gear, quick cardio boost!',
+        cue: 'Throw fast, light straight punches into the air — zero gear, quick cardio boost!',
         steps: [
-          'Mix jabs, crosses, and light hooks while bouncing gently on your feet.',
-          'Shake arms loose during rest.'
+          'Start: Stand with knees soft and hands held up lightly by your chin.',
+          'Move: Throw crisp left-right air punches at a lively pace and shake arms loose during rest.'
         ]
       },
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
-        name: 'In-Bed Seated Air Punch Burst',
+        name: 'In-Bed Fast Air Punches',
         sets: [2, 2, 3], sec: [45, 60, 75], estRepSec: 45,
         tool: 'timer', diagram: 'boxing',
-        cue: 'Sit tall and throw brisk, relaxed straight punches forward with quick exhales.',
+        cue: 'Sit tall in bed and throw quick, relaxed straight punches forward with steady breathing.',
         steps: [
-          'Elevates heart rate gently right from bed.',
-          'Shake out your arms and drop your shoulders during rest.'
+          'Start: Sit upright in bed with shoulders relaxed down and fists ready by your chest.',
+          'Move: Alternate brisk straight punches forward into the air, shaking out your arms during rest.'
         ]
       }
     ]
@@ -1293,10 +1304,10 @@ App.FINISHER_EXERCISES = {
         name: '4-Min Reflex Tap Intervals',
         sets: [2, 3, 3], sec: [25, 30, 40], estRepSec: 25,
         tool: 'tapLab', diagram: 'taps',
-        cue: 'Quick grip & reflex boost! Alternate Reflex Tap Lab sets with relaxed, neutral wrists.',
+        cue: 'Quick reflex tap session on the Left & Right pads with relaxed wrists and steady rhythm.',
         steps: [
-          'Keep shoulders dropped and focus on consistent pace to the chime.',
-          'Great 4-minute dexterity top-up on busy days.'
+          'Start: Rest forearms comfortably with fingers ready over the Left and Right touch pads.',
+          'Move: Tap smoothly and consistently all the way to the finish chime.'
         ]
       },
       {
@@ -1304,10 +1315,10 @@ App.FINISHER_EXERCISES = {
         name: 'In-Bed Reflex Taps',
         sets: [2, 3, 3], sec: [25, 30, 40], estRepSec: 25,
         tool: 'tapLab', diagram: 'taps',
-        cue: 'Tap evenly on pillow or screen pads with relaxed wrists.',
+        cue: 'Prop forearms on a pillow and tap evenly on the screen pads with relaxed wrists.',
         steps: [
-          'Focus on crisp, smooth cadence without tension.',
-          'Shake hands out gently afterward.'
+          'Start: Rest forearms comfortably on a pillow so your shoulders stay dropped.',
+          'Move: Hold a crisp, steady tapping pace until the chime, then shake hands loose.'
         ]
       }
     ]
@@ -1319,39 +1330,35 @@ App.FINISHER_EXERCISES = {
     variants: [
       {
         mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
-        name: '3-Min Core Burn (Plank + Dead Bug)',
-        sets: [2, 2, 3], sec: [40, 50, 60], estRepSec: 40,
-        tool: 'timer', diagram: 'plank',
-        subPhases: [
-          { ratio: 0.5, label: '🧱 Forearm Plank Hold', tone: 'work' },
-          { ratio: 0.5, label: '🎯 Slow Dead Bugs', tone: 'alt' }
-        ],
-        cue: 'On your yoga mat: hold a clean forearm plank until 50%, then flip onto your back for slow dead bugs.',
+        name: '3-Min Forearm Plank Hold',
+        sets: [2, 2, 3], sec: [30, 40, 50], estRepSec: 30,
+        tool: 'hold', diagram: 'plank',
+        cue: 'Hold a steady forearm plank on your yoga mat (knees down is great for Level 1!) with calm, even breathing.',
         steps: [
-          'Locks in core stability in under 4 minutes.',
-          'Keep lower back flat and breathing steady.'
+          'Start: Place both forearms flat on your yoga mat with elbows under your shoulders, resting on your knees or toes.',
+          'Move: Gently tighten your tummy so your body stays in a straight line and breathe smoothly.'
         ]
       },
       {
-        mode: 'full', requires: [], gearTag: 'Step Box / Couch',
-        name: '3-Min Incline Plank Hold',
+        mode: 'full', requires: [], gearTag: 'Couch / Step Box',
+        name: '3-Min Incline Forearm Plank',
         sets: [2, 2, 3], sec: [30, 40, 50], estRepSec: 30,
         tool: 'hold', diagram: 'plank',
-        cue: 'Forearms on your aerobic step or couch; hold clean core tension with steady nasal breathing.',
+        cue: 'Lean forearms on a sturdy couch or your step box and hold a straight, steady line while breathing calmly.',
         steps: [
-          'Ribs tucked, glutes squeezed.',
-          'Tap Save Hold PR if you beat your longest clean hold!'
+          'Start: Place both forearms on your couch or step box and walk feet back into a straight angled line.',
+          'Move: Keep your tummy gently tight and shoulders relaxed down until the timer ends.'
         ]
       },
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
-        name: 'In-Bed Dead Bugs & Hollow Hold',
+        name: 'In-Bed Opposite Arm & Leg Reach',
         sets: [2, 2, 3], sec: [35, 45, 55], estRepSec: 35,
         tool: 'timer', diagram: 'core',
-        cue: 'Slow dead bugs until 50% ping, then hold a gentle hollow-body brace.',
+        cue: 'Lie on your back with knees bent up and arms pointing to the ceiling; slowly reach one arm back and straighten the opposite leg, then switch.',
         steps: [
-          'Keep lower back comfortably pressed into the mattress.',
-          'Breathe smoothly throughout.'
+          'Start: Lie flat on your back in bed with knees lifted and bent over your hips and arms pointing straight up.',
+          'Move: Slowly lower your right arm overhead while extending your left leg partway out, return to center, and switch sides.'
         ]
       }
     ]
@@ -1363,35 +1370,35 @@ App.FINISHER_EXERCISES = {
     variants: [
       {
         mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
-        name: '4-Min Mini-Cycle Easy Flush',
+        name: '4-Min Easy Mini-Cycle Spin',
         sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
         tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-        cue: 'Set your Node mini-cycle to light tension in front of a chair (or on a table for arms) for a smooth 4-minute spin.',
+        cue: 'Set your mini pedal bike to light tension in front of a chair for a smooth, relaxing 4-minute spin.',
         steps: [
-          'Keep cadence smooth and relaxed while breathing easily.',
-          'Great low-effort boost while watching YouTube!'
+          'Start: Sit comfortably in front of your mini pedal bike set to light tension.',
+          'Move: Pedal smoothly while breathing easily — great quick boost while watching a video!'
         ]
       },
       {
         mode: 'full', requires: [], gearTag: 'Bodyweight',
-        name: '4-Min Easy Recovery Walk',
+        name: '4-Min Easy Indoor Walk',
         sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
         tool: 'timer', breathCue: true, diagram: 'treadmill',
-        cue: 'Easy walking pace paired with calm 4–6 breathing to wake up circulation.',
+        cue: 'Walk casually around the room paired with slow 4-second inhales and 6-second exhales.',
         steps: [
-          'Shake out arms and shoulders as you walk.',
-          'Simple 4-minute habit to keep your streak alive.'
+          'Start: Stand up and walk comfortably around your room.',
+          'Move: Shake out your arms and shoulders as you walk to wake up circulation.'
         ]
       },
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
-        name: 'In-Bed Gentle Bicycle & Breath Reset',
+        name: 'In-Bed Gentle Air Bicycle',
         sets: [1, 1, 1], sec: [150, 180, 240], estRepSec: 150,
         tool: 'timer', breathCue: true, diagram: 'core',
-        cue: 'Gentle slow air-pedaling paired with 4–6 calm breathing.',
+        cue: 'Lie on your back and pedal your legs slowly through the air with calm breathing.',
         steps: [
-          'Low effort—pure blood flow and relaxation.',
-          'Drop legs and relax for the final minute.'
+          'Start: Lie comfortably on your back in bed and lift both feet slightly off the mattress.',
+          'Move: Pedal gently in slow circles for light blood flow, and rest your legs down whenever you need.'
         ]
       }
     ]
@@ -1402,36 +1409,36 @@ App.FINISHER_EXERCISES = {
     isStrength: false,
     variants: [
       {
-        mode: 'full', requires: ['stepBands'], gearTag: 'Step Band (Unclipped)',
-        name: '3-Min Posture Band & Wrist Reset',
+        mode: 'full', requires: ['stepBands'], gearTag: '1 Unclipped Band',
+        name: '3-Min Gentle Band Chest Opener',
         sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', breathCue: true, diagram: 'bands',
-        cue: 'Unclip one band from your step box for light chest-height pull-aparts until 50%, then gentle wrist stretches.',
+        cue: 'Unclip 1 loose band from your step box, hold it out in front of your chest, and slowly pull your hands apart sideways to open tight shoulders.',
         steps: [
-          'Undoes desk/screen posture and keeps wrists feeling fresh.',
-          'Keep tension light and shoulders down.'
+          'Start: Unclip one loose band from your step box and hold it straight out at chest height with both hands.',
+          'Move: Slowly pull your hands apart sideways until the band lightly touches your chest, pause 1 second, then return slowly.'
         ]
       },
       {
-        mode: 'full', requires: [], gearTag: 'Bodyweight',
-        name: '3-Min Doorway Stretch & Wrist Glides',
+        mode: 'full', requires: [], gearTag: 'Doorway',
+        name: '3-Min Doorway Chest Stretch',
         sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
-        tool: 'timer', breathCue: true, diagram: 'taps',
-        cue: 'Open chest gently against a doorway until 50%, then flow through slow wrist tendon glides.',
+        tool: 'timer', breathCue: true, diagram: 'core',
+        cue: 'Stand in an open doorway with forearms on both sides of the frame and lean gently forward to open your chest and shoulders.',
         steps: [
-          'Pair with calm 4s inhale / 6s exhale.',
-          'Leaves shoulders and forearms completely loose.'
+          'Start: Stand inside an open doorway and place your forearms flat against both sides of the doorframe at shoulder height.',
+          'Move: Take one small step forward until you feel a light, comfortable stretch across your chest, and hold while taking slow 4-second inhales and 6-second exhales.'
         ]
       },
       {
         mode: 'bed', requires: [], gearTag: 'In-Bed',
-        name: 'In-Bed Wrist Circles & 4–6 Breath',
+        name: 'In-Bed Wrist & Shoulder Loosener',
         sets: [2, 2, 2], sec: [60, 75, 90], estRepSec: 60,
         tool: 'timer', breathCue: true, diagram: 'taps',
-        cue: 'Slow wrist circles, finger spreads, and shoulder drops with 4–6 breathing.',
+        cue: 'Slow wrist circles, wide finger spreads, and gentle shoulder rolls paired with calm breathing.',
         steps: [
-          'Soothing wind-down for hands and neck.',
-          'Exhale all residual tension.'
+          'Start: Sit or lie back comfortably with elbows propped on pillows.',
+          'Move: Roll your wrists slowly, open your fingers wide like stars, and let your shoulders drop away from your ears on every exhale.'
         ]
       }
     ]
