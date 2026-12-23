@@ -98,7 +98,7 @@ App.shareBackupToDrive = async function () {
         App.markBackedUpNow();
         App.setSyncFeedback('Backup shared to your device / Drive ✓');
         if (App.showToast) App.showToast('Backup saved ✓');
-        App.playPing();
+        if (App.hapticTap) App.hapticTap(true);
         return;
       }
     }
@@ -114,7 +114,7 @@ App.shareBackupToDrive = async function () {
         App.markBackedUpNow();
         App.setSyncFeedback('Backup JSON copied to clipboard (or use GitHub Gist auto-backup below) ✓');
         if (App.showToast) App.showToast('Backup JSON copied to clipboard ✓');
-        App.playPing();
+        if (App.hapticTap) App.hapticTap(true);
         return;
       }
     } catch (e) {}
@@ -159,7 +159,7 @@ App.importBackupJSON = function (e) {
       App.renderAll();
       if (App.syncNativeReminders) App.syncNativeReminders(false);
       App.renderLastBackupLabel();
-      App.playChime();
+      if (App.hapticTap) App.hapticTap(true);
       App.setSyncFeedback('Backup restored successfully!');
       if (App.showToast) App.showToast('Backup restored ✓');
     } catch (err) {
@@ -278,7 +278,7 @@ App.saveAndConnectGist = async function () {
       App.markBackedUpNow();
       App.updateSyncBadge();
       App.setSyncFeedback(`Connected! Private Gist created (${created.id}). Save this ID & token if you ever switch phones.`);
-      App.playChime();
+      if (App.hapticTap) App.hapticTap(true);
       return;
     } catch (e) {
       App.setSyncFeedback(`Gist setup failed: ${e.message}`, true);
@@ -331,7 +331,7 @@ App.saveAndConnectGist = async function () {
         App.renderAll();
         if (App.syncNativeReminders) App.syncNativeReminders(false);
         App.renderLastBackupLabel();
-        App.playChime();
+        if (App.hapticTap) App.hapticTap(true);
         App.setSyncFeedback(`Connected & restored your backup from Gist (${new Date().toLocaleTimeString()})!`);
         return;
       }

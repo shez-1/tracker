@@ -65,6 +65,11 @@ App.vibrate = function (pattern = 180) {
   } catch (e) {}
 };
 
+// Subtle Pixel-style haptic tap for UI buttons (silent out loud; respects phone vibration settings)
+App.hapticTap = function (strong = false) {
+  App.vibrate(strong ? [18, 45, 28] : 18);
+};
+
 // Call synchronously inside user tap handlers (Start / Play) to unlock iOS Safari & Android Chrome audio + speech
 App.unlockMobileAudio = function () {
   try {

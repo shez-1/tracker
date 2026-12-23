@@ -623,7 +623,7 @@ App.saveGuidedCardio = function () {
   App.renderAll();
   const btn = document.getElementById('guidedCardioSaveBtn');
   if (btn) { btn.textContent = 'Saved ✓'; btn.disabled = true; }
-  App.playPing();
+  if (App.hapticTap) App.hapticTap();
 };
 
 App.captureGlidePointer = function (e) {

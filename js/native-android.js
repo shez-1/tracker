@@ -5,7 +5,7 @@ window.App = window.App || {};
 
 App.NATIVE_ALERT_CHANNEL = 'fitness_timer_alerts';
 App.NATIVE_WORKOUT_CHANNEL = 'fitness_workout_reminders';
-App.NATIVE_WATER_CHANNEL = 'fitness_water_reminders';
+App.NATIVE_WATER_CHANNEL = 'fitness_water_reminders_v2';
 App.NATIVE_ALERT_IDS = [101, 102, 103];
 App.WORKOUT_REMINDER_IDS = Array.from({ length: 20 }, (_, i) => 200 + i);
 App.WORKOUT_SNOOZE_ID = 220;
@@ -130,8 +130,8 @@ App.initNativeAndroid = async function () {
       await LN.createChannel({
         id: App.NATIVE_WATER_CHANNEL,
         name: 'Water Reminders',
-        description: 'Gentle hydration reminders during your active hours',
-        importance: 3,
+        description: 'Heads-up hydration reminders during your active hours',
+        importance: 4,
         visibility: 1,
         vibration: true
       });
@@ -340,7 +340,7 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
 
         slots.forEach((slot, sIdx) => {
           const fireAt = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), slot.hour, slot.minute, 0);
-          if (fireAt.getTime() <= now + 30000) return;
+          if (fireAt.getTime() <= now + 5000) return;
           batch.push({
             id: 200 + offset * 2 + sIdx,
             title: sIdx === 0 ? 'Time to Move 💪' : 'Quick Evening Check-In 💪',
@@ -367,7 +367,7 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
         const { startMins, endMins } = getActiveWindowForDay(dayName);
         for (let m = startMins; m <= endMins && wIdx < 40; m += stepMins) {
           const fireAt = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), Math.floor(m / 60), m % 60, 0);
-          if (fireAt.getTime() <= now + 60000) continue;
+          if (fireAt.getTime() <= now + 5000) continue;
           const bodyTxt = offset === 0
             ? (todayMl > 0 ? `${todayMl} / ${goalMl} ml so far — grab ${cupMl} ml!` : `0 / ${goalMl} ml so far — start with ${cupMl} ml!`)
             : `Take ~10 sips (${cupMl} ml) toward your ${goalMl} ml goal!`;

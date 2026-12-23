@@ -31,15 +31,29 @@ App.closeModal = function (id) {
   if (el) {
     el.classList.add('hidden');
     el.classList.remove('flex');
+    el.style.paddingBottom = '';
+    if (el.firstElementChild) {
+      el.firstElementChild.style.maxHeight = '';
+      el.firstElementChild.style.overflowY = '';
+    }
     App.syncBodyScrollLock();
   }
 };
 
+// Track where a press started so tapping/dragging an input or shifting a modal for the keyboard can never trigger backdrop-close
+App._backdropPointerDownId = '';
+App._lastInputFocusMs = 0;
+document.addEventListener('pointerdown', e => {
+  App._backdropPointerDownId = (e.target && e.target.id && App.ALL_MODALS.includes(e.target.id)) ? e.target.id : '';
+}, true);
+
 App.handleBackdropClose = function (e, id, customCloseFn = null) {
-  if (e.target && e.target.id === id) {
-    if (typeof customCloseFn === 'function') customCloseFn();
-    else App.closeModal(id);
-  }
+  if (!e || !e.target || e.target.id !== id) return;
+  if (App._backdropPointerDownId !== id) return;
+  if (Date.now() - (App._lastInputFocusMs || 0) < 450) return;
+  App._backdropPointerDownId = '';
+  if (typeof customCloseFn === 'function') customCloseFn();
+  else App.closeModal(id);
 };
 
 // Dropdown Menu (Header '⋯')
@@ -203,7 +217,7 @@ App.cycleBonusExercise = function () {
   const len = (App.BONUS_EXERCISES && App.BONUS_EXERCISES.length) || 3;
   App.state.bonusSwaps[day] = ((App.state.bonusSwaps[day] || 0) + 1) % len;
   App.saveState();
-  App.playPing();
+  if (App.hapticTap) App.hapticTap();
   App.renderExercises();
 };
 
@@ -218,7 +232,7 @@ App.submitQuickAccessCode = function () {
   if (App.unlockPrivateModule(val)) {
     if (inp) inp.value = '';
     App.closeModal('passcodePromptModal');
-    App.playPing();
+    if (App.hapticTap) App.hapticTap();
     App.renderAll();
     App.showToast('Optional Bonus unlocked for this session ✓');
   } else if (err) {
@@ -387,7 +401,7 @@ App.acceptLevelUpNudge = function () {
     App.state.dismissedLevelNudge = 0;
     App.saveState();
     App.renderAll();
-    App.playChime();
+    if (App.hapticTap) App.hapticTap(true);
     App.showToast(`Leveled up to Lv.${App.state.level}! 🎉`);
   }
 };
@@ -426,7 +440,7 @@ App.logDayRpe = function (rpe) {
   }
   App.state.sessionLogs = App.state.sessionLogs.slice(0, 1000);
   App.saveState();
-  App.playPing();
+  if (App.hapticTap) App.hapticTap();
   const labels = { easy: '😌 Easy', right: '👍 Just Right', tough: '🔥 Tough' };
   App.renderNotesRpeState();
   App.renderBanners();
@@ -610,7 +624,7 @@ App.saveQuickScore = function () {
   App.saveState();
   App.closeModal('quickScoreModal');
   App.renderAll();
-  App.playPing();
+  if (App.hapticTap) App.hapticTap();
   App.showToast(`Saved: ${summary} ✓`);
 };
 
@@ -649,11 +663,11 @@ App.addWaterCup = function (fromNotification = false) {
   App.saveState();
   App.renderWaterCard();
   if (prev < goalMl && next >= goalMl) {
-    App.playChime();
+    if (App.hapticTap) App.hapticTap(true);
     App.showToast(`Daily water goal hit! (${next} ml) 💧🎉`);
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else {
-    App.playPing();
+    if (App.hapticTap) App.hapticTap();
     if (fromNotification) App.showToast(`Logged +${cupMl}ml (${next}/${goalMl} ml) 💧`);
   }
 };
@@ -846,7 +860,7 @@ App.setReminderScheduleMode = async function (mode) {
   App.renderReminderModeButtons();
   App.renderControls();
   if (App.syncNativeReminders) await App.syncNativeReminders(false);
-  App.playPing();
+  if (App.hapticTap) App.hapticTap();
   const ws = App.state.reminders.workStartTime || '10:00';
   const hs = App.state.reminders.holidayStartTime || '13:00';
   App.showToast(mode === 'holiday' ? `🌴 Holiday Mode: reminders start at ${hs}` : `💼 Work Mode: ${ws} Mon–Fri, ${hs} Sat–Sun`);
@@ -898,7 +912,7 @@ App.saveReminderSettings = async function (requestPerm = false, silent = false) 
   App.renderControls();
   if (App.syncNativeReminders) await App.syncNativeReminders(!!requestPerm);
   if (!silent) {
-    App.playPing();
+    if (App.hapticTap) App.hapticTap();
     const fb = document.getElementById('remSaveFeedback');
     if (fb) {
       fb.textContent = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Saved ✓' : 'Saved ✓ (alerts run in Android app)';
@@ -932,7 +946,7 @@ App.saveTreadmillCalibration = function (silent = false) {
   if (!silent) App.renderGearModalContents();
   App.renderAll();
   if (!silent) {
-    App.playPing();
+    if (App.hapticTap) App.hapticTap();
     const status = document.getElementById('tmSaveFeedback');
     if (status) {
       status.textContent = 'Saved ✓';
@@ -948,7 +962,7 @@ App.submitAccessCode = function () {
   const val = input ? input.value : '';
   if (App.unlockPrivateModule(val)) {
     if (input) input.value = '';
-    App.playPing();
+    if (App.hapticTap) App.hapticTap();
     App.renderGearModalContents();
     App.renderAll();
     if (fb) { fb.textContent = 'Access unlocked for this session.'; fb.className = 'text-[11px] font-medium text-sage-500'; }
@@ -978,7 +992,7 @@ App.submitNewPasscode = function () {
   const val = input ? input.value : '';
   if (App.updatePasscode(val)) {
     if (input) input.value = '';
-    App.playPing();
+    if (App.hapticTap) App.hapticTap();
     if (fb) { fb.textContent = 'Passcode updated ✓'; fb.className = 'text-[11px] font-medium text-sage-500'; }
   } else {
     if (fb) { fb.textContent = 'Use at least 3 characters.'; fb.className = 'text-[11px] font-medium text-rose-500'; }
@@ -1532,7 +1546,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.16'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.17'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1622,6 +1636,7 @@ App.initKeyboardScrollHelper = function () {
   if (App._kbHelperBound) return;
   App._kbHelperBound = true;
   let clearSpacerTimer = null;
+  let liftTimer = null;
   let activeModalBackdrop = null;
   let activeModalCard = null;
 
@@ -1637,6 +1652,7 @@ App.initKeyboardScrollHelper = function () {
   };
 
   const clearLift = () => {
+    clearTimeout(liftTimer);
     document.body.style.paddingBottom = '';
     if (activeModalBackdrop) {
       activeModalBackdrop.style.paddingBottom = '';
@@ -1649,41 +1665,56 @@ App.initKeyboardScrollHelper = function () {
     }
   };
 
-  const applySpacerAndScroll = el => {
+  const applySpacerAndScroll = (el, immediate = false) => {
     if (!isTextField(el)) return;
     clearTimeout(clearSpacerTimer);
+    clearTimeout(liftTimer);
     const vv = window.visualViewport;
     const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
     const isMobile = (App.isNativeAndroid && App.isNativeAndroid()) || window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const modalBackdrop = el.closest('.fixed');
 
-    if (isMobile || kbHeight > 80) {
-      const padPx = kbHeight > 80 ? Math.round(kbHeight + 24) : 340;
-      if (modalBackdrop) {
-        if (activeModalBackdrop && activeModalBackdrop !== modalBackdrop) clearLift();
-        activeModalBackdrop = modalBackdrop;
-        activeModalCard = modalBackdrop.firstElementChild || null;
-        modalBackdrop.style.paddingBottom = `${padPx}px`;
-        if (activeModalCard) {
-          activeModalCard.style.maxHeight = '100%';
-          activeModalCard.style.overflowY = 'auto';
+    const doLift = () => {
+      if (document.activeElement !== el) return;
+      if (isMobile || kbHeight > 80) {
+        const padPx = kbHeight > 80 ? Math.round(kbHeight + 24) : 340;
+        if (modalBackdrop) {
+          if (activeModalBackdrop && activeModalBackdrop !== modalBackdrop) clearLift();
+          activeModalBackdrop = modalBackdrop;
+          activeModalCard = modalBackdrop.firstElementChild || null;
+          modalBackdrop.style.paddingBottom = `${padPx}px`;
+          if (activeModalCard) {
+            activeModalCard.style.maxHeight = '100%';
+            activeModalCard.style.overflowY = 'auto';
+          }
+        } else {
+          if (activeModalBackdrop) clearLift();
+          document.body.style.paddingBottom = `${padPx}px`;
         }
-      } else {
-        if (activeModalBackdrop) clearLift();
-        document.body.style.paddingBottom = `${padPx}px`;
       }
+      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    };
+
+    // Defer initial modal lift slightly so the triggering tap's click finishes before the modal shifts upward
+    if (modalBackdrop && !immediate) {
+      liftTimer = setTimeout(doLift, 60);
+    } else {
+      doLift();
     }
 
     const scrollIt = () => {
+      if (document.activeElement !== el) return;
       try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
     };
-    scrollIt();
-    setTimeout(scrollIt, 180);
-    setTimeout(scrollIt, 380);
+    setTimeout(scrollIt, 200);
+    setTimeout(scrollIt, 400);
   };
 
   document.addEventListener('focusin', e => {
-    if (isTextField(e.target)) applySpacerAndScroll(e.target);
+    if (isTextField(e.target)) {
+      App._lastInputFocusMs = Date.now();
+      applySpacerAndScroll(e.target, false);
+    }
   });
   document.addEventListener('focusout', () => {
     clearTimeout(clearSpacerTimer);
@@ -1694,7 +1725,7 @@ App.initKeyboardScrollHelper = function () {
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
       if (isTextField(document.activeElement)) {
-        applySpacerAndScroll(document.activeElement);
+        applySpacerAndScroll(document.activeElement, true);
       } else if (window.innerHeight - window.visualViewport.height < 120) {
         clearLift();
       }

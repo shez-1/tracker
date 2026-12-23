@@ -1011,7 +1011,7 @@ App.saveEditHistoryEntry = function () {
   App.renderPersonalBestsStrip();
   App.renderProgressCharts();
   App.renderAllHistoryList();
-  App.playPing();
+  if (App.hapticTap) App.hapticTap(true);
   App.showToast('Entry updated ✓');
 };
 
@@ -1338,6 +1338,6 @@ App.saveAddPastEntry = function () {
   App.renderPersonalBestsStrip();
   App.renderProgressCharts();
   App.renderAllHistoryList();
-  App.playPing();
+  if (App.hapticTap) App.hapticTap(true);
   App.showToast('Past entry saved ✓');
 };
