@@ -332,21 +332,27 @@ App.renderProgressCharts = function () {
 
   const focusMixEl = document.getElementById('progressFocusMix');
   if (focusMixEl) {
-    const focusCounts = {};
+    const focusDays = {};
+    const focusSets = {};
     visibleSets.forEach(s => {
       const f = s.focus || 'other';
-      focusCounts[f] = (focusCounts[f] || 0) + 1;
+      const d = s.date || s.day || 'unknown';
+      if (!focusDays[f]) focusDays[f] = new Set();
+      focusDays[f].add(d);
+      focusSets[f] = (focusSets[f] || 0) + 1;
     });
-    const totalF = Object.values(focusCounts).reduce((a, b) => a + b, 0);
-    const ordered = Object.entries(focusCounts).sort((a, b) => b[1] - a[1]);
+    const ordered = Object.entries(focusDays)
+      .map(([fid, dSet]) => ({ fid, days: dSet.size, sets: focusSets[fid] || 0 }))
+      .sort((a, b) => (b.days - a.days) || (b.sets - a.sets));
+    const totalF = ordered.reduce((sum, x) => sum + x.days, 0);
     focusMixEl.innerHTML = totalF
-      ? ordered.map(([fid, cnt]) => {
+      ? ordered.map(({ fid, days }) => {
           const fc = App.FOCUSES[fid] || { icon: '⚡', short: fid };
-          const pct = Math.round((cnt / totalF) * 100);
+          const pct = Math.round((days / totalF) * 100);
           return `<div class="space-y-0.5 text-[11px]">
             <div class="flex justify-between">
               <span class="font-medium text-stone-700 dark:text-stone-200">${fc.icon} ${App.escapeHtml(fc.short)}</span>
-              <span class="text-stone-500 dark:text-stone-400 tabular-nums">${pct}% (${cnt} sets)</span>
+              <span class="text-stone-500 dark:text-stone-400 tabular-nums">${pct}% (${days} ${days === 1 ? 'day' : 'days'})</span>
             </div>
             <div class="w-full h-1.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
               <div class="h-full bg-sage-500 rounded-full" style="width:${pct}%"></div>
@@ -361,15 +367,22 @@ App.renderProgressCharts = function () {
     const byName = {};
     visibleSets.forEach(s => {
       const key = s.name || s.exId || 'Move';
-      if (!byName[key]) byName[key] = { name: key, gear: s.gear || '', count: 0 };
-      byName[key].count++;
+      const d = s.date || s.day || 'unknown';
+      if (!byName[key]) byName[key] = { name: key, gear: s.gear || '', days: new Set(), sets: 0 };
+      byName[key].days.add(d);
+      byName[key].sets++;
     });
-    const top5 = Object.values(byName).sort((a, b) => b.count - a.count).slice(0, 5);
+    const top5 = Object.values(byName)
+      .sort((a, b) => (b.days.size - a.days.size) || (b.sets - a.sets))
+      .slice(0, 5);
     topActEl.innerHTML = top5.length
-      ? top5.map((item, idx) => `<div class="flex items-center justify-between gap-2 text-[11px] py-1 border-b last:border-b-0 border-stone-200/60 dark:border-stone-800/60">
-          <span class="truncate font-medium text-stone-800 dark:text-stone-200"><span class="text-stone-400 mr-1">${idx + 1}.</span>${App.escapeHtml(item.name)}${item.gear ? ` <span class="text-[10px] text-stone-400">(${App.escapeHtml(item.gear)})</span>` : ''}</span>
-          <span class="font-bold text-sage-500 tabular-nums shrink-0">${item.count} ${item.count === 1 ? 'set' : 'sets'}</span>
-        </div>`).join('')
+      ? top5.map((item, idx) => {
+          const dCnt = item.days.size;
+          return `<div class="flex items-center justify-between gap-2 text-[11px] py-1 border-b last:border-b-0 border-stone-200/60 dark:border-stone-800/60">
+            <span class="truncate font-medium text-stone-800 dark:text-stone-200"><span class="text-stone-400 mr-1">${idx + 1}.</span>${App.escapeHtml(item.name)}${item.gear ? ` <span class="text-[10px] text-stone-400">(${App.escapeHtml(item.gear)})</span>` : ''}</span>
+            <span class="font-bold text-sage-500 tabular-nums shrink-0">${dCnt} ${dCnt === 1 ? 'day' : 'days'}</span>
+          </div>`;
+        }).join('')
       : '<div class="text-[11px] text-stone-400">Your most-done moves will appear here as you log sets.</div>';
   }
 };

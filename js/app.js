@@ -256,6 +256,10 @@ App.openSwapModal = function (exId) {
     bedBtn.classList.toggle('hidden', bedIdxs.length === 0);
     bedBtn.textContent = curV.mode === 'bed' ? '🏠 Normal Version' : '🛏️ In-Bed Version';
   }
+  const resetBtn = document.getElementById('swapResetDefaultBtn');
+  if (resetBtn) {
+    resetBtn.classList.toggle('hidden', curIdx === 0 || curV.mode === 'bed');
+  }
 
   App.openModal('swapModal');
 };
@@ -313,6 +317,11 @@ App.toggleSwapInBed = function () {
     const bedIdx = compat.findIndex(v => v.mode === 'bed');
     if (bedIdx !== -1) App.applySwapVariantIdx(exId, bedIdx);
   }
+};
+
+App.resetSwapToDefault = function () {
+  if (!App._swapTargetExId) return;
+  App.applySwapVariantIdx(App._swapTargetExId, 0);
 };
 
 // Auto-Progression Nudge actions
@@ -1386,26 +1395,9 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Escape') App.closeTopOpenOverlay();
 });
 
-// PWA Manifest, Icon & Offline Service Worker
+// PWA Offline Service Worker (manifest.json + PNG icons are linked statically in index.html for crisp taskbar/home icons)
 App.initPWA = function () {
   try {
-    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#131514"/><path d="M276 88L128 288h116l-28 136 168-200H268z" fill="#6f8e76"/></svg>`;
-    const iconUrl = 'data:image/svg+xml;base64,' + btoa(iconSvg);
-    const appleIcon = document.getElementById('dynamicAppleIcon');
-    if (appleIcon) appleIcon.href = iconUrl;
-    const startUrl = location.protocol.startsWith('http') ? new URL('./', location.href).href : location.href;
-    const manifest = {
-      name: 'Home Fitness & Stamina Tracker',
-      short_name: 'Fitness',
-      start_url: startUrl,
-      display: 'standalone',
-      background_color: '#131514',
-      theme_color: '#131514',
-      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
-    };
-    const manifestLink = document.getElementById('dynamicManifestLink');
-    if (manifestLink) manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-
     const isRemoteOrWeb = !App.isNativeAndroid || !App.isNativeAndroid() || location.hostname !== 'localhost';
     if (isRemoteOrWeb && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1415,7 +1407,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.9'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.10'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
