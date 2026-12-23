@@ -1111,14 +1111,14 @@ App.BONUS_EXERCISES = [
     handUnit: true,
     variants: [
       {
-        mode: 'bed', requires: [], gearTag: 'In-Bed · Tap Lab',
+        mode: 'bed', requires: [], gearTag: 'In-Bed · Tap Pad',
         name: 'Reflex Tap Intervals',
         sets: [4, 4, 6], sec: [20, 30, 40],
         tool: 'tapLab', diagram: 'taps',
-        cue: 'Rest your forearms comfortably on a pillow and tap evenly on the Left & Right screen pads at a smooth, steady pace.',
+        cue: 'Rest your forearm comfortably on a pillow and tap steadily on the highlighted hand pad — alternating Left Hand and Right Hand each set.',
         steps: [
-          'Start: Prop your forearms comfortably on a pillow so your shoulders stay relaxed, with fingers resting lightly over the Left and Right touch pads.',
-          'Move: Tap smoothly and steadily through the whole timer without tensing your wrists, holding the same pace all the way to the chime.'
+          'Start: Prop your forearm comfortably on a pillow so your shoulder stays relaxed, with fingers resting lightly over the highlighted Left or Right touch pad.',
+          'Move: Tap smoothly and evenly with that hand until the chime, then switch to the other hand on the next set.'
         ]
       }
     ]
@@ -1414,7 +1414,13 @@ App.resolveVariant = function (ex, day = null) {
 
   let chosen = null;
   let manualSwapped = false;
-  if (typeof rawSwap === 'string' && rawSwap.startsWith('bed:')) {
+  if (rawSwap === 'bed:self') {
+    const ownBed = variants.find(v => v.mode === 'bed');
+    if (ownBed) {
+      chosen = ownBed;
+      manualSwapped = true;
+    }
+  } else if (typeof rawSwap === 'string' && rawSwap.startsWith('bed:')) {
     const srcId = rawSwap.slice(4);
     const srcEx = App.findExerciseForDay ? App.findExerciseForDay(targetDay, srcId) : null;
     const srcBed = srcEx && (srcEx.variants || []).find(v => v.mode === 'bed');

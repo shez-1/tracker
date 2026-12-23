@@ -284,8 +284,9 @@ App.renderGuidedCompleteUI = function () {
   document.getElementById('guidedExTitle').textContent = App.guided.singleExName
     ? `${App.guided.singleExName} Done! 🎉`
     : 'All Sets Completed! 🎉';
+  const isToday = App.guided.day === App.getTodayDayName();
   document.getElementById('guidedExCue').textContent = (App.guided.singleExName && remMoves > 0)
-    ? `Nice work! ${remMoves} more move${remMoves === 1 ? '' : 's'} left today whenever you're ready.`
+    ? `Nice work! ${remMoves} more move${remMoves === 1 ? '' : 's'} left${isToday ? ' today' : ''} whenever you're ready.`
     : 'Awesome consistency — grab some water and enjoy the rest of your day.';
   document.getElementById('guidedTimerDisplay').textContent = 'DONE';
   ['guidedRepCounter', 'guidedSubPhaseBanner', 'guidedTapEmbed', 'guidedPacerEmbed', 'guidedNextPreview'].forEach(id => {
@@ -502,7 +503,8 @@ App.resumeGuidedTimers = function () {
       if (App.guided.phase === 'WORK') {
         let benchDirty = false;
         if (step.tool === 'tapLab' && App.guided.tapCount > 0) {
-          const stats = App.recordTapBenchmark('Both Hands', step.sec, App.guided.tapCount, App.guided.tapSplits);
+          const targetIso = App.getIsoDateForDay(step.day || App.state.activeDay);
+          const stats = App.recordTapBenchmark(step.handLead || 'Both Hands', step.sec, App.guided.tapCount, App.guided.tapSplits, targetIso);
           if (step.exId) App.recordLastPerformance(step.exId, `${App.guided.tapCount} taps (${stats.tps}/s)`);
           benchDirty = true;
         }
@@ -592,6 +594,7 @@ App.saveGuidedCardio = function () {
     date: new Date(y, (m || 1) - 1, d || 1).toLocaleDateString(),
     isoDate: targetIso,
     time: targetIso === App.getIsoDate() ? App.getTimeHHMM() : '',
+    exId: step.exId || step.boostId || '',
     type: step.cardioType || 'treadmill',
     min: Math.max(1, Math.round((step.sec * (step.totalSets || 1)) / 60))
   };
@@ -623,28 +626,19 @@ App.saveGuidedCardio = function () {
   App.playPing();
 };
 
-App.captureGlidePointer = function (e, target) {
+App.captureGlidePointer = function (e) {
   e.preventDefault();
   try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
-  if (target === 'guided') {
-    App.guidedGlide.activePointerId = e.pointerId;
-    App.guidedGlide.lastX = null;
-    App.guidedGlide.dir = 0;
-    App.handleGuidedGlide(e);
-  } else {
-    App.glideState.activePointerId = e.pointerId;
-    App.glideState.lastX = null;
-    App.glideState.dir = 0;
-    App.handleGlidePointer(e);
-  }
+  App.guidedGlide.activePointerId = e.pointerId;
+  App.guidedGlide.lastX = null;
+  App.guidedGlide.dir = 0;
+  App.handleGuidedGlide(e);
 };
 
-App.releaseGlidePointer = function (e, target) {
+App.releaseGlidePointer = function (e) {
   try { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) {}
-  if (target === 'guided' && App.guidedGlide.activePointerId === e.pointerId) {
+  if (App.guidedGlide.activePointerId === e.pointerId) {
     App.guidedGlide.activePointerId = null; App.guidedGlide.lastX = null; App.guidedGlide.dir = 0;
-  } else if (target === 'perf' && App.glideState.activePointerId === e.pointerId) {
-    App.glideState.activePointerId = null; App.glideState.lastX = null; App.glideState.dir = 0;
   }
 };
 
@@ -813,6 +807,16 @@ App.renderGuidedUI = function () {
   if (priv && showInteractive && step.tool === 'tapLab') {
     document.getElementById('guidedTapCount').textContent = App.guided.tapCount;
     document.getElementById('guidedTapTps').textContent = App.guided.tapCount ? (App.guided.tapCount / Math.max(1, App.guided.elapsed)).toFixed(1) : '0.0';
+    const isLeftActive = step.handLead === 'Left Hand';
+    const isRightActive = step.handLead === 'Right Hand';
+    const leftPad = document.getElementById('guidedPadLeft');
+    const rightPad = document.getElementById('guidedPadRight');
+    const baseCls = 'tap-pad py-7 rounded-xl border-2 text-sm font-bold uppercase tracking-wide active:scale-95 transition-transform';
+    const activePadCls = 'bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-200 shadow-sm';
+    const restPadCls = 'bg-white dark:bg-stone-950 border-stone-200 dark:border-stone-800 text-stone-400 opacity-50';
+    const neutralPadCls = 'bg-white dark:bg-stone-950 border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100';
+    if (leftPad) leftPad.className = `${baseCls} ${isLeftActive ? activePadCls : isRightActive ? restPadCls : neutralPadCls}`;
+    if (rightPad) rightPad.className = `${baseCls} ${isRightActive ? activePadCls : isLeftActive ? restPadCls : neutralPadCls}`;
   }
   if (App.guided.phase === 'WORK' && step.tool === 'pacer') {
     document.getElementById('guidedPacerText').textContent = `Pacer: ${App.guided.bpm} BPM${step.pacerRamp ? ' (+10 / 10s)' : ''}`;
@@ -888,9 +892,4 @@ window.addEventListener('blur', () => {
   App.guidedGlide.activePointerId = null;
   App.guidedGlide.lastX = null;
   App.guidedGlide.dir = 0;
-  if (App.glideState) {
-    App.glideState.activePointerId = null;
-    App.glideState.lastX = null;
-    App.glideState.dir = 0;
-  }
 });

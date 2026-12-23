@@ -226,6 +226,8 @@ App.saveAndConnectGist = async function () {
   // Case 1: No Gist ID provided -> create a brand-new private ("secret") Gist
   if (!gistId) {
     try {
+      const nowTs = Date.now();
+      App.state.updatedAt = nowTs;
       const res = await fetch('https://api.github.com/gists', {
         method: 'POST',
         headers: {
@@ -238,7 +240,7 @@ App.saveAndConnectGist = async function () {
           public: false,
           files: {
             [App.GIST_FILENAME]: {
-              content: JSON.stringify({ version: 2, updatedAt: Date.now(), state: App.getExportableState() })
+              content: JSON.stringify({ version: 2, updatedAt: nowTs, state: App.getExportableState() })
             }
           }
         })
@@ -358,26 +360,29 @@ App.pushGistSyncNow = async function (useKeepalive = false) {
   App._syncDebounce = null;
   App.updateSyncBadge(true);
   try {
+    const bodyStr = JSON.stringify({
+      files: {
+        [App.GIST_FILENAME]: {
+          content: JSON.stringify({ version: 2, updatedAt: App.state.updatedAt || Date.now(), state: App.getExportableState() })
+        }
+      }
+    });
+    const safeKeepalive = !!useKeepalive && bodyStr.length < 60000;
     const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(App.state.gistId)}`, {
       method: 'PATCH',
-      keepalive: !!useKeepalive,
+      keepalive: safeKeepalive,
       headers: {
         Authorization: `Bearer ${App.state.gistToken}`,
         Accept: 'application/vnd.github+json',
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        files: {
-          [App.GIST_FILENAME]: {
-            content: JSON.stringify({ version: 2, updatedAt: App.state.updatedAt || Date.now(), state: App.getExportableState() })
-          }
-        }
-      })
+      body: bodyStr
     });
     if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
     App.markBackedUpNow();
     App.setSyncFeedback(`Auto-saved to private Gist (${new Date().toLocaleTimeString()}).`);
   } catch (e) {
+    App._syncDirty = true;
     App.setSyncFeedback(`Gist save failed: ${e.message}`, true);
   } finally {
     App.updateSyncBadge(false);

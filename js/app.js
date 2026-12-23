@@ -5,7 +5,7 @@ App.ALL_MODALS = [
   'clearHistoryModal', 'focusPickerModal', 'gearModal',
   'swapModal', 'quickScoreModal', 'quickBoostModal', 'passcodePromptModal',
   'historyDetailModal', 'addPastModal',
-  'guidedModal', 'perfLabModal', 'tapLabModal', 'syncModal'
+  'guidedModal', 'perfLabModal', 'syncModal'
 ];
 
 App.syncBodyScrollLock = function () {
@@ -234,30 +234,30 @@ App.getUnusedInBedSwapOptions = function (day, exId) {
   const dayExs = App.getDayExercises(day);
   const ex = dayExs.find(e => e.id === exId);
   if (!ex) return [];
+  const curV = App.resolveVariant(ex, day);
+  const curName = curV && curV.mode === 'bed' ? curV.name : '';
   const usedNames = new Set();
   dayExs.forEach(other => {
     if (other.id === exId) return;
     const ov = App.resolveVariant(other, day);
     if (ov && ov.mode === 'bed') usedNames.add(ov.name);
   });
-  const compat = App.getCompatibleVariants(ex);
   const opts = [];
   const seenNames = new Set();
-  compat.forEach((v, idx) => {
-    if (v.mode === 'bed') {
-      const nm = App.formatCue(v.name);
-      if (!seenNames.has(nm)) {
-        seenNames.add(nm);
-        opts.push({ val: idx, name: nm });
-      }
+  const ownBed = (ex.variants || []).find(v => v.mode === 'bed');
+  if (ownBed) {
+    const nm = App.formatCue(ownBed.name);
+    if ((!usedNames.has(nm) || nm === curName) && !seenNames.has(nm)) {
+      seenNames.add(nm);
+      opts.push({ val: 'bed:self', name: nm });
     }
-  });
+  }
   dayExs.forEach(other => {
     if (other.id === exId) return;
     const bedV = (other.variants || []).find(v => v.mode === 'bed');
     if (!bedV) return;
     const nm = App.formatCue(bedV.name);
-    if (!usedNames.has(nm) && !seenNames.has(nm)) {
+    if ((!usedNames.has(nm) || nm === curName) && !seenNames.has(nm)) {
       seenNames.add(nm);
       opts.push({ val: `bed:${other.id}`, name: nm });
     }
@@ -277,7 +277,7 @@ App.openSwapModal = function (exId) {
   const isSwapped = !!curV.manualSwapped;
   const isInBed = curV.mode === 'bed';
   const fullIdxs = compat.map((v, i) => v.mode !== 'bed' ? i : -1).filter(i => i !== -1);
-  const bedIdxs = compat.map((v, i) => v.mode === 'bed' ? i : -1).filter(i => i !== -1);
+  const unusedBedOpts = App.getUnusedInBedSwapOptions(day, exId);
 
   const sub = document.getElementById('swapModalSubtitle');
   if (sub) sub.textContent = curV.name;
@@ -285,14 +285,14 @@ App.openSwapModal = function (exId) {
   const anotherBtn = document.getElementById('swapAnotherMoveBtn');
   if (anotherBtn) {
     let showAnother = false;
-    if (isInBed) showAnother = App.getUnusedInBedSwapOptions(day, exId).length > 1;
+    if (isInBed) showAnother = unusedBedOpts.length > 1;
     else if (isSwapped) showAnother = fullIdxs.length > 2;
     else showAnother = fullIdxs.length > 1;
     anotherBtn.classList.toggle('hidden', !showAnother);
   }
   const bedBtn = document.getElementById('swapBedToggleBtn');
   if (bedBtn) {
-    bedBtn.classList.toggle('hidden', isSwapped || isInBed || bedIdxs.length === 0);
+    bedBtn.classList.toggle('hidden', isSwapped || isInBed || unusedBedOpts.length === 0);
     bedBtn.textContent = '🛏️ In-Bed Version';
   }
   const resetBtn = document.getElementById('swapResetDefaultBtn');
@@ -370,9 +370,8 @@ App.toggleSwapInBed = function () {
   if (curV.mode === 'bed') {
     App.applySwapVariantIdx(exId, 0);
   } else {
-    const compat = App.getCompatibleVariants(ex);
-    const bedIdx = compat.findIndex(v => v.mode === 'bed');
-    if (bedIdx !== -1) App.applySwapVariantIdx(exId, bedIdx);
+    const unused = App.getUnusedInBedSwapOptions(day, exId);
+    if (unused.length) App.applySwapVariantIdx(exId, unused[0].val);
   }
 };
 
@@ -467,11 +466,10 @@ App.logCompletedSetEntry = function (day, ex, source = 'manual') {
 };
 
 App.unlogCompletedSetEntry = function (day, exId) {
-  const weekStartIso = App.state.weekStartDate || App.getCurrentWeekStartIso();
   let targetIso = App.getIsoDateForDay(day);
   let isPriv = App.isExercisePrivate(exId, day);
   if (Array.isArray(App.state.setHistory)) {
-    const idx = App.state.setHistory.findIndex(s => s && s.day === day && s.exId === exId && s.date >= weekStartIso);
+    const idx = App.state.setHistory.findIndex(s => s && s.exId === exId && s.date === targetIso);
     if (idx !== -1) {
       targetIso = App.state.setHistory[idx].date || targetIso;
       isPriv = !!App.state.setHistory[idx].isPrivate;
@@ -584,6 +582,7 @@ App.saveQuickScore = function () {
     date: dateStr,
     isoDate: targetIso,
     time: targetIso === App.getIsoDate() ? App.getTimeHHMM() : '',
+    exId: ctx.exId || '',
     type: ctx.type,
     min: ctx.min
   };
@@ -617,29 +616,32 @@ App.saveQuickScore = function () {
 
 // ---------------- WATER TRACKER & REMINDER SNOOZE ----------------
 App.renderWaterCard = function () {
-  const todayMl = App.getTodayWaterMl();
-  const goalMl = App.state.waterGoalMl || 1000;
+  const iso = App.getIsoDateForDay(App.state.activeDay);
+  const dayMl = Number((App.state.waterLogs && App.state.waterLogs[iso])) || 0;
+  const goalMl = App.getWaterGoalForDate ? App.getWaterGoalForDate(iso) : (App.state.waterGoalMl || 1000);
   const cupMl = App.state.waterCupMl || 200;
-  const pct = Math.min(100, Math.round((todayMl / Math.max(1, goalMl)) * 100));
+  const pct = Math.min(100, Math.round((dayMl / Math.max(1, goalMl)) * 100));
 
   const txt = document.getElementById('waterProgressText');
-  if (txt) txt.textContent = `${todayMl} / ${goalMl} ml`;
+  if (txt) txt.textContent = `${dayMl} / ${goalMl} ml`;
   const bar = document.getElementById('waterProgressBar');
   if (bar) {
     bar.style.width = `${pct}%`;
-    bar.className = `h-full transition-all duration-300 ${todayMl >= goalMl ? 'bg-sage-500' : 'bg-sky-500'}`;
+    bar.className = `h-full transition-all duration-300 ${dayMl >= goalMl ? 'bg-sage-500' : 'bg-sky-500'}`;
   }
   const doneEl = document.getElementById('waterGoalDoneText');
-  if (doneEl) doneEl.classList.toggle('hidden', todayMl < goalMl);
+  if (doneEl) doneEl.classList.toggle('hidden', dayMl < goalMl);
   const addBtn = document.getElementById('waterAddBtn');
   if (addBtn) addBtn.textContent = `💧 +${cupMl}ml`;
 };
 
 App.addWaterCup = function (fromNotification = false) {
-  const iso = App.getIsoDate();
+  const iso = fromNotification ? App.getIsoDate() : App.getIsoDateForDay(App.state.activeDay);
   const cupMl = App.state.waterCupMl || 200;
-  const goalMl = App.state.waterGoalMl || 1000;
-  const prev = App.getTodayWaterMl();
+  const goalMl = iso === App.getIsoDate()
+    ? (App.state.waterGoalMl || 1000)
+    : (App.getWaterGoalForDate ? App.getWaterGoalForDate(iso) : (App.state.waterGoalMl || 1000));
+  const prev = Number((App.state.waterLogs && App.state.waterLogs[iso])) || 0;
   const next = Math.min(10000, prev + cupMl);
   if (!App.state.waterLogs) App.state.waterLogs = {};
   App.state.waterLogs[iso] = next;
@@ -657,9 +659,9 @@ App.addWaterCup = function (fromNotification = false) {
 };
 
 App.undoWaterCup = function () {
-  const iso = App.getIsoDate();
+  const iso = App.getIsoDateForDay(App.state.activeDay);
   const cupMl = App.state.waterCupMl || 200;
-  const prev = App.getTodayWaterMl();
+  const prev = Number((App.state.waterLogs && App.state.waterLogs[iso])) || 0;
   if (prev <= 0) return;
   const next = Math.max(0, prev - cupMl);
   if (!App.state.waterLogs) App.state.waterLogs = {};
@@ -830,6 +832,10 @@ App.saveReminderSettings = async function () {
   const goalRaw = Number(document.getElementById('waterGoalInput')?.value);
   App.state.waterCupMl = Number.isFinite(cupRaw) ? Math.max(50, Math.min(1000, Math.round(cupRaw))) : 200;
   App.state.waterGoalMl = Number.isFinite(goalRaw) ? Math.max(400, Math.min(6000, Math.round(goalRaw))) : 1000;
+  const todayIso = App.getIsoDate();
+  if ((App.state.waterLogs && App.state.waterLogs[todayIso] > 0) || (App.state.waterGoalsByDate && App.state.waterGoalsByDate[todayIso])) {
+    if (App.snapshotWaterGoalForDate) App.snapshotWaterGoalForDate(todayIso, App.state.waterGoalMl);
+  }
 
   const wInt = Number(document.getElementById('remWaterIntervalSelect')?.value);
 
@@ -910,7 +916,6 @@ App.handleLockNow = function () {
   App.lockPrivateModule();
   const det = document.getElementById('accessCodeDetails');
   if (det) det.open = false;
-  App.closeTapLabModal();
   App.closePerfLabModal();
 
   const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
@@ -938,7 +943,6 @@ App.submitNewPasscode = function () {
 // ---------------- RENDERING ----------------
 App.renderPrivateHeaderControls = function () {
   const priv = App.isPrivateVisible();
-  document.getElementById('headerReflexLabBtn')?.classList.toggle('hidden', !priv);
   document.getElementById('headerLockPrivateBtn')?.classList.toggle('hidden', !priv);
   document.getElementById('headerPrivateDivider')?.classList.toggle('hidden', !priv);
 };
@@ -1070,7 +1074,9 @@ App.renderDayTabs = function () {
       </span>
       <span class="sm:hidden text-[11px] leading-none mt-0.5">${comp.allDone ? '✓' : cfg.focus.icon}</span>
       <span class="hidden sm:block text-[10px] truncate max-w-[74px] ${isSel ? 'text-white/85' : 'text-stone-400'}">${cfg.focus.short}${cfg.isFocusOverridden ? '*' : ''}</span>
-      ${isToday && !isSel ? '<span class="sm:hidden w-1 h-1 rounded-full bg-sage-500 mt-0.5"></span>' : ''}
+      ${comp.anySetDone && !comp.allDone
+        ? `<span class="sm:hidden w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-emerald-500'} mt-0.5"></span>`
+        : (isToday && !isSel ? '<span class="sm:hidden w-1 h-1 rounded-full bg-sage-500 mt-0.5"></span>' : '')}
     </button>`;
   }).join('');
 
@@ -1095,8 +1101,9 @@ App.renderExercises = function () {
       const nextDay = App.DAYS[(App.DAYS.indexOf(day) + 1) % 7];
       const nextCfg = App.getDayConfig(nextDay);
       const nextMin = App.estimateDayMinutes(nextDay);
+      const nextPrefix = day === App.getTodayDayName() ? 'Tomorrow' : 'Next';
       document.getElementById('dayCompleteNextText').textContent =
-        `${day} Complete! Tomorrow (${nextDay}): ${nextCfg.focus.icon} ${nextCfg.focus.name} (~${nextMin} min)`;
+        `${day} Complete! ${nextPrefix} (${nextDay}): ${nextCfg.focus.icon} ${nextCfg.focus.name} (~${nextMin} min)`;
       doneBanner.classList.remove('hidden');
     } else {
       doneBanner.classList.add('hidden');
@@ -1135,13 +1142,14 @@ App.renderExercises = function () {
       ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">✨ Bonus</span>`
       : '';
 
-    const playLabel = v.breathCue ? `▶ 🌬️ ${durLabel}` : `▶ Play · ${durLabel}`;
-    let primaryBtn = `<button onclick="App.openGuidedWorkout('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm" title="Start just this exercise in full-screen player">${playLabel}</button>`;
-    if (v.tool === 'tapLab' && App.isPrivateVisible()) {
-      primaryBtn = `<button onclick="App.openTapLabModal('${ex.id}', ${targetSec}, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white transition shadow-sm">⚡ ${durLabel} Lab</button>`;
-    } else if (v.tool === 'pacer') {
-      primaryBtn = `<button onclick="App.openPerfLabModal('rhythm', '${ex.id}', ${targetSec}, ${v.pacerBpm || 120}, ${!!v.pacerRamp}, null, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm">🎵 ${durLabel} Pacer</button>`;
-    }
+    const playLabel = v.breathCue ? `▶ 🌬️ ${durLabel}` : v.tool === 'tapLab' ? `▶ ⚡ ${durLabel}` : v.tool === 'pacer' ? `▶ 🎵 ${durLabel}` : `▶ Play · ${durLabel}`;
+    const primaryBtn = `<button onclick="App.openGuidedWorkout('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold ${
+      v.tool === 'tapLab'
+        ? 'bg-amber-600 hover:bg-amber-500'
+        : v.tool === 'pacer'
+          ? 'bg-sky-600 hover:bg-sky-500'
+          : 'bg-sage-600 hover:bg-sage-500'
+    } text-white transition shadow-sm" title="Start this exercise in full-screen player">${playLabel}</button>`;
 
     const swapBtn = isBonusCard
       ? `<button onclick="App.cycleBonusExercise()" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Switch to another bonus move">↻ Swap</button>
@@ -1395,7 +1403,7 @@ App.executeClearHistory = function () {
   }
 
   App.saveState();
-  if (App.pushGistSyncNow && App.hasCloudSync()) App.pushGistSyncNow(true);
+  if (App.pushGistSyncNow && App.hasCloudSync()) App.pushGistSyncNow(false);
   if (App.syncNativeReminders) App.syncNativeReminders(false);
   App.closeModal('clearHistoryModal');
   App.renderAll();
@@ -1403,7 +1411,7 @@ App.executeClearHistory = function () {
     try {
       App.state = App.sanitizeImportedState(JSON.parse(prevStateJson));
       App.saveState();
-      if (App.pushGistSyncNow && App.hasCloudSync()) App.pushGistSyncNow(true);
+      if (App.pushGistSyncNow && App.hasCloudSync()) App.pushGistSyncNow(false);
       if (App.syncNativeReminders) App.syncNativeReminders(false);
       App.renderAll();
     } catch (e) {}
@@ -1430,10 +1438,6 @@ App.closeTopOpenOverlay = function () {
   }
   if (!document.getElementById('guidedModal')?.classList.contains('hidden')) {
     App.closeGuidedWorkout();
-    return true;
-  }
-  if (!document.getElementById('tapLabModal')?.classList.contains('hidden')) {
-    App.closeTapLabModal();
     return true;
   }
   if (!document.getElementById('historyDetailModal')?.classList.contains('hidden')) {
@@ -1479,7 +1483,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.11'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.12'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1564,13 +1568,13 @@ document.addEventListener('visibilitychange', () => {
 // Bootstrap on DOM Ready
 App.init = function () {
   App.initPWA();
-  if (App.initNativeAndroid) App.initNativeAndroid();
   App.renderVersionBadge();
   App.syncWeekStartIfClean();
   App.performNewDayRolloverIfNeeded();
   App.applyTheme();
   App.syncAudioControlsUI();
   App.renderAll();
+  if (App.initNativeAndroid) App.initNativeAndroid();
   if (App.state.gistToken && App.state.gistId) App.pullGistSyncNow(true);
 };
 

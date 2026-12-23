@@ -332,8 +332,12 @@ App.sanitizeImportedState = function (raw) {
     clean.waterGoalMl = Math.max(400, Math.min(6000, Math.round(Number(raw.waterGoalMl))));
   }
   clean.waterGoalMigratedV411 = !!raw.waterGoalMigratedV411;
+  let didMigrateWaterGoal = false;
   if (!clean.waterGoalMigratedV411) {
-    if (clean.waterGoalMl === 2000) clean.waterGoalMl = 1000;
+    if (clean.waterGoalMl === 2000) {
+      clean.waterGoalMl = 1000;
+      didMigrateWaterGoal = true;
+    }
     clean.waterGoalMigratedV411 = true;
   }
   if (raw.waterLogs && typeof raw.waterLogs === 'object' && !Array.isArray(raw.waterLogs)) {
@@ -349,6 +353,10 @@ App.sanitizeImportedState = function (raw) {
         clean.waterGoalsByDate[k] = Math.max(400, Math.min(6000, Math.round(Number(v))));
       }
     });
+  }
+  if (didMigrateWaterGoal) {
+    const todayIso = App.getIsoDate();
+    if (clean.waterGoalsByDate[todayIso] === 2000) clean.waterGoalsByDate[todayIso] = 1000;
   }
   if (raw.dayTargetsByDate && typeof raw.dayTargetsByDate === 'object' && !Array.isArray(raw.dayTargetsByDate)) {
     Object.entries(raw.dayTargetsByDate).forEach(([k, v]) => {

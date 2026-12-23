@@ -1,4 +1,4 @@
-// Performance Labs: Reflex Tap Lab (Bonus), Rhythm Pacer, Progress Overview & Editable All Activity History
+// Progress Overview, Tap Benchmark Helper & Editable All Activity History
 window.App = window.App || {};
 
 App._lastBurstTapBySide = { left: 0, right: 0 };
@@ -12,15 +12,17 @@ App.isBurstSlam = function (side = 'left') {
   return false;
 };
 
-App.recordTapBenchmark = function (modeLabel, durSec, count, splits) {
+App.recordTapBenchmark = function (modeLabel, durSec, count, splits, targetIso = null) {
+  const iso = targetIso || App.getIsoDate();
+  const [y, m, d] = iso.split('-').map(Number);
   const tps = +(count / Math.max(1, durSec)).toFixed(1);
   const firstSplit = (splits && splits[0]) || 1;
   const lastSplit = (splits && splits[splits.length - 1]) || 0;
   const consistency = Math.max(0, Math.min(100, Math.round((lastSplit / firstSplit) * 100)));
   App.state.tapHistory.unshift({
-    date: new Date().toLocaleDateString(),
-    isoDate: App.getIsoDate(),
-    time: App.getTimeHHMM(),
+    date: new Date(y, (m || 1) - 1, d || 1).toLocaleDateString(),
+    isoDate: iso,
+    time: iso === App.getIsoDate() ? App.getTimeHHMM() : '',
     mode: modeLabel,
     dur: durSec,
     count,
@@ -31,204 +33,7 @@ App.recordTapBenchmark = function (modeLabel, durSec, count, splits) {
   return { tps, firstSplit, lastSplit, consistency };
 };
 
-// ---------------- REFLEX TAP LAB (2 Big Hand Pads — Private module only) ----------------
-App.tapLab = {
-  dur: 20, rem: 20, running: false, paused: false,
-  count: 0, left: 0, right: 0, splits: [], linkedExId: null, linkedDay: null,
-  iv: null, restIv: null, restRem: 0, restPaused: false
-};
-App._tapLabLastTickMs = 0;
-App._tapRestLastTickMs = 0;
-App._tapRestAccSec = 0;
-
-App.openTapLabModal = function (exId = null, dur = null, day = null) {
-  if (!App.isPrivateVisible()) return;
-  App.tapLab.linkedExId = exId;
-  App.tapLab.linkedDay = exId ? (day || App.state.activeDay) : null;
-  if (dur) {
-    App.tapLab.dur = [20, 30, 40].includes(dur) ? dur : (dur > 35 ? 40 : dur > 25 ? 30 : 20);
-  }
-  const badge = document.getElementById('tapLabLinkedBadge');
-  if (badge) badge.textContent = exId ? 'Linked: Auto-logs set & starts rest on completion' : '';
-  App.resetTapLab();
-  App.renderTapHistory();
-  App.openModal('tapLabModal');
-};
-
-App.closeTapLabModal = function () {
-  clearInterval(App.tapLab.iv);
-  clearInterval(App.tapLab.restIv);
-  App.tapLab.running = false;
-  App.closeModal('tapLabModal');
-};
-
-App.setTapLabDuration = function (d) {
-  App.tapLab.dur = d;
-  App.resetTapLab();
-};
-
-App.resetTapLab = function () {
-  clearInterval(App.tapLab.iv);
-  clearInterval(App.tapLab.restIv);
-  App.tapLab = {
-    ...App.tapLab, rem: App.tapLab.dur, running: false, paused: false,
-    count: 0, left: 0, right: 0, splits: Array(Math.ceil(App.tapLab.dur / 4)).fill(0),
-    restRem: 0, restPaused: false
-  };
-  [20, 30, 40].forEach(d => {
-    const b = document.getElementById(`tapDurBtn${d}`);
-    if (b) {
-      b.className = `px-3 py-1 rounded-lg text-[11px] font-semibold border transition ${
-        App.tapLab.dur === d
-          ? 'bg-sage-600 text-white border-sage-600'
-          : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800'
-      }`;
-    }
-  });
-  document.getElementById('tapLabAutoRestBanner')?.classList.add('hidden');
-  document.getElementById('tapLabActiveControls')?.classList.add('hidden');
-  const tapPBtn = document.getElementById('tapActivePauseBtn');
-  if (tapPBtn) tapPBtn.textContent = 'Pause Set ⏸';
-  const tapRBtn = document.getElementById('tapRestPauseBtn');
-  if (tapRBtn) tapRBtn.textContent = 'Pause Rest ⏸';
-  App._tapElapsedMs = 0;
-  App.updateTapLabUI();
-};
-
-App.handleTapPadTouch = function (e, side) {
-  if (e) e.preventDefault();
-  const touches = (e && e.changedTouches && e.changedTouches.length) ? Math.min(2, e.changedTouches.length) : 1;
-  for (let i = 0; i < touches; i++) App.registerTapSide(side, i > 0);
-};
-
-App.registerTapSide = function (side, skipGuard = false) {
-  if (App.tapLab.restRem > 0 || App.tapLab.paused) return;
-  if (!skipGuard && App.isBurstSlam(side)) return;
-
-  if (!App.tapLab.running) {
-    if (App.tapLab.rem <= 0) App.resetTapLab();
-    App.tapLab.running = true;
-    App._tapLabLastTickMs = performance.now();
-    App._tapElapsedMs = (App.tapLab.dur - App.tapLab.rem) * 1000;
-    document.getElementById('tapLabActiveControls')?.classList.remove('hidden');
-    App.tapLab.iv = setInterval(() => {
-      const now = performance.now();
-      if (App.tapLab.paused) { App._tapLabLastTickMs = now; return; }
-      App._tapElapsedMs += (now - App._tapLabLastTickMs);
-      App._tapLabLastTickMs = now;
-      App.tapLab.rem = Math.max(0, App.tapLab.dur - App._tapElapsedMs / 1000);
-      if (App.tapLab.rem <= 0) App.finishTapRun();
-      App.updateTapLabUI();
-    }, 100);
-  }
-
-  App.tapLab.count++;
-  if (side === 'right') App.tapLab.right++;
-  else App.tapLab.left++;
-  const padEl = document.getElementById(side === 'right' ? 'padRight' : 'padLeft');
-  if (padEl) {
-    padEl.classList.add('scale-95', 'border-sage-500', 'bg-sage-500/20');
-    setTimeout(() => padEl.classList.remove('scale-95', 'border-sage-500', 'bg-sage-500/20'), 90);
-  }
-  const splitIdx = Math.min(App.tapLab.splits.length - 1, Math.floor((App.tapLab.dur - App.tapLab.rem) / 4));
-  if (App.tapLab.splits[splitIdx] !== undefined) App.tapLab.splits[splitIdx]++;
-  App.updateTapLabUI();
-};
-
-App.toggleTapActivePause = function () {
-  App.tapLab.paused = !App.tapLab.paused;
-  App._tapLabLastTickMs = performance.now();
-  document.getElementById('tapActivePauseBtn').textContent = App.tapLab.paused ? 'Resume Set ▶' : 'Pause Set ⏸';
-};
-
-App.finishTapRun = function () {
-  clearInterval(App.tapLab.iv);
-  App.tapLab.running = false;
-  document.getElementById('tapLabActiveControls')?.classList.add('hidden');
-  App.playChime();
-  const modeLabel = (App.tapLab.left > 0 && App.tapLab.right > 0) ? 'Both Hands' : (App.tapLab.right > 0 ? 'Right Hand' : 'Left Hand');
-  const stats = App.recordTapBenchmark(modeLabel, App.tapLab.dur, App.tapLab.count, App.tapLab.splits);
-  let loggedViaSet = false;
-  if (App.tapLab.linkedExId) {
-    App.recordLastPerformance(App.tapLab.linkedExId, `${App.tapLab.count} taps (${stats.tps}/s)`);
-    if (App.markNextIncompleteSet) loggedViaSet = !!App.markNextIncompleteSet(App.tapLab.linkedExId, App.tapLab.linkedDay, 'tap_lab');
-  }
-  if (!loggedViaSet) {
-    App.recordActivityToday(1, true);
-    App.saveState();
-  }
-  App.renderTapHistory();
-
-  const totalRest = App.getRestDuration();
-  App.tapLab.restRem = totalRest;
-  App.tapLab.restPaused = false;
-  App._tapRestLastTickMs = performance.now();
-  App._tapRestAccSec = 0;
-  document.getElementById('tapLabAutoRestBanner')?.classList.remove('hidden');
-  const tapRBtn = document.getElementById('tapRestPauseBtn');
-  if (tapRBtn) tapRBtn.textContent = 'Pause Rest ⏸';
-  document.getElementById('tapRestCountdown').textContent = `${App.tapLab.restRem}s`;
-
-  App.tapLab.restIv = setInterval(() => {
-    const now = performance.now();
-    if (App.tapLab.restPaused) { App._tapRestLastTickMs = now; return; }
-    App._tapRestAccSec += (now - App._tapRestLastTickMs) / 1000;
-    App._tapRestLastTickMs = now;
-    const wholeSec = Math.floor(App._tapRestAccSec);
-    if (wholeSec < 1) return;
-    App._tapRestAccSec -= wholeSec;
-    App.tapLab.restRem = Math.max(0, App.tapLab.restRem - wholeSec);
-    document.getElementById('tapRestCountdown').textContent = `${App.tapLab.restRem}s`;
-    if (App.tapLab.restRem <= 0) App.skipTapRest();
-  }, 250);
-};
-
-App.toggleTapRestPause = function () {
-  App.tapLab.restPaused = !App.tapLab.restPaused;
-  App._tapRestLastTickMs = performance.now();
-  document.getElementById('tapRestPauseBtn').textContent = App.tapLab.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸';
-};
-
-App.skipTapRest = function () {
-  clearInterval(App.tapLab.restIv);
-  App.playPing();
-  App.resetTapLab();
-};
-
-App.updateTapLabUI = function () {
-  document.getElementById('tapLabTimeDisplay').textContent = `${App.tapLab.rem.toFixed(1)}s`;
-  document.getElementById('tapLabCountDisplay').textContent = App.tapLab.count;
-  const elapsed = Math.max(0.5, App.tapLab.dur - App.tapLab.rem);
-  document.getElementById('tapLabCurrentTps').textContent = `${App.tapLab.count ? (App.tapLab.count / elapsed).toFixed(1) : '0.0'}/s`;
-  document.getElementById('tapLeftCount').textContent = `${App.tapLab.left} taps`;
-  document.getElementById('tapRightCount').textContent = `${App.tapLab.right} taps`;
-};
-
-App.renderTapHistory = function () {
-  const esc = App.escapeHtml;
-  document.getElementById('tapLabHistoryList').innerHTML = App.state.tapHistory.length
-    ? App.state.tapHistory.map(h => `<div class="p-2 rounded-lg bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex justify-between text-[11px]"><span>${esc(h.date)} • ${esc(h.mode)} (${esc(h.dur)}s)</span><span class="font-bold text-amber-500">${esc(h.count)} taps (${esc(h.tps)}/s)</span></div>`).join('')
-    : '<div class="text-[11px] text-stone-400">No saved runs yet.</div>';
-};
-
-App.clearTapHistory = function () {
-  App.state.tapHistory = [];
-  App.saveState();
-  App.renderTapHistory();
-};
-
-// ---------------- RHYTHM PACER, MAX HOLD PR, CARDIO LOGGER & VISUAL PROGRESS ----------------
-App.pacer = {
-  bpm: 120, baseBpm: 120, dur: 30, rem: 30, elapsed: 0,
-  running: false, left: true, linkedExId: null, linkedDay: null,
-  iv: null, secIv: null, restIv: null, restRem: 0, restPaused: false
-};
-App._pacerLastTickMs = 0;
-App._pacerAccSec = 0;
-App._pacerRestLastTickMs = 0;
-App._pacerRestAccSec = 0;
-App.glideState = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
-
+// ---------------- VISUAL PROGRESS DASHBOARD ----------------
 App.renderPersonalBestsStrip = function () {
   const el = document.getElementById('perfPersonalBestsStrip');
   if (!el) return;
@@ -285,13 +90,13 @@ App.renderProgressCharts = function () {
     setsByDate[s.date].push(s);
   });
 
-  // 1. Last 28 Days Activity Grid (green gradient by exercises completed)
+  // 1. Last 28 Days Activity Grid (newest first -> Today is top-left; green gradient by exercises completed)
   const hmEl = document.getElementById('progressHeatmapGrid');
   if (hmEl) {
     const cells = [];
     let activeLast28 = 0;
     let selectedSummary = '';
-    for (let i = 27; i >= 0; i--) {
+    for (let i = 0; i < 28; i++) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       const iso = App.getIsoDate(d);
       const daySets = setsByDate[iso] || [];
@@ -326,17 +131,22 @@ App.renderProgressCharts = function () {
     hmEl.innerHTML = cells.join('');
     const sumEl = document.getElementById('progressHeatmapSummary');
     if (sumEl) {
-      sumEl.textContent = selectedSummary || `${activeLast28} active day${activeLast28 === 1 ? '' : 's'} in last 28 days`;
+      sumEl.textContent = `${activeLast28} active day${activeLast28 === 1 ? '' : 's'}`;
+    }
+    const detEl = document.getElementById('progressHeatmapDetail');
+    if (detEl) {
+      detEl.textContent = selectedSummary;
+      detEl.classList.toggle('hidden', !selectedSummary);
     }
   }
 
-  // 2. Last 28 Days Water Grid (sky-blue gradient by % of that day's water goal)
+  // 2. Last 28 Days Water Grid (newest first -> Today is top-left; sky-blue gradient by % of that day's water goal)
   const wGridEl = document.getElementById('waterHeatmapGrid');
   if (wGridEl) {
     const wCells = [];
     let goalDays28 = 0;
     let selectedWaterSummary = '';
-    for (let i = 27; i >= 0; i--) {
+    for (let i = 0; i < 28; i++) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       const iso = App.getIsoDate(d);
       const ml = Number((App.state.waterLogs || {})[iso]) || 0;
@@ -366,7 +176,12 @@ App.renderProgressCharts = function () {
     wGridEl.innerHTML = wCells.join('');
     const wSumEl = document.getElementById('waterHeatmapSummary');
     if (wSumEl) {
-      wSumEl.textContent = selectedWaterSummary || `${goalDays28} goal day${goalDays28 === 1 ? '' : 's'} in last 28 days`;
+      wSumEl.textContent = `${goalDays28} goal day${goalDays28 === 1 ? '' : 's'}`;
+    }
+    const wDetEl = document.getElementById('waterHeatmapDetail');
+    if (wDetEl) {
+      wDetEl.textContent = selectedWaterSummary;
+      wDetEl.classList.toggle('hidden', !selectedWaterSummary);
     }
   }
 
@@ -447,245 +262,15 @@ App.switchProgressSubTab = function (sub) {
   }
 };
 
-App.openPerfLabModal = function (tab = 'progress', exId = null, dur = 30, bpm = null, ramp = false, cardioType = null, day = null) {
+App.openPerfLabModal = function (tab = 'progress') {
   App._selectedActivityHeatmapIso = '';
   App._selectedWaterHeatmapIso = '';
-  const mode = tab === 'rhythm' ? 'rhythm' : 'progress';
-  App.pacer.linkedExId = exId;
-  App.pacer.linkedDay = exId ? (day || App.state.activeDay) : null;
-  App.pacer.linkedTab = exId ? mode : null;
-  const badge = document.getElementById('perfLabLinkedBadge');
-  if (badge) badge.textContent = exId ? 'Linked: Logs set & starts auto-rest when complete' : '';
-
-  const priv = App.isPrivateVisible();
-  const glideSec = document.getElementById('perfGlideSensorSection');
-  if (glideSec) glideSec.classList.toggle('hidden', !priv);
-  const privPresets = document.getElementById('pacerPrivatePresets');
-  if (privPresets) {
-    privPresets.classList.toggle('hidden', !priv);
-    privPresets.classList.toggle('inline-flex', priv);
-  }
-
-  if (mode === 'rhythm') {
-    const startBpm = bpm || (priv ? 220 : 120);
-    document.getElementById('rhythmDurationSelect').value = String([20, 30, 40, 45, 60].includes(dur) ? dur : 30);
-    document.getElementById('rhythmRampToggle').checked = !!ramp;
-    App.setRhythmBpm(startBpm);
-    App.resetRhythmPacer();
-  }
-
-  const titleEl = document.getElementById('perfModalTitle');
-  if (titleEl) titleEl.textContent = mode === 'rhythm' ? '🎵 Rhythm Pacer' : '📊 Progress';
-  document.getElementById('perfTabBar')?.classList.toggle('hidden', mode === 'rhythm');
-  document.getElementById('perfViewRhythm')?.classList.toggle('hidden', mode !== 'rhythm');
-
-  if (mode === 'rhythm') {
-    document.getElementById('perfViewProgress')?.classList.add('hidden');
-    document.getElementById('perfViewHistory')?.classList.add('hidden');
-  } else {
-    App.switchProgressSubTab(tab === 'history' ? 'history' : 'overview');
-  }
+  App.switchProgressSubTab(tab === 'history' ? 'history' : 'overview');
   App.openModal('perfLabModal');
 };
 
 App.closePerfLabModal = function () {
-  clearInterval(App.pacer.iv);
-  clearInterval(App.pacer.secIv);
-  clearInterval(App.pacer.restIv);
-  App.pacer.running = false;
-  App.pacer.linkedExId = null;
-  App.pacer.linkedDay = null;
-  App.pacer.linkedTab = null;
-  const rBtn = document.getElementById('rhythmToggleBtn');
-  if (rBtn) rBtn.textContent = 'Start Pacer';
   App.closeModal('perfLabModal');
-};
-
-App.setRhythmBpm = function (v) {
-  App.pacer.bpm = Number(v);
-  if (!App.pacer.running) App.pacer.baseBpm = App.pacer.bpm;
-  document.getElementById('rhythmBpmSlider').value = App.pacer.bpm;
-  document.getElementById('rhythmBpmDisplay').textContent = `${App.pacer.bpm} BPM`;
-  if (App.pacer.running) App.restartPacerBeat();
-};
-
-App.restartPacerBeat = function () {
-  clearInterval(App.pacer.iv);
-  App.pacer.iv = setInterval(() => {
-    App.pacer.left = !App.pacer.left;
-    App.playTone(App.pacer.left ? 640 : 490, 0.04, 'triangle', 0.65);
-    const ind = document.getElementById('rhythmBeatIndicator');
-    if (ind) {
-      ind.textContent = App.pacer.left ? 'LEFT' : 'RIGHT';
-      ind.style.transform = App.pacer.left ? 'translateX(-10px) scale(1.08)' : 'translateX(10px) scale(1.08)';
-    }
-  }, Math.round(60000 / App.pacer.bpm));
-};
-
-App.toggleRhythmPacer = function () {
-  if (App.pacer.running) {
-    clearInterval(App.pacer.iv);
-    clearInterval(App.pacer.secIv);
-    App.pacer.running = false;
-    document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
-    return;
-  }
-  // If restarting during Auto-Rest or after a completed set, clear rest timer & reset countdown cleanly
-  if (App.pacer.restIv || App.pacer.rem <= 0) {
-    clearInterval(App.pacer.restIv);
-    App.pacer.restIv = null;
-    App.pacer.restRem = 0;
-    document.getElementById('rhythmAutoRestBanner')?.classList.add('hidden');
-    App.pacer.dur = Number(document.getElementById('rhythmDurationSelect')?.value) || App.pacer.dur || 30;
-    App.pacer.rem = App.pacer.dur;
-    App.pacer.elapsed = 0;
-    document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${App.pacer.rem}s`;
-  }
-  App.getAudioCtx();
-  App.pacer.running = true;
-  if (App.pacer.elapsed === 0) App.pacer.baseBpm = App.pacer.bpm;
-  document.getElementById('rhythmToggleBtn').textContent = 'Pause Pacer';
-  App.restartPacerBeat();
-  App._pacerLastTickMs = performance.now();
-  App._pacerAccSec = 0;
-
-  App.pacer.secIv = setInterval(() => {
-    const now = performance.now();
-    App._pacerAccSec += (now - App._pacerLastTickMs) / 1000;
-    App._pacerLastTickMs = now;
-    const wholeSec = Math.floor(App._pacerAccSec);
-    if (wholeSec < 1) return;
-    App._pacerAccSec -= wholeSec;
-
-    const prevBucket = Math.floor(App.pacer.elapsed / 10);
-    App.pacer.rem = Math.max(0, App.pacer.rem - wholeSec);
-    App.pacer.elapsed += wholeSec;
-    document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${App.pacer.rem}s`;
-    if (document.getElementById('rhythmRampToggle').checked && Math.floor(App.pacer.elapsed / 10) > prevBucket && App.pacer.rem > 0 && App.pacer.bpm < 320) {
-      App.setRhythmBpm(Math.min(320, App.pacer.bpm + 10));
-    }
-    if (App.pacer.rem <= 0) App.finishRhythmSet();
-  }, 250);
-};
-
-App.finishRhythmSet = function () {
-  clearInterval(App.pacer.iv);
-  clearInterval(App.pacer.secIv);
-  clearInterval(App.pacer.restIv);
-  App.pacer.running = false;
-  document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
-  App.playChime();
-  const isPriv = !!(App.pacer.linkedExId && App.isExercisePrivate(App.pacer.linkedExId, App.pacer.linkedDay));
-  let loggedViaSet = false;
-  if (App.pacer.linkedExId && App.pacer.linkedTab === 'rhythm') {
-    App.recordLastPerformance(App.pacer.linkedExId, `${App.pacer.bpm} BPM (${App.pacer.dur}s)`);
-    if (App.markNextIncompleteSet) loggedViaSet = !!App.markNextIncompleteSet(App.pacer.linkedExId, App.pacer.linkedDay, 'pacer');
-  }
-  if (!loggedViaSet) {
-    App.recordActivityToday(1, isPriv);
-    App.saveState();
-  }
-
-  const totalRest = App.getRestDuration();
-  App.pacer.restRem = totalRest;
-  App.pacer.restPaused = false;
-  App._pacerRestLastTickMs = performance.now();
-  App._pacerRestAccSec = 0;
-  document.getElementById('rhythmAutoRestBanner')?.classList.remove('hidden');
-  const rRestBtn = document.getElementById('rhythmRestPauseBtn');
-  if (rRestBtn) rRestBtn.textContent = 'Pause Rest ⏸';
-  document.getElementById('rhythmRestCountdown').textContent = `${App.pacer.restRem}s`;
-
-  App.pacer.restIv = setInterval(() => {
-    const now = performance.now();
-    if (App.pacer.restPaused) { App._pacerRestLastTickMs = now; return; }
-    App._pacerRestAccSec += (now - App._pacerRestLastTickMs) / 1000;
-    App._pacerRestLastTickMs = now;
-    const wholeSec = Math.floor(App._pacerRestAccSec);
-    if (wholeSec < 1) return;
-    App._pacerRestAccSec -= wholeSec;
-    App.pacer.restRem = Math.max(0, App.pacer.restRem - wholeSec);
-    document.getElementById('rhythmRestCountdown').textContent = `${App.pacer.restRem}s`;
-    if (App.pacer.restRem <= 0) App.skipRhythmRest();
-  }, 250);
-};
-
-App.toggleRhythmRestPause = function () {
-  App.pacer.restPaused = !App.pacer.restPaused;
-  App._pacerRestLastTickMs = performance.now();
-  document.getElementById('rhythmRestPauseBtn').textContent = App.pacer.restPaused ? 'Resume Rest ▶' : 'Pause Rest ⏸';
-};
-
-App.skipRhythmRest = function () {
-  clearInterval(App.pacer.restIv);
-  document.getElementById('rhythmAutoRestBanner').classList.add('hidden');
-  App.setRhythmBpm(App.pacer.baseBpm);
-  App.resetRhythmPacer();
-  App.toggleRhythmPacer();
-};
-
-App.resetRhythmPacer = function () {
-  clearInterval(App.pacer.iv);
-  clearInterval(App.pacer.secIv);
-  clearInterval(App.pacer.restIv);
-  App.pacer.running = false;
-  App.pacer.elapsed = 0;
-  App._pacerAccSec = 0;
-  App.pacer.dur = Number(document.getElementById('rhythmDurationSelect').value) || 30;
-  App.pacer.rem = App.pacer.dur;
-  document.getElementById('rhythmTimerDisplay').textContent = `Remaining: ${App.pacer.rem}s`;
-  document.getElementById('rhythmToggleBtn').textContent = 'Start Pacer';
-  const rRestBtn = document.getElementById('rhythmRestPauseBtn');
-  if (rRestBtn) rRestBtn.textContent = 'Pause Rest ⏸';
-  document.getElementById('rhythmAutoRestBanner').classList.add('hidden');
-  App.resetGlideSensor();
-};
-
-App.resetGlideSensor = function () {
-  App.glideState = { activePointerId: null, lastX: null, dir: 0, peakX: null, reversals: [], count: 0, lastSpanPx: 0 };
-  const bpmEl = document.getElementById('glideLiveBpm');
-  if (bpmEl) {
-    bpmEl.textContent = '0 BPM';
-    document.getElementById('glideStrokeWidth').textContent = '—';
-    document.getElementById('glideTotalCount').textContent = '0';
-    document.getElementById('glideSensorStatus').textContent = 'Hold & glide left ↔ right inside pad';
-  }
-};
-
-App.handleGlidePointer = function (e) {
-  if (App.glideState.activePointerId !== e.pointerId) return;
-  const pad = document.getElementById('glideSensorPad');
-  if (!pad) return;
-  e.preventDefault();
-  const rect = pad.getBoundingClientRect();
-  const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-  document.getElementById('glideCursorLine').style.left = `${(x / rect.width) * 100}%`;
-  if (App.glideState.lastX === null) { App.glideState.lastX = x; App.glideState.peakX = x; return; }
-  const dx = x - App.glideState.lastX;
-  if (Math.abs(dx) < 4) return;
-  const newDir = dx > 0 ? 1 : -1;
-  if (App.glideState.dir !== 0 && newDir !== App.glideState.dir) {
-    const spanPx = Math.abs(App.glideState.lastX - App.glideState.peakX);
-    App.glideState.peakX = App.glideState.lastX;
-    App.glideState.lastSpanPx = spanPx;
-    App.glideState.count++;
-    const now = performance.now();
-    App.glideState.reversals.push(now);
-    App.glideState.reversals = App.glideState.reversals.filter(t => now - t <= 3000);
-    let liveBpm = 0;
-    if (App.glideState.reversals.length >= 2) {
-      const spanSec = (now - App.glideState.reversals[0]) / 1000;
-      if (spanSec > 0.15) liveBpm = Math.round(((App.glideState.reversals.length - 1) / spanSec) * 60);
-    }
-    const approxInches = (spanPx / 96).toFixed(1);
-    const formNote = spanPx < 35 ? 'Too tiny' : spanPx <= 210 ? 'Ideal (1–2 in) ✓' : 'Too wide';
-    document.getElementById('glideLiveBpm').textContent = `${liveBpm} BPM`;
-    document.getElementById('glideStrokeWidth').textContent = `~${approxInches}" (${formNote})`;
-    document.getElementById('glideTotalCount').textContent = App.glideState.count;
-    document.getElementById('glideSensorStatus').textContent = `${liveBpm >= App.pacer.bpm - 15 ? '🔥 On Target Pace!' : '⚡ Keep Smooth Tempo'} • ${liveBpm} BPM`;
-  }
-  App.glideState.dir = newDir;
-  App.glideState.lastX = x;
 };
 
 // ---------------- ALL ACTIVITY HISTORY (Grouped Rows, Date/Type Filter, Details Edit/Delete, Add Past) ----------------
@@ -721,6 +306,7 @@ App.resolveEntryIso = function (entry) {
 
 App.inferCardioTypeForWorkout = function (s) {
   const txt = `${(s && s.name) || ''} ${(s && s.gear) || ''}`.toLowerCase();
+  if (/cool-?down|shadow boxing/.test(txt)) return '';
   if (/boxing/.test(txt)) return 'boxing';
   if (/treadmill/.test(txt)) return 'treadmill';
   if (/arm crank|mini-?cycle.*arm/.test(txt)) return 'cycle-arms';
@@ -781,23 +367,44 @@ App.buildAllHistoryItems = function () {
 
   const workoutNameKeys = new Set();
   const scoreIcons = { boxing: '🥊', treadmill: '🏃', 'cycle-legs': '🚴', 'cycle-arms': '🚴' };
-  wGroups.forEach(g => {
+  const wList = Array.from(wGroups.values());
+
+  // Pass 1: exact exercise ID match (prevents Cool-Down or Shadow Boxing from stealing the main workout's score)
+  wList.forEach(g => {
     workoutNameKeys.add(`${g.isoDate}|${String(g.title || '').toLowerCase()}`);
-    const cType = App.inferCardioTypeForWorkout(g.sample);
-    if (cType && g.isoDate) {
-      let matchIdx = -1;
-      for (let i = 0; i < cardioLogs.length; i++) {
-        if (matchedScoreIdxs.has(i) || !cardioLogs[i]) continue;
-        if (App.resolveEntryIso(cardioLogs[i]) !== g.isoDate) continue;
-        const ct = cardioLogs[i].type;
-        const isCyclePair = (cType === 'cycle-legs' || cType === 'cycle-arms') && (ct === 'cycle-legs' || ct === 'cycle-arms');
-        if (ct === cType || isCyclePair) { matchIdx = i; break; }
+    const gExId = g.sample && g.sample.exId;
+    if (!gExId || !g.isoDate) return;
+    for (let i = 0; i < cardioLogs.length; i++) {
+      if (matchedScoreIdxs.has(i) || !cardioLogs[i]) continue;
+      if (App.resolveEntryIso(cardioLogs[i]) !== g.isoDate) continue;
+      if (cardioLogs[i].exId && cardioLogs[i].exId === gExId) {
+        matchedScoreIdxs.add(i);
+        g.attachedScore = cardioLogs[i];
+        g.attachedScoreIdx = i;
+        if (scoreIcons[cardioLogs[i].type]) g.icon = scoreIcons[cardioLogs[i].type];
+        break;
       }
-      if (matchIdx !== -1) {
-        matchedScoreIdxs.add(matchIdx);
-        g.attachedScore = cardioLogs[matchIdx];
-        g.attachedScoreIdx = matchIdx;
-        if (scoreIcons[cType]) g.icon = scoreIcons[cType];
+    }
+  });
+
+  // Pass 2: fallback match by cardio type for legacy scores without exId (excluding cool-downs & shadow boxing)
+  wList.forEach(g => {
+    if (!g.attachedScore && g.isoDate) {
+      const cType = App.inferCardioTypeForWorkout(g.sample);
+      if (cType) {
+        for (let i = 0; i < cardioLogs.length; i++) {
+          if (matchedScoreIdxs.has(i) || !cardioLogs[i] || cardioLogs[i].exId) continue;
+          if (App.resolveEntryIso(cardioLogs[i]) !== g.isoDate) continue;
+          const ct = cardioLogs[i].type;
+          const isCyclePair = (cType === 'cycle-legs' || cType === 'cycle-arms') && (ct === 'cycle-legs' || ct === 'cycle-arms');
+          if (ct === cType || isCyclePair) {
+            matchedScoreIdxs.add(i);
+            g.attachedScore = cardioLogs[i];
+            g.attachedScoreIdx = i;
+            if (scoreIcons[cType]) g.icon = scoreIcons[cType];
+            break;
+          }
+        }
       }
     }
     const scoreSnippet = App.formatAttachedScoreSnippet(g.attachedScore);
@@ -1022,7 +629,8 @@ App.openHistoryDetail = function (itemIdx) {
       parts.push(row('Mode', c.level || '—'));
     } else if (c.type === 'treadmill') {
       const hasInc = c.incline !== '' && c.incline != null;
-      parts.push(row('Speed', c.speed || '—'));
+      const unit = (App.state.treadmill && App.state.treadmill.unit) || 'km/h';
+      parts.push(row('Speed', c.speed ? `${c.speed} ${unit}` : '—'));
       parts.push(row('Incline', hasInc ? String(c.incline) : '—'));
     } else if (c.resistance) {
       parts.push(row('Tension', c.resistance));
@@ -1388,7 +996,7 @@ App.deleteHistoryEntry = function () {
   });
 };
 
-// ---------------- ADD PAST ENTRY MODAL ----------------
+// ---------------- ADD PAST ENTRY MODAL (3 Clean Tabs: Move + Optional Score, Water, Note/Effort) ----------------
 App.openAddPastModal = function () {
   const d = new Date();
   d.setDate(d.getDate() - 1);
@@ -1403,8 +1011,6 @@ App.openAddPastModal = function () {
       return `<option value="${id}">${f.icon} ${App.escapeHtml(f.name)}</option>`;
     }).join('');
   }
-  const setsInp = document.getElementById('addPastSetsInput');
-  if (setsInp) setsInp.value = '3';
   const locSel = document.getElementById('addPastLocSelect');
   if (locSel) locSel.value = 'out_of_bed';
   App.populateAddPastExercises();
@@ -1412,39 +1018,69 @@ App.openAddPastModal = function () {
   const bHits = document.getElementById('addPastBoxHitsInput');
   if (bHits) bHits.value = '';
   const bMode = document.getElementById('addPastBoxModeInput');
-  if (bMode) bMode.value = App.state.lastBoxingMode || '';
+  if (bMode) bMode.value = '';
   const tmSpd = document.getElementById('addPastTmSpdInput');
-  if (tmSpd) tmSpd.value = App.state.treadmill.inclineWalkSpeed;
+  if (tmSpd) tmSpd.value = '';
   const tmInc = document.getElementById('addPastTmIncInput');
-  if (tmInc) tmInc.value = App.state.treadmill.inclineLevel;
-  const wInp = document.getElementById('addPastWaterInput');
-  if (wInp) wInp.value = String(App.state.waterGoalMl || 1000);
-  const rpeSel = document.getElementById('addPastRpeSelect');
-  if (rpeSel) rpeSel.value = '';
-  const nTxt = document.getElementById('addPastNoteText');
-  if (nTxt) nTxt.value = '';
+  if (tmInc) tmInc.value = '';
+  const cycRes = document.getElementById('addPastCycleResInput');
+  if (cycRes) cycRes.value = '';
 
+  App.onAddPastDateChange();
   App.setAddPastType('workout');
-  App.onAddPastScoreTypeChange();
   App.openModal('addPastModal');
 };
 
+App.onAddPastDateChange = function () {
+  const iso = document.getElementById('addPastDateInput')?.value || App.getIsoDate();
+  const [y, m, d] = iso.split('-').map(Number);
+  const localeDate = new Date(y, (m || 1) - 1, d || 1).toLocaleDateString();
+  const dayName = App.getDayNameFromIso(iso);
+
+  const wInp = document.getElementById('addPastWaterInput');
+  if (wInp) {
+    const existingWater = App.state.waterLogs && Number(App.state.waterLogs[iso]);
+    wInp.value = String(existingWater > 0 ? existingWater : (App.state.waterGoalMl || 1000));
+  }
+  const rpeSel = document.getElementById('addPastRpeSelect');
+  if (rpeSel) {
+    const existingEff = (App.state.sessionLogs || []).find(s => s && (s.isoDate === iso || (s.date === localeDate && s.day === dayName)));
+    rpeSel.value = existingEff ? (existingEff.rpe || '') : '';
+  }
+  const nTxt = document.getElementById('addPastNoteText');
+  if (nTxt) {
+    nTxt.value = (App.state.noteHistory && App.state.noteHistory[iso]) || '';
+  }
+};
+
 App.setAddPastType = function (type) {
-  App._addPastType = type;
+  App._addPastType = ['workout', 'water', 'note'].includes(type) ? type : 'workout';
   const act = 'bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-sm font-semibold';
   const inact = 'text-stone-500 dark:text-stone-400 font-medium';
   const map = {
     workout: ['addPastTypeWorkout', 'addPastWorkoutFields'],
-    score: ['addPastTypeScore', 'addPastScoreFields'],
     water: ['addPastTypeWater', 'addPastWaterFields'],
     note: ['addPastTypeNote', 'addPastNoteFields']
   };
   Object.entries(map).forEach(([k, [btnId, secId]]) => {
-    const isAct = k === type;
+    const isAct = k === App._addPastType;
     const b = document.getElementById(btnId);
     if (b) b.className = `py-1.5 rounded-lg text-[11px] transition ${isAct ? act : inact}`;
     document.getElementById(secId)?.classList.toggle('hidden', !isAct);
   });
+};
+
+App._resolveAddPastSelection = function () {
+  const focusId = document.getElementById('addPastFocusSelect')?.value || 'upper';
+  const rawVal = document.getElementById('addPastExSelect')?.value || '';
+  const [exId, vIdxStr] = rawVal.split('|');
+  const vIdx = parseInt(vIdxStr, 10);
+  const builtIn = App.FOCUS_EXERCISES[focusId] || [];
+  const customs = ((App.state.customExercises && App.state.customExercises[focusId]) || []).map(App.wrapCustomExercise);
+  const ex = [...builtIn, ...customs].find(e => e.id === exId);
+  const variants = (ex && ex.variants) || [];
+  const chosen = (Number.isInteger(vIdx) && variants[vIdx]) ? variants[vIdx] : (variants[0] || null);
+  return { focusId, exId: exId || 'manual', ex, chosen };
 };
 
 App.populateAddPastExercises = function () {
@@ -1456,19 +1092,42 @@ App.populateAddPastExercises = function () {
   const builtIn = App.FOCUS_EXERCISES[focusId] || [];
   const customs = ((App.state.customExercises && App.state.customExercises[focusId]) || []).map(App.wrapCustomExercise);
   const list = [...builtIn, ...customs];
-  exSel.innerHTML = list.map(ex => {
-    const bedV = loc === 'in_bed' ? (ex.variants || []).find(v => v.mode === 'bed') : null;
-    const v = bedV || App.getCompatibleVariants(ex)[0] || ex.variants[0];
-    return `<option value="${ex.id}">${App.escapeHtml(App.formatCue(v.name))}</option>`;
-  }).join('');
-  if (prevVal && list.some(e => e.id === prevVal)) exSel.value = prevVal;
+  const opts = [];
+  const seenNames = new Set();
+
+  list.forEach(ex => {
+    const variants = ex.variants || [];
+    const compat = loc === 'in_bed'
+      ? variants.filter(v => v.mode === 'bed')
+      : App.getCompatibleVariants(ex).filter(v => v.mode !== 'bed');
+    const pool = compat.length ? compat : variants.slice(0, 1);
+    pool.forEach(v => {
+      const nm = App.formatCue(v.name);
+      if (seenNames.has(nm)) return;
+      seenNames.add(nm);
+      const rawIdx = variants.indexOf(v);
+      opts.push({ val: `${ex.id}|${rawIdx >= 0 ? rawIdx : 0}`, label: nm });
+    });
+  });
+
+  exSel.innerHTML = opts.map(o => `<option value="${App.escapeHtml(o.val)}">${App.escapeHtml(o.label)}</option>`).join('');
+  if (prevVal && opts.some(o => o.val === prevVal)) exSel.value = prevVal;
+  App.onAddPastExerciseChange();
 };
 
-App.onAddPastScoreTypeChange = function () {
-  const t = document.getElementById('addPastScoreTypeSelect')?.value || 'boxing';
-  document.getElementById('addPastBoxRow')?.classList.toggle('hidden', t !== 'boxing');
-  document.getElementById('addPastTmRow')?.classList.toggle('hidden', t !== 'treadmill');
-  document.getElementById('addPastCycleRow')?.classList.toggle('hidden', t !== 'cycle-legs');
+App.onAddPastExerciseChange = function () {
+  const { chosen } = App._resolveAddPastSelection();
+  const lvIdx = App.state.level - 1;
+  const setsInp = document.getElementById('addPastSetsInput');
+  if (setsInp && chosen && chosen.sets) {
+    setsInp.value = String(chosen.sets[lvIdx] || chosen.sets[0] || 3);
+  }
+  const cType = (chosen && chosen.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(chosen.cardioType))
+    ? chosen.cardioType : '';
+  document.getElementById('addPastCardioScoreWrap')?.classList.toggle('hidden', !cType);
+  document.getElementById('addPastBoxRow')?.classList.toggle('hidden', cType !== 'boxing');
+  document.getElementById('addPastTmRow')?.classList.toggle('hidden', cType !== 'treadmill');
+  document.getElementById('addPastCycleRow')?.classList.toggle('hidden', cType !== 'cycle-legs' && cType !== 'cycle-arms');
 };
 
 App.bumpAddPastWater = function (delta) {
@@ -1485,16 +1144,10 @@ App.saveAddPastEntry = function () {
   const dayName = App.getDayNameFromIso(iso);
 
   if (App._addPastType === 'workout') {
-    const focusId = document.getElementById('addPastFocusSelect')?.value || 'upper';
-    const exId = document.getElementById('addPastExSelect')?.value || '';
+    const { focusId, exId, chosen: resolvedChosen } = App._resolveAddPastSelection();
     const sets = Math.max(1, Math.min(10, parseInt(document.getElementById('addPastSetsInput')?.value, 10) || 3));
     const loc = document.getElementById('addPastLocSelect')?.value === 'in_bed' ? 'in_bed' : 'out_of_bed';
-
-    const builtIn = App.FOCUS_EXERCISES[focusId] || [];
-    const customs = ((App.state.customExercises && App.state.customExercises[focusId]) || []).map(App.wrapCustomExercise);
-    const ex = [...builtIn, ...customs].find(e => e.id === exId);
-    const variants = (ex && ex.variants) || [];
-    const chosen = (loc === 'in_bed' ? variants.find(v => v.mode === 'bed') : null) || (ex ? App.getCompatibleVariants(ex)[0] : null) || variants[0] || { name: 'Workout', gearTag: 'Bodyweight', sec: [40, 50, 60] };
+    const chosen = resolvedChosen || { name: 'Workout', gearTag: 'Bodyweight', sec: [40, 50, 60] };
     const lvIdx = App.state.level - 1;
     const sec = (chosen.sec && chosen.sec[lvIdx]) || 40;
     const reps = Array.isArray(chosen.reps) ? (chosen.reps[lvIdx] || chosen.reps[0] || '') : '';
@@ -1521,28 +1174,48 @@ App.saveAddPastEntry = function () {
     }
     App.state.setHistory = App.state.setHistory.slice(0, 5000);
     if (!isPriv && App.snapshotDayTargetForDate) {
-      App.snapshotDayTargetForDate(iso, (App.FOCUS_EXERCISES[focusId] || []).length || 3);
+      const existingTarget = (App.state.dayTargetsByDate && Number(App.state.dayTargetsByDate[iso])) || 0;
+      const focusTarget = (App.FOCUS_EXERCISES[focusId] || []).length || 3;
+      App.snapshotDayTargetForDate(iso, Math.max(existingTarget, focusTarget));
     }
     App.recordActivityForDate(iso, sets, isPriv);
     if (exId) App.syncCompletedSetsFromHistory(iso, exId);
-  } else if (App._addPastType === 'score') {
-    const type = document.getElementById('addPastScoreTypeSelect')?.value || 'boxing';
-    const min = Math.max(1, Number(document.getElementById('addPastScoreMinInput')?.value) || 10);
-    const entry = { date: localeDate, isoDate: iso, time: '', type, min };
-    if (type === 'boxing') {
-      entry.hits = (document.getElementById('addPastBoxHitsInput')?.value || '').trim() || '—';
-      entry.level = (document.getElementById('addPastBoxModeInput')?.value || '').trim() || '—';
-      if (entry.level !== '—') App.state.lastBoxingMode = entry.level;
-    } else if (type === 'treadmill') {
-      const rawInc = document.getElementById('addPastTmIncInput')?.value;
-      entry.speed = document.getElementById('addPastTmSpdInput')?.value || App.state.treadmill.inclineWalkSpeed;
-      entry.incline = (rawInc !== '' && rawInc != null) ? rawInc : App.state.treadmill.inclineLevel;
-    } else {
-      entry.resistance = document.getElementById('addPastCycleResInput')?.value || 'Moderate';
+
+    // Optional attached Score when user filled in Boxing / Treadmill / Mini-Cycle details
+    const cType = (chosen.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(chosen.cardioType))
+      ? chosen.cardioType : '';
+    if (cType) {
+      const totalMin = Math.max(1, Math.round((sec * sets) / 60));
+      let scoreEntry = null;
+      if (cType === 'boxing') {
+        const hits = (document.getElementById('addPastBoxHitsInput')?.value || '').trim();
+        const mode = (document.getElementById('addPastBoxModeInput')?.value || '').trim();
+        if (hits || mode) {
+          scoreEntry = { date: localeDate, isoDate: iso, time: '', exId, type: 'boxing', min: totalMin, hits: hits || '—', level: mode || '—' };
+          if (mode) App.state.lastBoxingMode = mode;
+        }
+      } else if (cType === 'treadmill') {
+        const spd = (document.getElementById('addPastTmSpdInput')?.value || '').trim();
+        const inc = (document.getElementById('addPastTmIncInput')?.value || '').trim();
+        if (spd !== '' || inc !== '') {
+          scoreEntry = {
+            date: localeDate, isoDate: iso, time: '', exId, type: 'treadmill', min: totalMin,
+            speed: spd !== '' ? spd : App.state.treadmill.inclineWalkSpeed,
+            incline: inc !== '' ? inc : App.state.treadmill.inclineLevel
+          };
+        }
+      } else {
+        const res = (document.getElementById('addPastCycleResInput')?.value || '').trim();
+        if (res) {
+          scoreEntry = { date: localeDate, isoDate: iso, time: '', exId, type: cType, min: totalMin, resistance: res };
+        }
+      }
+      if (scoreEntry) {
+        App.state.cardioLogs.unshift(scoreEntry);
+        App.state.cardioLogs = App.state.cardioLogs.slice(0, 1000);
+        App.recordActivityForDate(iso, 1, false);
+      }
     }
-    App.state.cardioLogs.unshift(entry);
-    App.state.cardioLogs = App.state.cardioLogs.slice(0, 1000);
-    App.recordActivityForDate(iso, 1, false);
   } else if (App._addPastType === 'water') {
     const ml = Math.max(0, Math.min(10000, Math.round(Number(document.getElementById('addPastWaterInput')?.value) || 0)));
     if (!App.state.waterLogs) App.state.waterLogs = {};
@@ -1570,7 +1243,7 @@ App.saveAddPastEntry = function () {
         rpe,
         min: App.estimateDayMinutes(dayName)
       };
-      const exIdx = (App.state.sessionLogs || []).findIndex(s => s && s.isoDate === iso);
+      const exIdx = (App.state.sessionLogs || []).findIndex(s => s && (s.isoDate === iso || (s.date === localeDate && s.day === dayName)));
       if (exIdx !== -1) {
         App.state.sessionLogs[exIdx] = entry;
       } else {

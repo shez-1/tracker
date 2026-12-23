@@ -252,9 +252,17 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
   if (!LN) return;
 
   const rem = App.state.reminders;
+  const todayIso = App.getIsoDate();
+  const todayName = App.getTodayDayName();
+  const hasTodayBoost = Array.isArray(App.state.setHistory) && App.state.setHistory.some(s => s && !s.isPrivate && s.date === todayIso);
+  const todayStarted = hasTodayBoost || (App.getDayCompletion ? App.getDayCompletion(todayName).anySetDone : false);
+  const snoozedToday = rem.workoutSnoozedDate === todayIso;
+  const goalMl = App.state.waterGoalMl || 1000;
+  const todayMl = App.getTodayWaterMl ? App.getTodayWaterMl() : 0;
+
   const cancelIds = [...App.WORKOUT_REMINDER_IDS, ...App.WATER_REMINDER_IDS];
-  if (!rem.workoutEnabled) cancelIds.push(App.WORKOUT_SNOOZE_ID);
-  if (!rem.waterEnabled) cancelIds.push(App.WATER_SNOOZE_ID);
+  if (!rem.workoutEnabled || todayStarted || snoozedToday) cancelIds.push(App.WORKOUT_SNOOZE_ID);
+  if (!rem.waterEnabled || todayMl >= goalMl) cancelIds.push(App.WATER_SNOOZE_ID);
 
   try {
     await LN.cancel({ notifications: cancelIds.map(id => ({ id })) });
@@ -293,11 +301,6 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
 
     // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if today already started or snoozed to tomorrow)
     if (rem.workoutEnabled) {
-      const todayName = App.getTodayDayName();
-      const todayIso = App.getIsoDate();
-      const todayStarted = App.getDayCompletion ? App.getDayCompletion(todayName).anySetDone : false;
-      const snoozedToday = rem.workoutSnoozedDate === todayIso;
-
       for (let offset = 0; offset < 7; offset++) {
         if (offset === 0 && (todayStarted || snoozedToday)) continue; // Smart skip: already worked out or skipped for today!
 
@@ -355,8 +358,6 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
     if (rem.waterEnabled) {
       const stepMins = Math.max(60, Number(rem.waterIntervalMin) || 120);
       const cupMl = App.state.waterCupMl || 200;
-      const goalMl = App.state.waterGoalMl || 1000;
-      const todayMl = App.getTodayWaterMl ? App.getTodayWaterMl() : 0;
 
       let wIdx = 0;
       for (let offset = 0; offset < 2 && wIdx < 40; offset++) {
@@ -399,12 +400,7 @@ App.snoozeWorkoutReminder = async function (option) {
       App.state.reminders.workoutSnoozedDate = App.getIsoDate();
       App.saveState();
     }
-    const LN = App.getNativePlugin('LocalNotifications');
-    if (LN) {
-      try {
-        await LN.cancel({ notifications: [{ id: 200 }, { id: 201 }, { id: App.WORKOUT_SNOOZE_ID }] });
-      } catch (e) {}
-    }
+    await App.syncNativeReminders(false);
     if (App.hideReminderSnoozeBanner) App.hideReminderSnoozeBanner();
     if (App.showToast) App.showToast('Skipped for today — next reminder tomorrow ✓');
     return;
