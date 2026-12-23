@@ -1483,7 +1483,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.13'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.14'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1565,9 +1565,62 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
+// Mobile keyboard visibility helper: keeps bottom inputs (like Training Notes) smoothly scrolled above the Android keyboard
+App.initKeyboardScrollHelper = function () {
+  if (App._kbHelperBound) return;
+  App._kbHelperBound = true;
+  let clearSpacerTimer = null;
+  const isTextField = el => {
+    if (!el) return false;
+    const tag = (el.tagName || '').toUpperCase();
+    if (tag === 'TEXTAREA') return true;
+    if (tag === 'INPUT') {
+      const t = (el.type || 'text').toLowerCase();
+      return !['checkbox', 'radio', 'range', 'button', 'submit', 'file', 'color'].includes(t);
+    }
+    return false;
+  };
+  const applySpacerAndScroll = el => {
+    if (!isTextField(el)) return;
+    clearTimeout(clearSpacerTimer);
+    const inModal = !!el.closest('.fixed');
+    const vv = window.visualViewport;
+    const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
+    const padPx = Math.max(320, kbHeight + 60);
+    if (!inModal) document.body.style.paddingBottom = `${padPx}px`;
+    const scrollIt = () => {
+      try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    };
+    scrollIt();
+    setTimeout(scrollIt, 180);
+    setTimeout(scrollIt, 380);
+  };
+  document.addEventListener('focusin', e => {
+    if (isTextField(e.target)) applySpacerAndScroll(e.target);
+  });
+  document.addEventListener('focusout', () => {
+    clearTimeout(clearSpacerTimer);
+    clearSpacerTimer = setTimeout(() => {
+      if (!isTextField(document.activeElement)) {
+        document.body.style.paddingBottom = '';
+      }
+    }, 180);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (isTextField(document.activeElement)) {
+        applySpacerAndScroll(document.activeElement);
+      } else if (window.innerHeight - window.visualViewport.height < 120) {
+        document.body.style.paddingBottom = '';
+      }
+    });
+  }
+};
+
 // Bootstrap on DOM Ready
 App.init = function () {
   App.initPWA();
+  App.initKeyboardScrollHelper();
   App.renderVersionBadge();
   App.syncWeekStartIfClean();
   App.performNewDayRolloverIfNeeded();
