@@ -344,7 +344,7 @@ App.logDayRpe = function (rpe) {
   const entry = {
     date: dateStr,
     isoDate: iso,
-    time: App.getTimeHHMM(),
+    time: iso === App.getIsoDate() ? App.getTimeHHMM() : '',
     day,
     focusId: cfg.focusId,
     focus: cfg.focus.short,
@@ -378,7 +378,7 @@ App.logCompletedSetEntry = function (day, ex, source = 'manual') {
   const entry = {
     date: targetIso,
     day,
-    time: App.getTimeHHMM(),
+    time: targetIso === App.getIsoDate() ? App.getTimeHHMM() : '',
     focus: isPriv ? 'dexterity' : cfg.focusId,
     exId: ex.id,
     name: v.name,
@@ -514,7 +514,7 @@ App.saveQuickScore = function () {
   const entry = {
     date: dateStr,
     isoDate: targetIso,
-    time: App.getTimeHHMM(),
+    time: targetIso === App.getIsoDate() ? App.getTimeHHMM() : '',
     type: ctx.type,
     min: ctx.min
   };
@@ -1062,14 +1062,10 @@ App.renderExercises = function () {
 
     const playLabel = v.breathCue ? `▶ 🌬️ ${durLabel}` : `▶ Play · ${durLabel}`;
     let primaryBtn = `<button onclick="App.openGuidedWorkout('${ex.id}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm" title="Start just this exercise in full-screen player">${playLabel}</button>`;
-    let extraLogBtn = '';
     if (v.tool === 'tapLab' && App.isPrivateVisible()) {
       primaryBtn = `<button onclick="App.openTapLabModal('${ex.id}', ${targetSec}, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white transition shadow-sm">⚡ ${durLabel} Lab</button>`;
     } else if (v.tool === 'pacer') {
       primaryBtn = `<button onclick="App.openPerfLabModal('rhythm', '${ex.id}', ${targetSec}, ${v.pacerBpm || 120}, ${!!v.pacerRamp}, null, '${day}')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm">🎵 ${durLabel} Pacer</button>`;
-    } else if (v.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(v.cardioType)) {
-      const icon = v.cardioType === 'boxing' ? '🥊' : v.cardioType === 'treadmill' ? '🏃' : '🚴';
-      extraLogBtn = `<button onclick="App.openQuickScoreModal('${ex.id}', '${day}')" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 transition">${icon} Score</button>`;
     }
 
     const swapBtn = isBonusCard
@@ -1128,7 +1124,7 @@ App.renderExercises = function () {
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
         <div class="flex flex-wrap items-center gap-1.5">${setPills}</div>
-        <div class="flex items-center gap-1">${extraLogBtn}${swapBtn}</div>
+        <div class="flex items-center gap-1">${swapBtn}</div>
       </div>
 
       <details class="guide-details text-[11px] text-stone-500 dark:text-stone-400">
@@ -1419,7 +1415,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.7'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.9'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');

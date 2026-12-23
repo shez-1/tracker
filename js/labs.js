@@ -232,14 +232,13 @@ App.glideState = { activePointerId: null, lastX: null, dir: 0, peakX: null, reve
 App.renderPersonalBestsStrip = function () {
   const el = document.getElementById('perfPersonalBestsStrip');
   if (!el) return;
-  const pb = App.getPersonalBests();
   const priv = App.isPrivateVisible();
   const totalSets = (App.state.setHistory || []).filter(s => s && (priv || !s.isPrivate)).length;
   const effDates = App.getEffectiveActivityDates ? App.getEffectiveActivityDates() : (App.state.activityDates || {});
   const activeDaysTotal = Object.values(effDates).filter(v => Number(v) > 0).length;
-  const hasInc = pb.topTreadmill && pb.topTreadmill.incline !== null && pb.topTreadmill.incline !== undefined && pb.topTreadmill.incline !== '';
-  const tmLabel = pb.topTreadmill
-    ? `${pb.topTreadmill.speed || '—'} / Inc ${hasInc ? pb.topTreadmill.incline : '—'}` : '—';
+  const streakWeeks = App.getAutoWeeklyStreak ? App.getAutoWeeklyStreak() : 0;
+  const waterVals = Object.values(App.state.waterLogs || {}).map(Number).filter(v => Number.isFinite(v) && v > 0);
+  const avgWater = waterVals.length ? Math.round(waterVals.reduce((a, b) => a + b, 0) / waterVals.length) : 0;
   el.innerHTML = `
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
       <div class="text-[10px] uppercase text-stone-400">Sets Logged</div>
@@ -250,12 +249,12 @@ App.renderPersonalBestsStrip = function () {
       <div class="text-xs sm:text-sm font-bold text-teal-500 tabular-nums mt-0.5">${activeDaysTotal}</div>
     </div>
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
-      <div class="text-[10px] uppercase text-stone-400">Best Boxing</div>
-      <div class="text-xs sm:text-sm font-bold text-amber-500 tabular-nums mt-0.5">${pb.bestBoxingHits ? `${pb.bestBoxingHits} hits` : '—'}</div>
+      <div class="text-[10px] uppercase text-stone-400">Week Streak</div>
+      <div class="text-xs sm:text-sm font-bold text-amber-500 tabular-nums mt-0.5">🔥 ${streakWeeks}w</div>
     </div>
     <div class="p-2 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-center">
-      <div class="text-[10px] uppercase text-stone-400">Top Treadmill</div>
-      <div class="text-xs sm:text-sm font-bold text-sky-500 tabular-nums mt-0.5">${App.escapeHtml(tmLabel)}</div>
+      <div class="text-[10px] uppercase text-stone-400">Avg Water</div>
+      <div class="text-xs sm:text-sm font-bold text-sky-500 tabular-nums mt-0.5">${avgWater ? `${avgWater} ml` : '—'}</div>
     </div>`;
 };
 
@@ -665,11 +664,40 @@ App.resolveEntryIso = function (entry) {
   return '';
 };
 
+App.inferCardioTypeForWorkout = function (s) {
+  const txt = `${(s && s.name) || ''} ${(s && s.gear) || ''}`.toLowerCase();
+  if (/boxing/.test(txt)) return 'boxing';
+  if (/treadmill/.test(txt)) return 'treadmill';
+  if (/arm crank|mini-?cycle.*arm/.test(txt)) return 'cycle-arms';
+  if (/mini-?cycle/.test(txt)) return 'cycle-legs';
+  return '';
+};
+
+App.formatAttachedScoreSnippet = function (c) {
+  if (!c) return '';
+  if (c.type === 'boxing') {
+    if (c.hits && c.hits !== '—') return ` · ${c.hits} hits`;
+    if (c.level && c.level !== '—') return ` · ${c.level}`;
+    return '';
+  }
+  if (c.type === 'treadmill') {
+    const parts = [];
+    const unit = (App.state.treadmill && App.state.treadmill.unit) || 'km/h';
+    if (c.speed !== '' && c.speed != null) parts.push(`${c.speed} ${unit}`);
+    if (c.incline !== '' && c.incline != null) parts.push(`Inc ${c.incline}`);
+    return parts.length ? ` · ${parts.join(' · ')}` : '';
+  }
+  if (c.resistance) return ` · ${c.resistance}`;
+  return '';
+};
+
 App.buildAllHistoryItems = function () {
   const priv = App.isPrivateVisible();
   const items = [];
+  const cardioLogs = App.state.cardioLogs || [];
+  const matchedScoreIdxs = new Set();
 
-  // 1. Grouped Workouts from setHistory (same date + exercise + location -> 1 clean row)
+  // 1. Grouped Workouts from setHistory (same date + exercise + location -> 1 clean row, with matching same-day Score attached)
   const wGroups = new Map();
   (App.state.setHistory || []).forEach((s, idx) => {
     if (!s || (!priv && s.isPrivate)) return;
@@ -695,12 +723,34 @@ App.buildAllHistoryItems = function () {
     g.indices.push(idx);
     if (s.time && (!g.time || s.time > g.time)) g.time = s.time;
   });
+
+  const workoutNameKeys = new Set();
+  const scoreIcons = { boxing: '🥊', treadmill: '🏃', 'cycle-legs': '🚴', 'cycle-arms': '🚴' };
   wGroups.forEach(g => {
-    g.rowTitle = `${g.title} (${g.sets} ${g.sets === 1 ? 'set' : 'sets'})`;
+    workoutNameKeys.add(`${g.isoDate}|${String(g.title || '').toLowerCase()}`);
+    const cType = App.inferCardioTypeForWorkout(g.sample);
+    if (cType && g.isoDate) {
+      let matchIdx = -1;
+      for (let i = 0; i < cardioLogs.length; i++) {
+        if (matchedScoreIdxs.has(i) || !cardioLogs[i]) continue;
+        if (App.resolveEntryIso(cardioLogs[i]) !== g.isoDate) continue;
+        const ct = cardioLogs[i].type;
+        const isCyclePair = (cType === 'cycle-legs' || cType === 'cycle-arms') && (ct === 'cycle-legs' || ct === 'cycle-arms');
+        if (ct === cType || isCyclePair) { matchIdx = i; break; }
+      }
+      if (matchIdx !== -1) {
+        matchedScoreIdxs.add(matchIdx);
+        g.attachedScore = cardioLogs[matchIdx];
+        g.attachedScoreIdx = matchIdx;
+        if (scoreIcons[cType]) g.icon = scoreIcons[cType];
+      }
+    }
+    const scoreSnippet = App.formatAttachedScoreSnippet(g.attachedScore);
+    g.rowTitle = `${g.title} (${g.sets} ${g.sets === 1 ? 'set' : 'sets'}${scoreSnippet})`;
     items.push(g);
   });
 
-  // 2. Scored Sessions (Boxing / Treadmill / Mini-Cycle)
+  // 2. Standalone Scored Sessions (only shown if no matching same-day workout row existed)
   const scoreMeta = {
     boxing: { icon: '🥊', label: 'Music Boxing Score' },
     treadmill: { icon: '🏃', label: 'Treadmill Score' },
@@ -708,29 +758,32 @@ App.buildAllHistoryItems = function () {
     'cycle-arms': { icon: '💪', label: 'Mini Cycle (Arms)' },
     step: { icon: '🪜', label: 'Step Cardio' }
   };
-  (App.state.cardioLogs || []).forEach((c, idx) => {
-    if (!c) return;
+  cardioLogs.forEach((c, idx) => {
+    if (!c || matchedScoreIdxs.has(idx)) return;
     const meta = scoreMeta[c.type] || { icon: '❤️', label: 'Cardio Score' };
+    const snippet = App.formatAttachedScoreSnippet(c);
     items.push({
       kind: 'score',
       isoDate: App.resolveEntryIso(c),
       time: c.time || '',
       icon: meta.icon,
       title: meta.label,
-      rowTitle: meta.label,
+      rowTitle: snippet ? `${meta.label} (${snippet.replace(/^ · /, '')})` : meta.label,
       index: idx,
       raw: c
     });
   });
 
-  // 3. Longest Holds (under Workouts filter — hide any legacy/private grip holds while locked)
+  // 3. Legacy Standalone Holds (skip if a matching same-day workout row already exists)
   (App.state.holdPrs || []).forEach((h, idx) => {
     if (!h) return;
     const isPrivHold = !!(h.isPrivate || /grip|tap|glide/i.test(String(h.name || '')));
     if (!priv && isPrivHold) return;
+    const hIso = App.resolveEntryIso(h);
+    if (workoutNameKeys.has(`${hIso}|${String(h.name || '').toLowerCase()}`)) return;
     items.push({
       kind: 'hold',
-      isoDate: App.resolveEntryIso(h),
+      isoDate: hIso,
       time: h.time || '',
       icon: '⏱️',
       title: h.name || 'Hold',
@@ -824,7 +877,6 @@ App.renderAllHistoryList = function () {
     const filters = [
       ['all', 'All'],
       ['workout', 'Workouts'],
-      ['score', 'Scores'],
       ['water', 'Water'],
       ['effort', 'Effort'],
       ['note', 'Notes']
@@ -843,7 +895,7 @@ App.renderAllHistoryList = function () {
   const filtered = allItems.filter(it => {
     if (App._histDateFilter && it.isoDate !== App._histDateFilter) return false;
     if (App._histTypeFilter === 'all') return true;
-    if (App._histTypeFilter === 'workout') return it.kind === 'workout' || it.kind === 'hold';
+    if (App._histTypeFilter === 'workout') return it.kind === 'workout' || it.kind === 'score' || it.kind === 'hold';
     return it.kind === App._histTypeFilter;
   });
   App._histCachedItems = filtered;
@@ -880,16 +932,33 @@ App.openHistoryDetail = function (itemIdx) {
   if (item.kind === 'workout') {
     const s = item.sample || {};
     const fc = App.FOCUSES[s.focus];
-    html = [
+    const parts = [
       row('Date', item.isoDate || '—'),
       row('Time', item.time || '—'),
       row('Focus', fc ? fc.name : (s.focus || '—')),
+      row('Level', `Lv.${s.level || 1}`),
       row('Gear', s.gear || '—'),
       row('Where', s.location === 'in_bed' ? '🛏️ In Bed' : '🏠 Out of Bed'),
       row('Sets', String(item.sets)),
-      row('Duration / set', App.formatShortDur(Number(s.sec) || 30)),
-      row('Energy', s.energy === 'low_energy' ? '🪫 Low Energy' : '🔋 Fresh')
-    ].join('');
+      row('Duration / set', App.formatShortDur(Number(s.sec) || 30))
+    ];
+    if (s.reps) parts.push(row('Reps', s.reps));
+    parts.push(row('Energy', s.energy === 'low_energy' ? '🪫 Low Energy' : '🔋 Fresh'));
+    if (item.attachedScore) {
+      const c = item.attachedScore;
+      if (c.type === 'boxing') {
+        parts.push(row('Hit Score', c.hits || '—'));
+        parts.push(row('Mode', c.level || '—'));
+      } else if (c.type === 'treadmill') {
+        const hasInc = c.incline !== '' && c.incline != null;
+        const unit = (App.state.treadmill && App.state.treadmill.unit) || 'km/h';
+        parts.push(row('Speed', c.speed ? `${c.speed} ${unit}` : '—'));
+        parts.push(row('Incline', hasInc ? String(c.incline) : '—'));
+      } else if (c.resistance) {
+        parts.push(row('Tension', c.resistance));
+      }
+    }
+    html = parts.join('');
   } else if (item.kind === 'score') {
     const c = item.raw || {};
     const parts = [row('Date', item.isoDate || c.date || '—'), row('Minutes', `${c.min || 0} min`)];
@@ -948,14 +1017,39 @@ App.startEditHistoryEntry = function () {
     html = `
       <div class="grid grid-cols-2 gap-2">
         <div><label class="text-[11px] text-stone-400">Date</label><input id="edHistDate" type="date" value="${esc(item.isoDate)}" class="${inpCls}"></div>
-        <div><label class="text-[11px] text-stone-400">Time</label><input id="edHistTime" type="time" value="${esc(item.time || '13:00')}" class="${inpCls}"></div>
+        <div><label class="text-[11px] text-stone-400">Time (optional)</label><input id="edHistTime" type="time" value="${esc(item.time || '')}" class="${inpCls}"></div>
       </div>
       <div><label class="text-[11px] text-stone-400">Exercise Name</label><input id="edHistName" type="text" value="${esc(item.title)}" class="${inpCls}"></div>
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         <div><label class="text-[11px] text-stone-400">Sets</label><input id="edHistSets" type="number" min="1" max="10" value="${item.sets}" class="${inpCls}"></div>
         <div><label class="text-[11px] text-stone-400">Sec / set</label><input id="edHistSec" type="number" min="5" max="3600" value="${Number(s.sec) || 30}" class="${inpCls}"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="text-[11px] text-stone-400">Reps (optional)</label><input id="edHistReps" type="text" value="${esc(s.reps || '')}" placeholder="e.g. 10–12 reps" class="${inpCls}"></div>
         <div><label class="text-[11px] text-stone-400">Where</label><select id="edHistLoc" class="${inpCls}"><option value="out_of_bed" ${s.location !== 'in_bed' ? 'selected' : ''}>Out of Bed</option><option value="in_bed" ${s.location === 'in_bed' ? 'selected' : ''}>In Bed</option></select></div>
       </div>`;
+    if (item.attachedScore) {
+      const c = item.attachedScore;
+      html += `<div class="pt-1 border-t border-stone-200 dark:border-stone-800 text-[11px] font-semibold text-stone-500">Logged Score</div>`;
+      if (c.type === 'boxing') {
+        html += `<div class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] text-stone-400">Hit Score</label><input id="edHistHits" type="number" value="${c.hits && c.hits !== '—' ? esc(c.hits) : ''}" class="${inpCls}"></div>
+          <div><label class="text-[11px] text-stone-400">Mode</label><input id="edHistMode" type="text" value="${c.level && c.level !== '—' ? esc(c.level) : ''}" class="${inpCls}"></div>
+        </div>`;
+      } else if (c.type === 'treadmill') {
+        const incVal = (c.incline !== '' && c.incline != null) ? String(c.incline) : '';
+        html += `<div class="grid grid-cols-2 gap-2">
+          <div><label class="text-[11px] text-stone-400">Speed</label><input id="edHistSpeed" type="number" step="0.5" value="${esc(c.speed || '')}" class="${inpCls}"></div>
+          <div><label class="text-[11px] text-stone-400">Incline</label><input id="edHistIncline" type="number" min="0" max="12" value="${esc(incVal)}" class="${inpCls}"></div>
+        </div>`;
+      } else {
+        html += `<div><label class="text-[11px] text-stone-400">Tension</label><select id="edHistRes" class="${inpCls}">
+          <option value="Light" ${c.resistance === 'Light' ? 'selected' : ''}>Light</option>
+          <option value="Moderate" ${c.resistance === 'Moderate' || !c.resistance ? 'selected' : ''}>Moderate</option>
+          <option value="Firm" ${c.resistance === 'Firm' ? 'selected' : ''}>Firm</option>
+        </select></div>`;
+      }
+    }
   } else if (item.kind === 'score') {
     const c = item.raw || {};
     html = `
@@ -1049,10 +1143,11 @@ App.saveEditHistoryEntry = function () {
   const newLocaleDate = new Date(y, (m || 1) - 1, d || 1).toLocaleDateString();
 
   if (item.kind === 'workout') {
-    const newTime = document.getElementById('edHistTime')?.value || item.time || '13:00';
+    const newTime = (document.getElementById('edHistTime')?.value || '').trim();
     const newName = (document.getElementById('edHistName')?.value || '').trim() || item.title;
     const newSets = Math.max(1, Math.min(10, parseInt(document.getElementById('edHistSets')?.value, 10) || item.sets));
     const newSec = Math.max(5, Math.min(3600, parseInt(document.getElementById('edHistSec')?.value, 10) || 30));
+    const newReps = (document.getElementById('edHistReps')?.value || '').trim();
     const newLoc = document.getElementById('edHistLoc')?.value === 'in_bed' ? 'in_bed' : 'out_of_bed';
 
     const base = item.sample || {};
@@ -1070,6 +1165,7 @@ App.saveEditHistoryEntry = function () {
         time: newTime,
         name: newName,
         sec: newSec,
+        reps: newReps,
         location: newLoc
       });
     }
@@ -1078,6 +1174,29 @@ App.saveEditHistoryEntry = function () {
     if (base.exId) {
       if (item.isoDate) App.syncCompletedSetsFromHistory(item.isoDate, base.exId);
       App.syncCompletedSetsFromHistory(newIso, base.exId);
+    }
+    if (item.attachedScoreIdx !== undefined && App.state.cardioLogs[item.attachedScoreIdx]) {
+      const c = App.state.cardioLogs[item.attachedScoreIdx];
+      const oldIso = item.isoDate;
+      c.isoDate = newIso;
+      c.date = newLocaleDate;
+      c.time = newTime;
+      c.min = Math.max(1, Math.round((newSec * newSets) / 60));
+      if (oldIso && oldIso !== newIso) {
+        App.recordActivityForDate(oldIso, -1, false);
+        App.recordActivityForDate(newIso, 1, false);
+      }
+      if (c.type === 'boxing') {
+        c.hits = (document.getElementById('edHistHits')?.value || '').trim() || '—';
+        c.level = (document.getElementById('edHistMode')?.value || '').trim() || '—';
+        if (c.level !== '—') App.state.lastBoxingMode = c.level;
+      } else if (c.type === 'treadmill') {
+        const rawInc = document.getElementById('edHistIncline')?.value;
+        c.speed = document.getElementById('edHistSpeed')?.value || c.speed;
+        c.incline = (rawInc !== '' && rawInc != null) ? rawInc : c.incline;
+      } else {
+        c.resistance = document.getElementById('edHistRes')?.value || 'Moderate';
+      }
     }
   } else if (item.kind === 'score') {
     const c = App.state.cardioLogs[item.index];
@@ -1163,6 +1282,10 @@ App.deleteHistoryEntry = function () {
     App.state.setHistory = (App.state.setHistory || []).filter((_, idx) => !removeSet.has(idx));
     if (item.isoDate) App.recordActivityForDate(item.isoDate, -item.sets, isPriv);
     if (item.isoDate && base.exId) App.syncCompletedSetsFromHistory(item.isoDate, base.exId);
+    if (item.attachedScoreIdx !== undefined && App.state.cardioLogs[item.attachedScoreIdx]) {
+      App.state.cardioLogs.splice(item.attachedScoreIdx, 1);
+      if (item.isoDate) App.recordActivityForDate(item.isoDate, -1, false);
+    }
   } else if (item.kind === 'score') {
     App.state.cardioLogs.splice(item.index, 1);
     if (item.isoDate) App.recordActivityForDate(item.isoDate, -1, false);
@@ -1214,11 +1337,11 @@ App.openAddPastModal = function () {
       return `<option value="${id}">${f.icon} ${App.escapeHtml(f.name)}</option>`;
     }).join('');
   }
-  App.populateAddPastExercises();
   const setsInp = document.getElementById('addPastSetsInput');
   if (setsInp) setsInp.value = '3';
   const locSel = document.getElementById('addPastLocSelect');
   if (locSel) locSel.value = 'out_of_bed';
+  App.populateAddPastExercises();
 
   const bHits = document.getElementById('addPastBoxHitsInput');
   if (bHits) bHits.value = '';
@@ -1260,15 +1383,19 @@ App.setAddPastType = function (type) {
 
 App.populateAddPastExercises = function () {
   const focusId = document.getElementById('addPastFocusSelect')?.value || 'upper';
+  const loc = document.getElementById('addPastLocSelect')?.value || 'out_of_bed';
   const exSel = document.getElementById('addPastExSelect');
   if (!exSel) return;
+  const prevVal = exSel.value;
   const builtIn = App.FOCUS_EXERCISES[focusId] || [];
   const customs = ((App.state.customExercises && App.state.customExercises[focusId]) || []).map(App.wrapCustomExercise);
   const list = [...builtIn, ...customs];
   exSel.innerHTML = list.map(ex => {
-    const v = App.getCompatibleVariants(ex)[0] || ex.variants[0];
+    const bedV = loc === 'in_bed' ? (ex.variants || []).find(v => v.mode === 'bed') : null;
+    const v = bedV || App.getCompatibleVariants(ex)[0] || ex.variants[0];
     return `<option value="${ex.id}">${App.escapeHtml(App.formatCue(v.name))}</option>`;
   }).join('');
+  if (prevVal && list.some(e => e.id === prevVal)) exSel.value = prevVal;
 };
 
 App.onAddPastScoreTypeChange = function () {
@@ -1312,7 +1439,7 @@ App.saveAddPastEntry = function () {
       App.state.setHistory.unshift({
         date: iso,
         day: dayName,
-        time: '13:00',
+        time: '',
         focus: focusId,
         exId: exId || 'manual',
         name: App.formatCue(chosen.name),
@@ -1327,24 +1454,26 @@ App.saveAddPastEntry = function () {
       });
     }
     App.state.setHistory = App.state.setHistory.slice(0, 5000);
-    App.recordActivityForDate(iso, sets);
+    App.recordActivityForDate(iso, sets, isPriv);
+    if (exId) App.syncCompletedSetsFromHistory(iso, exId);
   } else if (App._addPastType === 'score') {
     const type = document.getElementById('addPastScoreTypeSelect')?.value || 'boxing';
     const min = Math.max(1, Number(document.getElementById('addPastScoreMinInput')?.value) || 10);
-    const entry = { date: localeDate, isoDate: iso, time: '13:00', type, min };
+    const entry = { date: localeDate, isoDate: iso, time: '', type, min };
     if (type === 'boxing') {
       entry.hits = (document.getElementById('addPastBoxHitsInput')?.value || '').trim() || '—';
       entry.level = (document.getElementById('addPastBoxModeInput')?.value || '').trim() || '—';
       if (entry.level !== '—') App.state.lastBoxingMode = entry.level;
     } else if (type === 'treadmill') {
+      const rawInc = document.getElementById('addPastTmIncInput')?.value;
       entry.speed = document.getElementById('addPastTmSpdInput')?.value || App.state.treadmill.inclineWalkSpeed;
-      entry.incline = document.getElementById('addPastTmIncInput')?.value || App.state.treadmill.inclineLevel;
+      entry.incline = (rawInc !== '' && rawInc != null) ? rawInc : App.state.treadmill.inclineLevel;
     } else {
       entry.resistance = document.getElementById('addPastCycleResInput')?.value || 'Moderate';
     }
     App.state.cardioLogs.unshift(entry);
     App.state.cardioLogs = App.state.cardioLogs.slice(0, 1000);
-    App.recordActivityForDate(iso, 2);
+    App.recordActivityForDate(iso, 1, false);
   } else if (App._addPastType === 'water') {
     const ml = Math.max(0, Math.min(10000, Math.round(Number(document.getElementById('addPastWaterInput')?.value) || 0)));
     if (!App.state.waterLogs) App.state.waterLogs = {};
@@ -1359,7 +1488,7 @@ App.saveAddPastEntry = function () {
       const entry = {
         date: localeDate,
         isoDate: iso,
-        time: '20:00',
+        time: '',
         day: dayName,
         focusId: cfg.focusId,
         focus: cfg.focus.short,
@@ -1368,8 +1497,12 @@ App.saveAddPastEntry = function () {
         min: App.estimateDayMinutes(dayName)
       };
       const exIdx = (App.state.sessionLogs || []).findIndex(s => s && s.isoDate === iso);
-      if (exIdx !== -1) App.state.sessionLogs[exIdx] = entry;
-      else App.state.sessionLogs.unshift(entry);
+      if (exIdx !== -1) {
+        App.state.sessionLogs[exIdx] = entry;
+      } else {
+        App.state.sessionLogs.unshift(entry);
+        App.recordActivityForDate(iso, 2, false);
+      }
       App.state.sessionLogs = App.state.sessionLogs.slice(0, 1000);
     }
     if (txt) {

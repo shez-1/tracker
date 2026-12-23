@@ -237,7 +237,7 @@ App.renderGuidedCompleteUI = function () {
         App.state.setHistory.unshift({
           date: targetIso,
           day: App.guided.day || App.state.activeDay,
-          time: App.getTimeHHMM(),
+          time: targetIso === App.getIsoDate() ? App.getTimeHHMM() : '',
           focus: sample.boostFocus || 'cardio',
           exId: sample.boostId || 'quick-boost',
           name: sample.name,
@@ -507,17 +507,6 @@ App.resumeGuidedTimers = function () {
           benchDirty = true;
         }
         if (step.tool === 'hold' && step.sec >= 10) {
-          const targetIso = App.getIsoDateForDay(step.day || App.state.activeDay);
-          const [hy, hm, hd] = targetIso.split('-').map(Number);
-          App.state.holdPrs.unshift({
-            date: new Date(hy, (hm || 1) - 1, hd || 1).toLocaleDateString(),
-            isoDate: targetIso,
-            time: App.getTimeHHMM(),
-            name: step.name,
-            sec: step.sec,
-            isPrivate: !!step.isPrivate
-          });
-          App.state.holdPrs = App.state.holdPrs.slice(0, 500);
           if (step.exId) App.recordLastPerformance(step.exId, `${step.sec}s hold`);
           benchDirty = true;
         }
@@ -602,7 +591,7 @@ App.saveGuidedCardio = function () {
   const entry = {
     date: new Date(y, (m || 1) - 1, d || 1).toLocaleDateString(),
     isoDate: targetIso,
-    time: App.getTimeHHMM(),
+    time: targetIso === App.getIsoDate() ? App.getTimeHHMM() : '',
     type: step.cardioType || 'treadmill',
     min: Math.max(1, Math.round((step.sec * (step.totalSets || 1)) / 60))
   };

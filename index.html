@@ -71,7 +71,7 @@
             <button id="headerReflexLabBtn" onclick="App.openTapLabModal()" class="hidden w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 font-semibold text-amber-600 dark:text-amber-400"><span>⚡</span><span>Reflex Tap Lab</span></button>
             <button id="headerLockPrivateBtn" onclick="App.handleLockNow(); App.closeAllDropdowns()" class="hidden w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2 text-stone-600 dark:text-stone-300"><span>🔒</span><span>Hide Bonus</span></button>
             <div id="headerPrivateDivider" class="hidden my-1 border-t border-stone-200 dark:border-stone-800"></div>
-            <button onclick="App.openGearModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>⚙️</span><span>Gear &amp; Settings</span></button>
+            <button onclick="App.openGearModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>⚙️</span><span>Settings</span></button>
             <button onclick="App.showReminderSnoozeBanner(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-2"><span>🔔</span><span>Remind Me Later</span></button>
             <button onclick="App.openSyncModal(); App.closeAllDropdowns()" class="w-full text-left px-3.5 py-2 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center justify-between gap-2">
               <span class="flex items-center gap-2"><span>☁️</span><span>Data &amp; Backup</span></span>
@@ -79,7 +79,7 @@
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.8</span>
+              <span id="menuVersionLabel">v4.9</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -214,7 +214,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.8</span>
+      <span id="footerVersionLabel">v4.9</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -245,8 +245,8 @@
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
         <div>
-          <h3 class="text-base font-bold">⚙️ Gear &amp; Settings</h3>
-          <p class="text-[11px] text-stone-500 dark:text-stone-400">Workout mode, sound alerts, and home equipment.</p>
+          <h3 class="text-base font-bold">⚙️ Settings</h3>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400">Level, appearance, sound, reminders &amp; equipment.</p>
         </div>
         <button onclick="App.closeModal('gearModal')" class="p-1.5 text-stone-400 hover:text-stone-200">✕</button>
       </div>
@@ -780,7 +780,7 @@
             <button onclick="App.openAddPastModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-sm shrink-0">+ Add Past</button>
           </div>
 
-          <div id="historyFilterPills" class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5"></div>
+          <div id="historyFilterPills" class="flex flex-wrap gap-1.5"></div>
 
           <div id="allHistoryList" class="space-y-2"></div>
         </div>
@@ -917,7 +917,7 @@
           </div>
           <div>
             <label class="text-[11px] text-stone-400">Where</label>
-            <select id="addPastLocSelect" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+            <select id="addPastLocSelect" onchange="App.populateAddPastExercises()" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
               <option value="out_of_bed">🏠 Out of Bed</option>
               <option value="in_bed">🛏️ In Bed</option>
             </select>
