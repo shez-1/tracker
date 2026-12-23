@@ -81,7 +81,7 @@
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.10</span>
+              <span id="menuVersionLabel">v4.11</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -177,7 +177,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 text-xs font-bold text-stone-900 dark:text-stone-100">
               <span>💧 Water</span>
-              <span id="waterProgressText" class="text-sky-600 dark:text-sky-400 tabular-nums">0 / 2000 ml</span>
+              <span id="waterProgressText" class="text-sky-600 dark:text-sky-400 tabular-nums">0 / 1000 ml</span>
             </div>
             <div id="waterGoalDoneText" class="hidden text-[10px] font-semibold text-sage-500">Daily goal hit! ✓</div>
           </div>
@@ -216,7 +216,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.10</span>
+      <span id="footerVersionLabel">v4.11</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -361,7 +361,7 @@
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Goal (ml)</label>
-              <input id="waterGoalInput" type="number" step="100" min="400" max="6000" value="2000" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+              <input id="waterGoalInput" type="number" step="100" min="400" max="6000" value="1000" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             </div>
             <div>
               <label class="text-[10px] text-stone-400">Remind Every</label>
@@ -750,11 +750,19 @@
           <div id="perfPersonalBestsStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold">🗓️ Last 28 Days Activity</span>
-              <span id="progressHeatmapSummary" class="text-[11px] font-semibold text-sage-500">0 active days</span>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold shrink-0">🗓️ Last 28 Days Activity</span>
+              <span id="progressHeatmapSummary" class="text-[11px] font-semibold text-sage-500 text-right truncate">0 active days</span>
             </div>
             <div id="progressHeatmapGrid" class="grid gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold text-sky-500 shrink-0">💧 Last 28 Days Water</span>
+              <span id="waterHeatmapSummary" class="text-[11px] font-semibold text-sky-500 text-right truncate">0 goal days</span>
+            </div>
+            <div id="waterHeatmapGrid" class="grid gap-1.5" style="grid-template-columns: repeat(14, minmax(0, 1fr));"></div>
           </div>
 
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
@@ -765,11 +773,6 @@
           <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
             <div class="text-xs font-bold">🏆 Most-Done Activities</div>
             <div id="progressTopActivities" class="space-y-1.5"></div>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
-            <div class="text-xs font-bold text-sky-500">💧 Daily Water (ml)</div>
-            <div id="sparklineWater"></div>
           </div>
         </div>
 

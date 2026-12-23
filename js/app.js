@@ -227,8 +227,43 @@ App.submitQuickAccessCode = function () {
   }
 };
 
-// Simple 2-Button Swap Popup (Option 2: Another Move / In-Bed Version)
+// Simple 2-Button Swap Popup (Original: Another Move / In-Bed; Swapped: Another Move / Reset)
 App._swapTargetExId = null;
+
+App.getUnusedInBedSwapOptions = function (day, exId) {
+  const dayExs = App.getDayExercises(day);
+  const ex = dayExs.find(e => e.id === exId);
+  if (!ex) return [];
+  const usedNames = new Set();
+  dayExs.forEach(other => {
+    if (other.id === exId) return;
+    const ov = App.resolveVariant(other, day);
+    if (ov && ov.mode === 'bed') usedNames.add(ov.name);
+  });
+  const compat = App.getCompatibleVariants(ex);
+  const opts = [];
+  const seenNames = new Set();
+  compat.forEach((v, idx) => {
+    if (v.mode === 'bed') {
+      const nm = App.formatCue(v.name);
+      if (!seenNames.has(nm)) {
+        seenNames.add(nm);
+        opts.push({ val: idx, name: nm });
+      }
+    }
+  });
+  dayExs.forEach(other => {
+    if (other.id === exId) return;
+    const bedV = (other.variants || []).find(v => v.mode === 'bed');
+    if (!bedV) return;
+    const nm = App.formatCue(bedV.name);
+    if (!usedNames.has(nm) && !seenNames.has(nm)) {
+      seenNames.add(nm);
+      opts.push({ val: `bed:${other.id}`, name: nm });
+    }
+  });
+  return opts;
+};
 
 App.openSwapModal = function (exId) {
   const day = App.state.activeDay;
@@ -238,48 +273,52 @@ App.openSwapModal = function (exId) {
   if (compat.length <= 1) return;
 
   App._swapTargetExId = exId;
-  const key = App.getSetKey(day, exId);
-  const curIdx = ((App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0) % compat.length;
-  const curV = compat[curIdx] || compat[0];
+  const curV = App.resolveVariant(ex, day);
+  const isSwapped = !!curV.manualSwapped;
+  const isInBed = curV.mode === 'bed';
   const fullIdxs = compat.map((v, i) => v.mode !== 'bed' ? i : -1).filter(i => i !== -1);
   const bedIdxs = compat.map((v, i) => v.mode === 'bed' ? i : -1).filter(i => i !== -1);
 
   const sub = document.getElementById('swapModalSubtitle');
-  if (sub) sub.textContent = App.formatCue(curV.name);
+  if (sub) sub.textContent = curV.name;
 
   const anotherBtn = document.getElementById('swapAnotherMoveBtn');
   if (anotherBtn) {
-    anotherBtn.classList.toggle('hidden', fullIdxs.length <= 1);
+    let showAnother = false;
+    if (isInBed) showAnother = App.getUnusedInBedSwapOptions(day, exId).length > 1;
+    else if (isSwapped) showAnother = fullIdxs.length > 2;
+    else showAnother = fullIdxs.length > 1;
+    anotherBtn.classList.toggle('hidden', !showAnother);
   }
   const bedBtn = document.getElementById('swapBedToggleBtn');
   if (bedBtn) {
-    bedBtn.classList.toggle('hidden', bedIdxs.length === 0);
-    bedBtn.textContent = curV.mode === 'bed' ? '🏠 Normal Version' : '🛏️ In-Bed Version';
+    bedBtn.classList.toggle('hidden', isSwapped || isInBed || bedIdxs.length === 0);
+    bedBtn.textContent = '🛏️ In-Bed Version';
   }
   const resetBtn = document.getElementById('swapResetDefaultBtn');
   if (resetBtn) {
-    resetBtn.classList.toggle('hidden', curIdx === 0 || curV.mode === 'bed');
+    resetBtn.classList.toggle('hidden', !isSwapped && !isInBed);
   }
 
   App.openModal('swapModal');
 };
 
-App.applySwapVariantIdx = function (exId, nextIdx) {
+App.applySwapVariantIdx = function (exId, nextVal) {
   const day = App.state.activeDay;
   const ex = App.getDayExercises(day).find(e => e.id === exId);
   if (!ex) return;
   const key = App.getSetKey(day, exId);
-  const prev = (App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0;
-  if (nextIdx === 0) delete App.state.dayVariantSwaps[key];
-  else App.state.dayVariantSwaps[key] = nextIdx;
+  const prev = (App.state.dayVariantSwaps && App.state.dayVariantSwaps[key] !== undefined) ? App.state.dayVariantSwaps[key] : 0;
+  if (nextVal === 0 || nextVal == null) delete App.state.dayVariantSwaps[key];
+  else App.state.dayVariantSwaps[key] = nextVal;
   App.saveState();
   App.closeModal('swapModal');
   App.renderAll();
 
-  if (nextIdx !== prev) {
+  if (nextVal !== prev) {
     const newV = App.resolveVariant(ex, day);
     App.showToast(`Swapped to ${newV.name}`, () => {
-      if (prev === 0) delete App.state.dayVariantSwaps[key];
+      if (prev === 0 || prev == null) delete App.state.dayVariantSwaps[key];
       else App.state.dayVariantSwaps[key] = prev;
       App.saveState();
       App.renderAll();
@@ -292,13 +331,33 @@ App.swapToAnotherOutOfBed = function () {
   const day = App.state.activeDay;
   const ex = App.getDayExercises(day).find(e => e.id === exId);
   if (!ex) return;
+  const key = App.getSetKey(day, exId);
+  const rawSwap = App.state.dayVariantSwaps ? App.state.dayVariantSwaps[key] : 0;
+  const curV = App.resolveVariant(ex, day);
+
+  if (curV.mode === 'bed') {
+    const opts = App.getUnusedInBedSwapOptions(day, exId);
+    if (opts.length <= 1) return;
+    let pos = opts.findIndex(o => o.val === rawSwap);
+    if (pos === -1) pos = opts.findIndex(o => o.name === curV.name);
+    const next = opts[(pos + 1) % opts.length];
+    App.applySwapVariantIdx(exId, next.val);
+    return;
+  }
+
   const compat = App.getCompatibleVariants(ex);
   const fullIdxs = compat.map((v, i) => v.mode !== 'bed' ? i : -1).filter(i => i !== -1);
   if (fullIdxs.length <= 1) return;
-  const key = App.getSetKey(day, exId);
-  const curIdx = ((App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0) % compat.length;
-  const pos = fullIdxs.indexOf(curIdx);
-  const nextIdx = pos === -1 ? fullIdxs[0] : fullIdxs[(pos + 1) % fullIdxs.length];
+  const curIdx = (Number.isInteger(rawSwap) ? rawSwap : 0) % compat.length;
+  if (!curV.manualSwapped) {
+    const firstAlt = fullIdxs.find(i => i !== 0);
+    if (firstAlt !== undefined) App.applySwapVariantIdx(exId, firstAlt);
+    return;
+  }
+  const altIdxs = fullIdxs.filter(i => i !== 0);
+  if (altIdxs.length <= 1) return;
+  const pos = altIdxs.indexOf(curIdx);
+  const nextIdx = pos === -1 ? altIdxs[0] : altIdxs[(pos + 1) % altIdxs.length];
   App.applySwapVariantIdx(exId, nextIdx);
 };
 
@@ -307,13 +366,11 @@ App.toggleSwapInBed = function () {
   const day = App.state.activeDay;
   const ex = App.getDayExercises(day).find(e => e.id === exId);
   if (!ex) return;
-  const compat = App.getCompatibleVariants(ex);
-  const key = App.getSetKey(day, exId);
-  const curIdx = ((App.state.dayVariantSwaps && Number.isInteger(App.state.dayVariantSwaps[key])) ? App.state.dayVariantSwaps[key] : 0) % compat.length;
-  const curV = compat[curIdx] || compat[0];
+  const curV = App.resolveVariant(ex, day);
   if (curV.mode === 'bed') {
     App.applySwapVariantIdx(exId, 0);
   } else {
+    const compat = App.getCompatibleVariants(ex);
     const bedIdx = compat.findIndex(v => v.mode === 'bed');
     if (bedIdx !== -1) App.applySwapVariantIdx(exId, bedIdx);
   }
@@ -403,6 +460,9 @@ App.logCompletedSetEntry = function (day, ex, source = 'manual') {
   if (!Array.isArray(App.state.setHistory)) App.state.setHistory = [];
   App.state.setHistory.unshift(entry);
   App.state.setHistory = App.state.setHistory.slice(0, 5000);
+  if (!isPriv && App.snapshotDayTargetForDate) {
+    App.snapshotDayTargetForDate(targetIso, App.getDayExercises(day).length);
+  }
   App.recordActivityForDate(targetIso, 1, isPriv);
 };
 
@@ -558,7 +618,7 @@ App.saveQuickScore = function () {
 // ---------------- WATER TRACKER & REMINDER SNOOZE ----------------
 App.renderWaterCard = function () {
   const todayMl = App.getTodayWaterMl();
-  const goalMl = App.state.waterGoalMl || 2000;
+  const goalMl = App.state.waterGoalMl || 1000;
   const cupMl = App.state.waterCupMl || 200;
   const pct = Math.min(100, Math.round((todayMl / Math.max(1, goalMl)) * 100));
 
@@ -578,11 +638,12 @@ App.renderWaterCard = function () {
 App.addWaterCup = function (fromNotification = false) {
   const iso = App.getIsoDate();
   const cupMl = App.state.waterCupMl || 200;
-  const goalMl = App.state.waterGoalMl || 2000;
+  const goalMl = App.state.waterGoalMl || 1000;
   const prev = App.getTodayWaterMl();
   const next = Math.min(10000, prev + cupMl);
   if (!App.state.waterLogs) App.state.waterLogs = {};
   App.state.waterLogs[iso] = next;
+  if (App.snapshotWaterGoalForDate) App.snapshotWaterGoalForDate(iso, goalMl);
   App.saveState();
   App.renderWaterCard();
   if (prev < goalMl && next >= goalMl) {
@@ -602,7 +663,12 @@ App.undoWaterCup = function () {
   if (prev <= 0) return;
   const next = Math.max(0, prev - cupMl);
   if (!App.state.waterLogs) App.state.waterLogs = {};
-  App.state.waterLogs[iso] = next;
+  if (next > 0) {
+    App.state.waterLogs[iso] = next;
+  } else {
+    delete App.state.waterLogs[iso];
+    if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[iso];
+  }
   App.saveState();
   App.renderWaterCard();
   if (App.syncNativeReminders) App.syncNativeReminders(false);
@@ -695,7 +761,7 @@ App.renderGearModalContents = function () {
   const hTog = document.getElementById('remWaterToggle');
   if (hTog) hTog.checked = !!rem.waterEnabled;
   setVal('waterCupInput', App.state.waterCupMl || 200);
-  setVal('waterGoalInput', App.state.waterGoalMl || 2000);
+  setVal('waterGoalInput', App.state.waterGoalMl || 1000);
   setVal('remWaterIntervalSelect', String(rem.waterIntervalMin || 120));
   const remFb = document.getElementById('remSaveFeedback');
   if (remFb) remFb.textContent = '';
@@ -763,7 +829,7 @@ App.saveReminderSettings = async function () {
   const cupRaw = Number(document.getElementById('waterCupInput')?.value);
   const goalRaw = Number(document.getElementById('waterGoalInput')?.value);
   App.state.waterCupMl = Number.isFinite(cupRaw) ? Math.max(50, Math.min(1000, Math.round(cupRaw))) : 200;
-  App.state.waterGoalMl = Number.isFinite(goalRaw) ? Math.max(400, Math.min(6000, Math.round(goalRaw))) : 2000;
+  App.state.waterGoalMl = Number.isFinite(goalRaw) ? Math.max(400, Math.min(6000, Math.round(goalRaw))) : 1000;
 
   const wInt = Number(document.getElementById('remWaterIntervalSelect')?.value);
 
@@ -1273,6 +1339,8 @@ App.executeClearHistory = function () {
     if (App.state.activityDates) delete App.state.activityDates[todayIso];
     if (App.state.privateActivityDates) delete App.state.privateActivityDates[todayIso];
     if (App.state.waterLogs) delete App.state.waterLogs[todayIso];
+    if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[todayIso];
+    if (App.state.dayTargetsByDate) delete App.state.dayTargetsByDate[todayIso];
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date !== todayIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate !== todayIso && s.date !== todayStr);
     App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => c && c.isoDate !== todayIso && c.date !== todayStr);
@@ -1296,6 +1364,8 @@ App.executeClearHistory = function () {
     Object.keys(App.state.activityDates || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.activityDates[iso]; });
     Object.keys(App.state.privateActivityDates || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.privateActivityDates[iso]; });
     Object.keys(App.state.waterLogs || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogs[iso]; });
+    Object.keys(App.state.waterGoalsByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterGoalsByDate[iso]; });
+    Object.keys(App.state.dayTargetsByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.dayTargetsByDate[iso]; });
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date < weekStartIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => !isFromThisWeek(s));
     App.state.cardioLogs = (App.state.cardioLogs || []).filter(c => !isFromThisWeek(c));
@@ -1309,6 +1379,8 @@ App.executeClearHistory = function () {
     App.state.activityDates = {};
     App.state.privateActivityDates = {};
     App.state.waterLogs = {};
+    App.state.waterGoalsByDate = {};
+    App.state.dayTargetsByDate = {};
     App.state.setHistory = [];
     App.state.sessionLogs = [];
     App.state.cardioLogs = [];
@@ -1407,7 +1479,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.10'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.11'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1448,12 +1520,16 @@ App.performNewDayRolloverIfNeeded = function () {
     App.state.readiness = 'fresh';
     // Clear any in-bed swaps so every new day opens on normal Out-of-Bed workouts
     if (App.state.dayVariantSwaps && typeof App.state.dayVariantSwaps === 'object') {
-      Object.entries({ ...App.state.dayVariantSwaps }).forEach(([key, swapIdx]) => {
+      Object.entries({ ...App.state.dayVariantSwaps }).forEach(([key, swapVal]) => {
+        if (typeof swapVal === 'string' && swapVal.startsWith('bed:')) {
+          delete App.state.dayVariantSwaps[key];
+          return;
+        }
         const [d, exId] = key.split(':');
         const ex = d && exId ? App.findExerciseForDay(d, exId) : null;
         if (ex) {
           const compat = App.getCompatibleVariants(ex);
-          const v = compat[swapIdx % compat.length];
+          const v = compat[swapVal % compat.length];
           if (v && v.mode === 'bed') delete App.state.dayVariantSwaps[key];
         } else {
           delete App.state.dayVariantSwaps[key];

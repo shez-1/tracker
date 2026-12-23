@@ -258,77 +258,117 @@ App.renderPersonalBestsStrip = function () {
     </div>`;
 };
 
-// Build a clean inline SVG sparkline for trend metrics
-App.buildSparklineSvg = function (values, strokeColor = '#6f8e76', unit = '') {
-  if (!values || values.length < 2) {
-    return `<div class="h-14 flex items-center justify-center text-[11px] text-stone-400">Log 2+ sessions to see trend</div>`;
+App._selectedActivityHeatmapIso = '';
+App._selectedWaterHeatmapIso = '';
+
+App.selectHeatmapDay = function (kind, iso) {
+  if (kind === 'water') {
+    App._selectedWaterHeatmapIso = App._selectedWaterHeatmapIso === iso ? '' : iso;
+  } else {
+    App._selectedActivityHeatmapIso = App._selectedActivityHeatmapIso === iso ? '' : iso;
   }
-  const w = 220, h = 52, pad = 6;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = Math.max(1, max - min);
-  const pts = values.map((v, i) => {
-    const x = pad + (i / (values.length - 1)) * (w - pad * 2);
-    const y = h - pad - ((v - min) / span) * (h - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const lastVal = values[values.length - 1];
-  const lastPt = pts[pts.length - 1].split(',');
-  return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-14 overflow-visible">
-    <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(' ')}" />
-    <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3.5" fill="${strokeColor}" />
-  </svg>
-  <div class="flex justify-between text-[10px] text-stone-400 mt-0.5 tabular-nums">
-    <span>Min ${min}${unit}</span>
-    <span class="font-semibold text-stone-600 dark:text-stone-300">Latest ${lastVal}${unit}</span>
-    <span>Peak ${max}${unit}</span>
-  </div>`;
+  App.renderProgressCharts();
 };
 
-// Render 28-Day Activity Heatmap & Trend Sparklines
+// Render 28-Day Activity Grid (by exercises done), 28-Day Water Grid (by daily target %), Focus Mix & Most-Done
 App.renderProgressCharts = function () {
+  const priv = App.isPrivateVisible();
+  const visibleSets = (App.state.setHistory || []).filter(s => s && (priv || !s.isPrivate));
   const effDates = App.getEffectiveActivityDates ? App.getEffectiveActivityDates() : (App.state.activityDates || {});
+  const today = new Date();
+
+  // Group sets by ISO date so each day's square reflects exercises done vs that day's target
+  const setsByDate = {};
+  visibleSets.forEach(s => {
+    if (!s || !s.date) return;
+    if (!setsByDate[s.date]) setsByDate[s.date] = [];
+    setsByDate[s.date].push(s);
+  });
+
+  // 1. Last 28 Days Activity Grid (green gradient by exercises completed)
   const hmEl = document.getElementById('progressHeatmapGrid');
   if (hmEl) {
-    const today = new Date();
     const cells = [];
+    let activeLast28 = 0;
+    let selectedSummary = '';
     for (let i = 27; i >= 0; i--) {
       const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
       const iso = App.getIsoDate(d);
+      const daySets = setsByDate[iso] || [];
+      const uniqueEx = new Set(daySets.map(s => s.exId || s.name || 'move'));
+      const doneEx = uniqueEx.size;
+      const targetEx = App.getExerciseTargetForDate ? App.getExerciseTargetForDate(iso, daySets) : 3;
       const pts = effDates[iso] || 0;
-      const cls = pts === 0
-        ? 'bg-stone-200/70 dark:bg-stone-800/80'
-        : pts <= 3
-          ? 'bg-sage-400/50 dark:bg-sage-600/50'
-          : pts <= 7
-            ? 'bg-sage-500/80 dark:bg-sage-500/80'
-            : 'bg-sage-600 dark:bg-sage-400';
-      const todayRing = i === 0 ? 'ring-2 ring-sage-500 ring-offset-1 dark:ring-offset-stone-900' : '';
-      const label = `${iso}${i === 0 ? ' (Today)' : ''}: ${pts ? `${pts} activity pts` : 'Rest / No logs'}`;
-      cells.push(`<div class="aspect-square rounded-md ${cls} ${todayRing} border border-black/5 dark:border-white/5 transition" title="${App.escapeHtml(label)}"></div>`);
+      const hasAny = doneEx > 0 || pts > 0;
+      if (hasAny) activeLast28++;
+
+      const ratio = targetEx > 0 ? doneEx / targetEx : 0;
+      let cls = 'bg-stone-200/70 dark:bg-stone-800/80';
+      if (hasAny) {
+        if (ratio >= 1) cls = 'bg-emerald-600 dark:bg-emerald-400';
+        else if (ratio >= 0.75) cls = 'bg-emerald-500/85 dark:bg-emerald-500/80';
+        else if (ratio >= 0.5) cls = 'bg-emerald-400/75 dark:bg-emerald-600/70';
+        else cls = 'bg-emerald-300/75 dark:bg-emerald-800/85';
+      }
+
+      const isSel = App._selectedActivityHeatmapIso === iso;
+      const ringCls = isSel
+        ? 'ring-2 ring-stone-900 dark:ring-white ring-offset-1 dark:ring-offset-stone-900'
+        : (i === 0 ? 'ring-2 ring-sage-500 ring-offset-1 dark:ring-offset-stone-900' : '');
+      const statusTxt = doneEx > 0
+        ? `${doneEx}/${targetEx} exercises`
+        : (pts > 0 ? 'Active' : 'Rest');
+      const shortDate = App.formatShortIsoDate(iso);
+      const label = `${shortDate}${i === 0 ? ' (Today)' : ''} · ${statusTxt}`;
+      if (isSel) selectedSummary = label;
+      cells.push(`<button type="button" onclick="App.selectHeatmapDay('activity', '${iso}')" class="aspect-square rounded-md ${cls} ${ringCls} border border-black/5 dark:border-white/5 transition" title="${App.escapeHtml(label)}" aria-label="${App.escapeHtml(label)}"></button>`);
     }
     hmEl.innerHTML = cells.join('');
-    const activeLast28 = Object.keys(effDates).filter(iso => {
-      const diffDays = (new Date(App.getIsoDate()) - new Date(iso)) / 86400000;
-      return diffDays >= 0 && diffDays < 28 && effDates[iso] > 0;
-    }).length;
     const sumEl = document.getElementById('progressHeatmapSummary');
-    if (sumEl) sumEl.textContent = `${activeLast28} active day${activeLast28 === 1 ? '' : 's'} in last 28 days`;
+    if (sumEl) {
+      sumEl.textContent = selectedSummary || `${activeLast28} active day${activeLast28 === 1 ? '' : 's'} in last 28 days`;
+    }
   }
 
-  // Daily Water sparkline (oldest -> newest)
-  const priv = App.isPrivateVisible();
-  const waterVals = Object.entries(App.state.waterLogs || {})
-    .filter(([, ml]) => Number(ml) > 0)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-14)
-    .map(([, ml]) => Number(ml));
+  // 2. Last 28 Days Water Grid (sky-blue gradient by % of that day's water goal)
+  const wGridEl = document.getElementById('waterHeatmapGrid');
+  if (wGridEl) {
+    const wCells = [];
+    let goalDays28 = 0;
+    let selectedWaterSummary = '';
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const iso = App.getIsoDate(d);
+      const ml = Number((App.state.waterLogs || {})[iso]) || 0;
+      const goal = App.getWaterGoalForDate ? App.getWaterGoalForDate(iso) : (App.state.waterGoalMl || 1000);
+      const ratio = goal > 0 ? ml / goal : 0;
+      const pct = Math.min(999, Math.round(ratio * 100));
+      if (ratio >= 1) goalDays28++;
 
-  const wEl = document.getElementById('sparklineWater');
-  if (wEl) wEl.innerHTML = App.buildSparklineSvg(waterVals, '#0ea5e9', 'ml');
+      let cls = 'bg-stone-200/70 dark:bg-stone-800/80';
+      if (ml > 0) {
+        if (ratio >= 1) cls = 'bg-sky-500 dark:bg-sky-400';
+        else if (ratio >= 0.75) cls = 'bg-sky-400/85 dark:bg-sky-500/80';
+        else if (ratio >= 0.5) cls = 'bg-sky-300/80 dark:bg-sky-600/70';
+        else cls = 'bg-sky-200/85 dark:bg-sky-800/85';
+      }
 
-  // Focus Mix & Most-Done Activities (from detailed setHistory, hiding private entries when locked)
-  const visibleSets = (App.state.setHistory || []).filter(s => s && (priv || !s.isPrivate));
+      const isSel = App._selectedWaterHeatmapIso === iso;
+      const ringCls = isSel
+        ? 'ring-2 ring-stone-900 dark:ring-white ring-offset-1 dark:ring-offset-stone-900'
+        : (i === 0 ? 'ring-2 ring-sky-500 ring-offset-1 dark:ring-offset-stone-900' : '');
+      const shortDate = App.formatShortIsoDate(iso);
+      const statusTxt = ml > 0 ? `${ml} / ${goal} ml (${pct}%)` : `0 / ${goal} ml`;
+      const label = `${shortDate}${i === 0 ? ' (Today)' : ''} · ${statusTxt}`;
+      if (isSel) selectedWaterSummary = label;
+      wCells.push(`<button type="button" onclick="App.selectHeatmapDay('water', '${iso}')" class="aspect-square rounded-md ${cls} ${ringCls} border border-black/5 dark:border-white/5 transition" title="${App.escapeHtml(label)}" aria-label="${App.escapeHtml(label)}"></button>`);
+    }
+    wGridEl.innerHTML = wCells.join('');
+    const wSumEl = document.getElementById('waterHeatmapSummary');
+    if (wSumEl) {
+      wSumEl.textContent = selectedWaterSummary || `${goalDays28} goal day${goalDays28 === 1 ? '' : 's'} in last 28 days`;
+    }
+  }
 
   const focusMixEl = document.getElementById('progressFocusMix');
   if (focusMixEl) {
@@ -408,6 +448,8 @@ App.switchProgressSubTab = function (sub) {
 };
 
 App.openPerfLabModal = function (tab = 'progress', exId = null, dur = 30, bpm = null, ramp = false, cardioType = null, day = null) {
+  App._selectedActivityHeatmapIso = '';
+  App._selectedWaterHeatmapIso = '';
   const mode = tab === 'rhythm' ? 'rhythm' : 'progress';
   App.pacer.linkedExId = exId;
   App.pacer.linkedDay = exId ? (day || App.state.activeDay) : null;
@@ -987,10 +1029,11 @@ App.openHistoryDetail = function (itemIdx) {
     }
     html = parts.join('');
   } else if (item.kind === 'water') {
+    const goal = App.getWaterGoalForDate ? App.getWaterGoalForDate(item.isoDate) : (App.state.waterGoalMl || 1000);
     html = [
       row('Date', item.isoDate || '—'),
       row('Total Water', `${item.ml} ml`),
-      row('Daily Target', `${App.state.waterGoalMl || 2000} ml`)
+      row('Daily Target', `${goal} ml`)
     ].join('');
   } else if (item.kind === 'effort') {
     const rpeMap = { easy: '😌 Easy', right: '👍 Just Right', tough: '🔥 Tough' };
@@ -1236,9 +1279,18 @@ App.saveEditHistoryEntry = function () {
     }
   } else if (item.kind === 'water') {
     const newMl = Math.max(0, Math.min(10000, Math.round(Number(document.getElementById('edHistMl')?.value) || 0)));
-    if (item.isoKey && item.isoKey !== newIso) delete App.state.waterLogs[item.isoKey];
-    if (newMl > 0) App.state.waterLogs[newIso] = newMl;
-    else delete App.state.waterLogs[newIso];
+    const prevGoal = item.isoKey && App.state.waterGoalsByDate ? App.state.waterGoalsByDate[item.isoKey] : null;
+    if (item.isoKey && item.isoKey !== newIso) {
+      delete App.state.waterLogs[item.isoKey];
+      if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[item.isoKey];
+    }
+    if (newMl > 0) {
+      App.state.waterLogs[newIso] = newMl;
+      if (App.snapshotWaterGoalForDate) App.snapshotWaterGoalForDate(newIso, prevGoal || App.getWaterGoalForDate(newIso));
+    } else {
+      delete App.state.waterLogs[newIso];
+      if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[newIso];
+    }
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (item.kind === 'effort') {
     const s = App.state.sessionLogs[item.index];
@@ -1304,6 +1356,7 @@ App.deleteHistoryEntry = function () {
     if (item.isoDate) App.recordActivityForDate(item.isoDate, -1, false);
   } else if (item.kind === 'water') {
     delete App.state.waterLogs[item.isoKey];
+    if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[item.isoKey];
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (item.kind === 'effort') {
     App.state.sessionLogs.splice(item.index, 1);
@@ -1365,7 +1418,7 @@ App.openAddPastModal = function () {
   const tmInc = document.getElementById('addPastTmIncInput');
   if (tmInc) tmInc.value = App.state.treadmill.inclineLevel;
   const wInp = document.getElementById('addPastWaterInput');
-  if (wInp) wInp.value = String(App.state.waterGoalMl ? Math.round(App.state.waterGoalMl / 2) : 1000);
+  if (wInp) wInp.value = String(App.state.waterGoalMl || 1000);
   const rpeSel = document.getElementById('addPastRpeSelect');
   if (rpeSel) rpeSel.value = '';
   const nTxt = document.getElementById('addPastNoteText');
@@ -1467,6 +1520,9 @@ App.saveAddPastEntry = function () {
       });
     }
     App.state.setHistory = App.state.setHistory.slice(0, 5000);
+    if (!isPriv && App.snapshotDayTargetForDate) {
+      App.snapshotDayTargetForDate(iso, (App.FOCUS_EXERCISES[focusId] || []).length || 3);
+    }
     App.recordActivityForDate(iso, sets, isPriv);
     if (exId) App.syncCompletedSetsFromHistory(iso, exId);
   } else if (App._addPastType === 'score') {
@@ -1490,8 +1546,13 @@ App.saveAddPastEntry = function () {
   } else if (App._addPastType === 'water') {
     const ml = Math.max(0, Math.min(10000, Math.round(Number(document.getElementById('addPastWaterInput')?.value) || 0)));
     if (!App.state.waterLogs) App.state.waterLogs = {};
-    if (ml > 0) App.state.waterLogs[iso] = ml;
-    else delete App.state.waterLogs[iso];
+    if (ml > 0) {
+      App.state.waterLogs[iso] = ml;
+      if (App.snapshotWaterGoalForDate) App.snapshotWaterGoalForDate(iso, App.getWaterGoalForDate(iso));
+    } else {
+      delete App.state.waterLogs[iso];
+      if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[iso];
+    }
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (App._addPastType === 'note') {
     const rpe = document.getElementById('addPastRpeSelect')?.value || '';

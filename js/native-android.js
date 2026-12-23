@@ -355,7 +355,7 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
     if (rem.waterEnabled) {
       const stepMins = Math.max(60, Number(rem.waterIntervalMin) || 120);
       const cupMl = App.state.waterCupMl || 200;
-      const goalMl = App.state.waterGoalMl || 2000;
+      const goalMl = App.state.waterGoalMl || 1000;
       const todayMl = App.getTodayWaterMl ? App.getTodayWaterMl() : 0;
 
       let wIdx = 0;

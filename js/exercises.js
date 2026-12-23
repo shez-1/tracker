@@ -1403,15 +1403,31 @@ App.resolveSubPhases = function (v, totalSec) {
   return out;
 };
 
-// Pick the active variant (respecting enabled Equipment, per-exercise Out-of-Bed / In-Bed swap, and overrides)
+// Pick the active variant (respecting enabled Equipment, per-exercise Out-of-Bed / In-Bed swap, cross-slot In-Bed swap, and overrides)
 App.resolveVariant = function (ex, day = null) {
   const s = App.state;
   const targetDay = day || s.activeDay;
   const variants = ex.variants || [];
   const compatible = App.getCompatibleVariants(ex);
   const swapKey = App.getSetKey(targetDay, ex.id);
-  const swapIdx = (s.dayVariantSwaps && Number.isInteger(s.dayVariantSwaps[swapKey])) ? s.dayVariantSwaps[swapKey] : 0;
-  const chosen = compatible[swapIdx % compatible.length] || compatible[0];
+  const rawSwap = s.dayVariantSwaps ? s.dayVariantSwaps[swapKey] : undefined;
+
+  let chosen = null;
+  let manualSwapped = false;
+  if (typeof rawSwap === 'string' && rawSwap.startsWith('bed:')) {
+    const srcId = rawSwap.slice(4);
+    const srcEx = App.findExerciseForDay ? App.findExerciseForDay(targetDay, srcId) : null;
+    const srcBed = srcEx && (srcEx.variants || []).find(v => v.mode === 'bed');
+    if (srcBed) {
+      chosen = srcBed;
+      manualSwapped = true;
+    }
+  }
+  if (!chosen) {
+    const swapIdx = Number.isInteger(rawSwap) ? rawSwap : 0;
+    chosen = compatible[swapIdx % compatible.length] || compatible[0];
+    manualSwapped = (swapIdx % compatible.length) !== 0;
+  }
 
   const fullVariants = variants.filter(v => v.mode === 'full');
   const firstFull = fullVariants[0];
@@ -1425,7 +1441,7 @@ App.resolveVariant = function (ex, day = null) {
     personalNote: (ov && ov.note) || '',
     swappedForGear: chosen.mode !== 'bed' && !!(firstFull && !hasGear(firstFull) && chosen !== firstFull),
     canSwap: compatible.length > 1,
-    manualSwapped: (swapIdx % compatible.length) !== 0
+    manualSwapped
   };
   if (ov && Number.isFinite(Number(ov.sets)) && Number(ov.sets) > 0) {
     resolved.sets = [Number(ov.sets), Number(ov.sets), Number(ov.sets)];

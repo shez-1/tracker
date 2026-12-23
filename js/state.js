@@ -93,8 +93,11 @@ App.DEFAULT_STATE = {
   setHistory: [],          // [ { date, day, time, focus, exId, name, gear, location, energy, level, sec, reps, source, isPrivate } ]
   noteHistory: {},         // { "2026-12-22": "..." }
   waterCupMl: 200,
-  waterGoalMl: 2000,
+  waterGoalMl: 1000,
+  waterGoalMigratedV411: true,
   waterLogs: {},           // { "2026-12-22": 1200 }
+  waterGoalsByDate: {},    // { "2026-12-22": 1000 } (daily target snapshot)
+  dayTargetsByDate: {},    // { "2026-12-22": 3 } (exercise count snapshot for 28-day grid)
   reminders: {
     scheduleMode: 'work',  // 'work' (Mon-Fri 10:00, Sat-Sun 13:00) | 'holiday' (all days 13:00)
     workStartTime: '10:00',
@@ -138,6 +141,8 @@ App.cloneDefaultState = function () {
     setHistory: [],
     noteHistory: {},
     waterLogs: {},
+    waterGoalsByDate: {},
+    dayTargetsByDate: {},
     reminders: {
       ...App.DEFAULT_STATE.reminders,
       perDayTimes: {}
@@ -179,7 +184,11 @@ App.sanitizeImportedState = function (raw) {
   }
   if (raw.dayVariantSwaps && typeof raw.dayVariantSwaps === 'object' && !Array.isArray(raw.dayVariantSwaps)) {
     Object.entries(raw.dayVariantSwaps).forEach(([k, v]) => {
-      if (Number.isInteger(Number(v)) && Number(v) >= 0) clean.dayVariantSwaps[k] = Number(v);
+      if (typeof v === 'string' && /^bed:[a-zA-Z0-9_-]{1,48}$/.test(v)) {
+        clean.dayVariantSwaps[k] = v;
+      } else if (Number.isInteger(Number(v)) && Number(v) >= 0) {
+        clean.dayVariantSwaps[k] = Number(v);
+      }
     });
   }
   if (raw.exerciseOverrides && typeof raw.exerciseOverrides === 'object' && !Array.isArray(raw.exerciseOverrides)) {
@@ -322,10 +331,29 @@ App.sanitizeImportedState = function (raw) {
   if (Number.isFinite(Number(raw.waterGoalMl))) {
     clean.waterGoalMl = Math.max(400, Math.min(6000, Math.round(Number(raw.waterGoalMl))));
   }
+  clean.waterGoalMigratedV411 = !!raw.waterGoalMigratedV411;
+  if (!clean.waterGoalMigratedV411) {
+    if (clean.waterGoalMl === 2000) clean.waterGoalMl = 1000;
+    clean.waterGoalMigratedV411 = true;
+  }
   if (raw.waterLogs && typeof raw.waterLogs === 'object' && !Array.isArray(raw.waterLogs)) {
     Object.entries(raw.waterLogs).forEach(([k, v]) => {
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) {
         clean.waterLogs[k] = Math.max(0, Math.min(10000, Math.round(Number(v))));
+      }
+    });
+  }
+  if (raw.waterGoalsByDate && typeof raw.waterGoalsByDate === 'object' && !Array.isArray(raw.waterGoalsByDate)) {
+    Object.entries(raw.waterGoalsByDate).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) {
+        clean.waterGoalsByDate[k] = Math.max(400, Math.min(6000, Math.round(Number(v))));
+      }
+    });
+  }
+  if (raw.dayTargetsByDate && typeof raw.dayTargetsByDate === 'object' && !Array.isArray(raw.dayTargetsByDate)) {
+    Object.entries(raw.dayTargetsByDate).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) {
+        clean.dayTargetsByDate[k] = Math.max(1, Math.min(12, Math.round(Number(v))));
       }
     });
   }
@@ -359,7 +387,13 @@ App.sanitizeImportedState = function (raw) {
 App.loadInitialState = function () {
   try {
     const savedV4 = JSON.parse(localStorage.getItem(App.STORAGE_KEY) || 'null');
-    if (savedV4) return App.sanitizeImportedState(savedV4);
+    if (savedV4) {
+      const cleaned = App.sanitizeImportedState(savedV4);
+      if (!savedV4.waterGoalMigratedV411) {
+        try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(cleaned)); } catch (e) {}
+      }
+      return cleaned;
+    }
 
     const savedV3 = JSON.parse(localStorage.getItem(App.LEGACY_STORAGE_KEY) || 'null');
     if (savedV3) {
@@ -426,6 +460,42 @@ App.getEffectiveActivityDates = function () {
 App.getTodayWaterMl = function () {
   const iso = App.getIsoDate();
   return (App.state.waterLogs && Number(App.state.waterLogs[iso])) || 0;
+};
+
+App.getWaterGoalForDate = function (iso) {
+  const saved = iso && App.state.waterGoalsByDate && Number(App.state.waterGoalsByDate[iso]);
+  return (Number.isFinite(saved) && saved >= 400) ? saved : (App.state.waterGoalMl || 1000);
+};
+
+App.snapshotWaterGoalForDate = function (iso, goalMl = null) {
+  if (!iso) return;
+  if (!App.state.waterGoalsByDate) App.state.waterGoalsByDate = {};
+  const val = Number.isFinite(Number(goalMl)) && Number(goalMl) >= 400 ? Math.round(Number(goalMl)) : (App.state.waterGoalMl || 1000);
+  App.state.waterGoalsByDate[iso] = val;
+};
+
+App.snapshotDayTargetForDate = function (iso, count) {
+  if (!iso || !Number.isFinite(Number(count)) || Number(count) < 1) return;
+  if (!App.state.dayTargetsByDate) App.state.dayTargetsByDate = {};
+  App.state.dayTargetsByDate[iso] = Math.max(1, Math.min(12, Math.round(Number(count))));
+};
+
+App.getExerciseTargetForDate = function (iso, daySets = []) {
+  const saved = iso && App.state.dayTargetsByDate && Number(App.state.dayTargetsByDate[iso]);
+  if (Number.isFinite(saved) && saved >= 1) return saved;
+  if (Array.isArray(daySets) && daySets.length) {
+    const pub = daySets.find(s => s && !s.isPrivate && s.focus && App.FOCUS_EXERCISES[s.focus]);
+    if (pub) return App.FOCUS_EXERCISES[pub.focus].length || 3;
+  }
+  if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(y, (m || 1) - 1, d || 1).getDay()];
+    if (dayName) {
+      const cfg = App.getDayConfig(dayName);
+      if (cfg && App.FOCUS_EXERCISES[cfg.focusId]) return App.FOCUS_EXERCISES[cfg.focusId].length || 3;
+    }
+  }
+  return 3;
 };
 
 App.recordLastPerformance = function (exId, summary) {
