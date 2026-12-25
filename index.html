@@ -79,7 +79,7 @@
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.20</span>
+              <span id="menuVersionLabel">v4.21</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -220,7 +220,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.20</span>
+      <span id="footerVersionLabel">v4.21</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -418,10 +418,6 @@
           <input id="enableOptionalBonusToggle" type="checkbox" onchange="App.handleOptionalBonusToggle(this)" class="rounded accent-sage-600">
         </label>
         <div id="accessUnlockedView" class="hidden pt-2 border-t border-stone-200/80 dark:border-stone-800/80 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-sage-500">Unlocked for this session</span>
-            <button onclick="App.handleLockNow()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-stone-200 dark:bg-stone-800">Lock Now</button>
-          </div>
           <div class="flex items-center gap-2">
             <input id="newPasscodeInput" type="password" placeholder="New passcode (min 3 chars)" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
             <button onclick="App.submitNewPasscode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sage-600 text-white">Update</button>
@@ -511,19 +507,19 @@
     </div>
   </div>
 
-  <!-- MODAL: Quick Passcode Prompt (when enabling in Settings or tapping ✨ Optional Bonus) -->
+  <!-- MODAL: Passcode Prompt (when enabling Optional Bonuses in Settings) -->
   <div id="passcodePromptModal" onclick="App.handleBackdropClose(event, 'passcodePromptModal', App.cancelPasscodePrompt)" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-[#1b1e1c] border border-stone-200 dark:border-stone-800 rounded-2xl max-w-xs w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">🔒 Access Code Required</h3>
         <button onclick="App.cancelPasscodePrompt()" aria-label="Close" class="p-1 text-stone-400">✕</button>
       </div>
-      <p id="passcodePromptDesc" class="text-[11px] text-stone-500 dark:text-stone-400">Enter your access code to unlock Optional Bonus for this session.</p>
+      <p id="passcodePromptDesc" class="text-[11px] text-stone-500 dark:text-stone-400">Enter your access code to enable Optional Bonuses.</p>
       <input id="quickAccessCodeInput" type="password" placeholder="Enter access code..." onkeydown="if(event.key==='Enter') App.submitQuickAccessCode()" class="w-full px-3 py-2 rounded-xl text-xs bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-sage-500">
       <div id="quickAccessCodeError" class="hidden text-[11px] font-medium text-rose-500"></div>
       <div class="flex justify-end gap-2 pt-1">
         <button onclick="App.cancelPasscodePrompt()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800">Cancel</button>
-        <button id="passcodePromptSubmitBtn" onclick="App.submitQuickAccessCode()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white">Unlock</button>
+        <button id="passcodePromptSubmitBtn" onclick="App.submitQuickAccessCode()" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-sage-600 hover:bg-sage-500 text-white">Enable</button>
       </div>
     </div>
   </div>

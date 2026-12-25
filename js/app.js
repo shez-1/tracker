@@ -202,22 +202,11 @@ App.overrideDayFocus = function (focusId) {
   App.renderAll();
 };
 
-App._passcodePromptMode = 'unlock';
-
-App.openBonusUnlockPrompt = function (mode = 'unlock') {
-  App._passcodePromptMode = mode === 'enable' ? 'enable' : 'unlock';
+App.openBonusUnlockPrompt = function () {
   const inp = document.getElementById('quickAccessCodeInput');
   if (inp) inp.value = '';
   const err = document.getElementById('quickAccessCodeError');
   if (err) { err.textContent = ''; err.classList.add('hidden'); }
-  const desc = document.getElementById('passcodePromptDesc');
-  if (desc) {
-    desc.textContent = App._passcodePromptMode === 'enable'
-      ? 'Enter your access code to enable Optional Bonuses.'
-      : 'Enter your access code to unlock Optional Bonus for this session.';
-  }
-  const btn = document.getElementById('passcodePromptSubmitBtn');
-  if (btn) btn.textContent = App._passcodePromptMode === 'enable' ? 'Enable' : 'Unlock';
   App.openModal('passcodePromptModal');
   setTimeout(() => inp?.focus(), 60);
 };
@@ -242,29 +231,14 @@ App.submitQuickAccessCode = function () {
   const inp = document.getElementById('quickAccessCodeInput');
   const err = document.getElementById('quickAccessCodeError');
   const val = inp ? inp.value : '';
-  if (App._passcodePromptMode === 'enable') {
-    if (App.unlockPrivateModule(val)) {
-      if (inp) inp.value = '';
-      App.state.enableOptionalBonus = true;
-      App.saveState();
-      App.closeModal('passcodePromptModal');
-      if (App.hapticTap) App.hapticTap();
-      App.renderGearModalContents();
-      App.renderAll();
-      App.showToast('Optional Bonuses enabled & unlocked ✓');
-    } else if (err) {
-      err.textContent = 'Incorrect access code.';
-      err.classList.remove('hidden');
-    }
-    return;
-  }
   if (App.unlockPrivateModule(val)) {
     if (inp) inp.value = '';
+    App.saveState();
     App.closeModal('passcodePromptModal');
     if (App.hapticTap) App.hapticTap();
     App.renderGearModalContents();
     App.renderAll();
-    App.showToast('Optional Bonus unlocked for this session ✓');
+    App.showToast('Optional Bonuses enabled ✓');
   } else if (err) {
     err.textContent = 'Incorrect access code.';
     err.classList.remove('hidden');
@@ -539,12 +513,16 @@ App.toggleSet = function (exId, idx, totalSets) {
   } else {
     App.unlogCompletedSetEntry(day, exId);
   }
+  const nowAllDone = arr.slice(0, totalSets).every(Boolean);
+  if (wasAllDone !== nowAllDone && App._cardCollapseState) {
+    const isBonus = !!(ex && (ex.isBonus || ex.isPrivate));
+    delete App._cardCollapseState[isBonus ? `${day}:__bonus__` : `${day}:${exId}`];
+  }
   App.saveState();
   App.renderAll();
   if (App.syncNativeReminders) App.syncNativeReminders(false);
 
   // If checking this set just completed a Boxing / Treadmill / Mini-Cycle exercise, prompt for optional score
-  const nowAllDone = arr.slice(0, totalSets).every(Boolean);
   if (arr[idx] && !wasAllDone && nowAllDone && ex) {
     const v = App.resolveVariant(ex, day);
     if (v.tool === 'cardio' && ['boxing', 'treadmill', 'cycle-legs', 'cycle-arms'].includes(v.cardioType)) {
@@ -566,6 +544,10 @@ App.markNextIncompleteSet = function (exId, targetDay = null, source = 'player')
     arr[nextIdx] = true;
     App.state.completedSets[key] = arr;
     App.logCompletedSetEntry(day, ex, source);
+    if (arr.slice(0, total).every(Boolean) && App._cardCollapseState) {
+      const isBonus = !!(ex.isBonus || ex.isPrivate);
+      delete App._cardCollapseState[isBonus ? `${day}:__bonus__` : `${day}:${exId}`];
+    }
     App.saveState();
     App.renderAll();
     if (App.syncNativeReminders) App.syncNativeReminders(false);
@@ -987,25 +969,15 @@ App.handleOptionalBonusToggle = function (cb) {
   if (cb && cb.checked) {
     // Keep unchecked until the passcode is verified
     cb.checked = false;
-    App.openBonusUnlockPrompt('enable');
+    App.openBonusUnlockPrompt();
     return;
   }
-  App.state.enableOptionalBonus = false;
-  App.lockPrivateModule();
-  App.saveState();
-  App.closePerfLabModal();
-  const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
-  if (guidedOpen && App.guided.queue.some(s => s.isPrivate)) {
-    App.closeGuidedWorkout();
-  }
-  if (App.hapticTap) App.hapticTap();
-  App.renderGearModalContents();
-  App.renderAll();
-  App.showToast('Optional Bonuses hidden ✓');
+  App.handleLockNow();
 };
 
 App.handleLockNow = function () {
   App.lockPrivateModule();
+  App.saveState();
   App.closePerfLabModal();
 
   const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
@@ -1013,8 +985,10 @@ App.handleLockNow = function () {
     App.closeGuidedWorkout();
   }
 
+  if (App.hapticTap) App.hapticTap();
   App.renderGearModalContents();
   App.renderAll();
+  App.showToast('Optional Bonuses hidden ✓');
 };
 
 App.submitNewPasscode = function () {
@@ -1182,12 +1156,21 @@ App.renderDayTabs = function () {
   document.getElementById('weekStreakCount').textContent = `${App.getAutoWeeklyStreak()}w`;
 };
 
-App._expandedDoneCards = {};
+App._cardCollapseState = {};
 
-App.toggleDoneCardExpand = function (exId) {
-  const key = `${App.state.activeDay}:${exId}`;
-  if (App._expandedDoneCards[key]) delete App._expandedDoneCards[key];
-  else App._expandedDoneCards[key] = true;
+App.isExerciseCardCollapsed = function (day, cardId, isDone, isBonusCard = false) {
+  const key = `${day}:${cardId}`;
+  const override = App._cardCollapseState[key];
+  if (override === 'expanded') return false;
+  if (override === 'collapsed') return true;
+  return isBonusCard ? true : !!isDone;
+};
+
+App.toggleCardCollapse = function (cardId, isDone = false, isBonusCard = false) {
+  const day = App.state.activeDay;
+  const key = `${day}:${cardId}`;
+  const currentlyCollapsed = App.isExerciseCardCollapsed(day, cardId, isDone, isBonusCard);
+  App._cardCollapseState[key] = currentlyCollapsed ? 'expanded' : 'collapsed';
   App.renderExercises();
 };
 
@@ -1223,9 +1206,10 @@ App.renderExercises = function () {
     const targetSec = App.getTargetSec(ex, day);
     const targetReps = App.getTargetReps(ex, day);
     const setsArr = App.getSetArray(day, ex.id, totalSets);
-    const isDone = setsArr.length > 0 && setsArr.every(Boolean);
-    const cardKey = `${day}:${ex.id}`;
-    if (!isDone) delete App._expandedDoneCards[cardKey];
+    const doneCount = setsArr.filter(Boolean).length;
+    const isDone = setsArr.length > 0 && doneCount === setsArr.length;
+    const cardId = isBonusCard ? '__bonus__' : ex.id;
+    const isCollapsed = App.isExerciseCardCollapsed(day, cardId, isDone, isBonusCard);
     const isUni = App.isVariantUnilateral(ex, day);
     const lastPerf = (App.state.lastPerformance && App.state.lastPerformance[ex.id]) || '';
 
@@ -1235,15 +1219,32 @@ App.renderExercises = function () {
       ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">✨ Bonus</span>`
       : '';
 
-    if (isDone && !App._expandedDoneCards[cardKey]) {
-      return `<button type="button" onclick="App.toggleDoneCardExpand('${ex.id}')" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-sage-500/35 bg-sage-500/10 hover:bg-sage-500/15 transition flex items-center justify-between gap-2.5">
+    if (isCollapsed) {
+      if (isBonusCard) {
+        return `<button type="button" onclick="App.toggleCardCollapse('__bonus__', ${isDone}, true)" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2.5 ${
+          isDone
+            ? 'border-sage-500/35 bg-sage-500/10 hover:bg-sage-500/15'
+            : 'border-dashed border-stone-300 dark:border-stone-700/80 bg-stone-50/50 dark:bg-stone-950/40 hover:border-amber-500/50 hover:bg-amber-500/[0.06]'
+        }">
+          <span class="flex items-center gap-2 min-w-0">
+            ${isDone ? '<span class="w-5 h-5 rounded-full bg-sage-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>' : '<span class="text-xs">✨</span>'}
+            <span class="text-xs font-semibold ${isDone ? 'text-stone-700 dark:text-stone-200 line-through decoration-sage-500/60' : 'text-stone-600 dark:text-stone-300'}">Optional Bonus</span>
+          </span>
+          <span class="text-xs text-stone-400 shrink-0">▾</span>
+        </button>`;
+      }
+      const rightSummary = !isDone && doneCount > 0 ? `${doneCount}/${totalSets} sets` : `${totalSets} × ${durLabel}`;
+      return `<button type="button" onclick="App.toggleCardCollapse('${ex.id}', ${isDone}, false)" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2.5 ${
+        isDone
+          ? 'border-sage-500/35 bg-sage-500/10 hover:bg-sage-500/15'
+          : 'border-stone-200 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-950/70 hover:border-sage-500/40'
+      }">
         <span class="flex items-center gap-2 min-w-0">
-          <span class="w-5 h-5 rounded-full bg-sage-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>
-          ${bonusPill}
-          <span class="text-xs font-bold text-stone-700 dark:text-stone-200 line-through decoration-sage-500/60 truncate">${App.escapeHtml(v.name)}</span>
+          ${isDone ? '<span class="w-5 h-5 rounded-full bg-sage-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">✓</span>' : ''}
+          <span class="text-xs font-bold truncate ${isDone ? 'text-stone-700 dark:text-stone-200 line-through decoration-sage-500/60' : 'text-stone-900 dark:text-stone-100'}">${App.escapeHtml(v.name)}</span>
         </span>
         <span class="flex items-center gap-2 shrink-0 text-[11px] text-stone-500 dark:text-stone-400">
-          <span class="font-medium">${App.escapeHtml(`${totalSets} × ${durLabel}`)}</span>
+          <span class="font-medium">${App.escapeHtml(rightSummary)}</span>
           <span class="text-stone-400">▾</span>
         </span>
       </button>`;
@@ -1276,8 +1277,7 @@ App.renderExercises = function () {
     } text-white transition shadow-sm" title="Start this exercise in full-screen player">${playLabel}</button>`;
 
     const swapBtn = isBonusCard
-      ? `<button onclick="App.cycleBonusExercise()" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Switch to another bonus move">↻ Swap</button>
-         <button onclick="App.handleLockNow()" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Hide bonus for now">🔒 Hide</button>`
+      ? `<button onclick="App.cycleBonusExercise()" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Switch to another bonus move">↻ Swap</button>`
       : (v.canSwap
         ? `<button onclick="App.openSwapModal('${ex.id}')" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Swap to another out-of-bed or in-bed move">↻ Swap</button>`
         : '');
@@ -1331,7 +1331,7 @@ App.renderExercises = function () {
 
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/70 dark:border-stone-800/70">
         <div class="flex flex-wrap items-center gap-1.5">${setPills}</div>
-        <div class="flex items-center gap-1">${swapBtn}${isDone ? `<button type="button" onclick="App.toggleDoneCardExpand('${ex.id}')" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Collapse completed exercise">▴ Collapse</button>` : ''}</div>
+        <div class="flex items-center gap-1">${swapBtn}<button type="button" onclick="App.toggleCardCollapse('${cardId}', ${isDone}, ${isBonusCard})" class="px-2 py-1 rounded-lg text-[11px] text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition" title="Collapse exercise">▴ Collapse</button></div>
       </div>
 
       <details class="guide-details text-[11px] text-stone-500 dark:text-stone-400">
@@ -1349,17 +1349,10 @@ App.renderExercises = function () {
 
   let html = exercises.map(ex => renderCard(ex, false)).join('');
 
-  // Discreet Optional Bonus at the bottom of every day (only rendered when enabled in Settings)
-  if (App.state.enableOptionalBonus) {
-    if (App.isPrivateVisible() && App.getBonusExerciseForDay) {
-      const bonusEx = App.getBonusExerciseForDay(day);
-      if (bonusEx) html += renderCard(bonusEx, true);
-    } else {
-      html += `<button onclick="App.openBonusUnlockPrompt()" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-stone-300 dark:border-stone-700/80 bg-stone-50/50 dark:bg-stone-950/40 hover:border-amber-500/50 hover:bg-amber-500/[0.06] text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 transition flex items-center justify-between">
-        <span class="flex items-center gap-1.5"><span>✨</span><span>Optional Bonus</span></span>
-        <span class="text-[11px] opacity-70">Tap to open ›</span>
-      </button>`;
-    }
+  // Discreet Optional Bonus at the bottom of every day (only rendered when enabled in Settings; starts collapsed by default)
+  if (App.isPrivateVisible() && App.getBonusExerciseForDay) {
+    const bonusEx = App.getBonusExerciseForDay(day);
+    if (bonusEx) html += renderCard(bonusEx, true);
   }
 
   document.getElementById('exerciseListContainer').innerHTML = html;
@@ -1613,7 +1606,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.20'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.21'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1631,12 +1624,19 @@ App.forceAppRefresh = async function () {
     if (App._syncDirty && App.hasCloudSync && App.hasCloudSync() && App.pushGistSyncNow) {
       await App.pushGistSyncNow(false);
     }
-    const res = await fetch('./index.html', { cache: 'no-store' });
+    const res = await fetch('./index.html', { cache: 'reload' });
     if (!res || !res.ok) throw new Error('offline');
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.map(k => caches.delete(k)));
     }
+    // Overwrite Android WebView's 10-minute HTTP disk cache for every local app asset before reloading
+    const appAssets = [
+      './css/styles.css', './js/config.js', './js/exercises.js', './js/state.js',
+      './js/native-android.js', './js/audio.js', './js/labs.js', './js/guided.js',
+      './js/sync.js', './js/app.js'
+    ];
+    await Promise.all(appAssets.map(u => fetch(u, { cache: 'reload' }).catch(() => {})));
     if ('serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r => r.update()));

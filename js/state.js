@@ -1,9 +1,6 @@
 // State management, defaults, weekly rollover, privacy isolation, and workout helpers
 window.App = window.App || {};
 
-// Session-only unlock flag (never persisted to localStorage — auto-locks on reload)
-App.privateUnlocked = false;
-
 App.getTodayDayName = function () {
   const map = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   return map[new Date().getDay()] || 'Mon';
@@ -513,8 +510,8 @@ App.recordLastPerformance = function (exId, summary) {
   App.state.lastPerformance[exId] = String(summary).slice(0, 80);
 };
 
-// Privacy / passcode helpers
-App.isPrivateVisible = function () { return !!(App.state && App.state.enableOptionalBonus && App.privateUnlocked); };
+// Privacy / passcode helpers (single gate: Enable Optional Bonuses in Settings)
+App.isPrivateVisible = function () { return !!(App.state && App.state.enableOptionalBonus); };
 App.getVisibleFocusIds = function () { return App.FOCUS_ORDER.filter(id => App.FOCUSES[id] && !App.FOCUSES[id].privateModule); };
 App.getVisibleFinishers = function () { return Object.values(App.FINISHERS).filter(f => !f.privateModule); };
 
@@ -526,10 +523,12 @@ App.verifyPasscode = function (codeInput) {
 
 App.unlockPrivateModule = function (codeInput) {
   if (!App.verifyPasscode(codeInput)) return false;
-  App.privateUnlocked = true;
+  if (App.state) App.state.enableOptionalBonus = true;
   return true;
 };
-App.lockPrivateModule = function () { App.privateUnlocked = false; };
+App.lockPrivateModule = function () {
+  if (App.state) App.state.enableOptionalBonus = false;
+};
 App.updatePasscode = function (newCode) {
   const trimmed = (newCode || '').trim();
   if (trimmed.length < 3) return false;

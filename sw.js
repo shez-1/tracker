@@ -1,5 +1,5 @@
 // Offline-ready Service Worker: network-first for local app files (fresh edits immediately), cache-first for CDNs
-const CACHE_NAME = 'home-fitness-tracker-v30';
+const CACHE_NAME = 'home-fitness-tracker-v31';
 const APP_SHELL = [
   './',
   './index.html',
@@ -55,9 +55,9 @@ self.addEventListener('fetch', event => {
   const isSameOrigin = new URL(req.url).origin === self.location.origin;
 
   if (isSameOrigin) {
-    // Network-first for app files so pushes/updates appear immediately while still working offline
+    // Network-first with cache validation so GitHub Pages updates bypass the 10-min HTTP cache immediately
     event.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: 'no-cache' }).then(res => {
         if (res && res.status === 200) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(req, clone)).catch(() => {});
