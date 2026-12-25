@@ -202,11 +202,22 @@ App.overrideDayFocus = function (focusId) {
   App.renderAll();
 };
 
-App.openBonusUnlockPrompt = function () {
+App._passcodePromptMode = 'unlock';
+
+App.openBonusUnlockPrompt = function (mode = 'unlock') {
+  App._passcodePromptMode = mode === 'enable' ? 'enable' : 'unlock';
   const inp = document.getElementById('quickAccessCodeInput');
   if (inp) inp.value = '';
   const err = document.getElementById('quickAccessCodeError');
   if (err) { err.textContent = ''; err.classList.add('hidden'); }
+  const desc = document.getElementById('passcodePromptDesc');
+  if (desc) {
+    desc.textContent = App._passcodePromptMode === 'enable'
+      ? 'Enter your access code to enable Optional Bonuses.'
+      : 'Enter your access code to unlock Optional Bonus for this session.';
+  }
+  const btn = document.getElementById('passcodePromptSubmitBtn');
+  if (btn) btn.textContent = App._passcodePromptMode === 'enable' ? 'Enable' : 'Unlock';
   App.openModal('passcodePromptModal');
   setTimeout(() => inp?.focus(), 60);
 };
@@ -223,16 +234,35 @@ App.cycleBonusExercise = function () {
 
 App.cancelPasscodePrompt = function () {
   App.closeModal('passcodePromptModal');
+  const cb = document.getElementById('enableOptionalBonusToggle');
+  if (cb) cb.checked = !!App.state.enableOptionalBonus;
 };
 
 App.submitQuickAccessCode = function () {
   const inp = document.getElementById('quickAccessCodeInput');
   const err = document.getElementById('quickAccessCodeError');
   const val = inp ? inp.value : '';
+  if (App._passcodePromptMode === 'enable') {
+    if (App.verifyPasscode(val)) {
+      if (inp) inp.value = '';
+      App.state.enableOptionalBonus = true;
+      App.saveState();
+      App.closeModal('passcodePromptModal');
+      if (App.hapticTap) App.hapticTap();
+      App.renderGearModalContents();
+      App.renderAll();
+      App.showToast('Optional Bonuses enabled ✓');
+    } else if (err) {
+      err.textContent = 'Incorrect access code.';
+      err.classList.remove('hidden');
+    }
+    return;
+  }
   if (App.unlockPrivateModule(val)) {
     if (inp) inp.value = '';
     App.closeModal('passcodePromptModal');
     if (App.hapticTap) App.hapticTap();
+    App.renderGearModalContents();
     App.renderAll();
     App.showToast('Optional Bonus unlocked for this session ✓');
   } else if (err) {
@@ -710,10 +740,6 @@ App.handleSnoozeSelect = function (sel) {
 
 // ---------------- GEAR & SETTINGS MODAL ----------------
 App.openGearModal = function () {
-  if (!App.isPrivateVisible()) {
-    const det = document.getElementById('accessCodeDetails');
-    if (det) det.open = false;
-  }
   App.renderGearModalContents();
   App.openModal('gearModal');
 };
@@ -789,11 +815,12 @@ App.renderGearModalContents = function () {
   const remFb = document.getElementById('remSaveFeedback');
   if (remFb) remFb.textContent = '';
 
+  const bonusTog = document.getElementById('enableOptionalBonusToggle');
+  if (bonusTog) bonusTog.checked = !!App.state.enableOptionalBonus;
   const priv = App.isPrivateVisible();
-  document.getElementById('accessLockedView')?.classList.toggle('hidden', priv);
   document.getElementById('accessUnlockedView')?.classList.toggle('hidden', !priv);
   const fb = document.getElementById('accessCodeFeedback');
-  if (fb) fb.textContent = '';
+  if (fb) { fb.textContent = ''; fb.classList.add('hidden'); }
 };
 
 App.renderWaterSchedulePreview = function () {
@@ -956,25 +983,29 @@ App.saveTreadmillCalibration = function (silent = false) {
   }
 };
 
-App.submitAccessCode = function () {
-  const input = document.getElementById('accessCodeInput');
-  const fb = document.getElementById('accessCodeFeedback');
-  const val = input ? input.value : '';
-  if (App.unlockPrivateModule(val)) {
-    if (input) input.value = '';
-    if (App.hapticTap) App.hapticTap();
-    App.renderGearModalContents();
-    App.renderAll();
-    if (fb) { fb.textContent = 'Access unlocked for this session.'; fb.className = 'text-[11px] font-medium text-sage-500'; }
-  } else {
-    if (fb) { fb.textContent = 'Code not recognized.'; fb.className = 'text-[11px] font-medium text-rose-500'; }
+App.handleOptionalBonusToggle = function (cb) {
+  if (cb && cb.checked) {
+    // Keep unchecked until the passcode is verified
+    cb.checked = false;
+    App.openBonusUnlockPrompt('enable');
+    return;
   }
+  App.state.enableOptionalBonus = false;
+  App.lockPrivateModule();
+  App.saveState();
+  App.closePerfLabModal();
+  const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
+  if (guidedOpen && App.guided.queue.some(s => s.isPrivate)) {
+    App.closeGuidedWorkout();
+  }
+  if (App.hapticTap) App.hapticTap();
+  App.renderGearModalContents();
+  App.renderAll();
+  App.showToast('Optional Bonuses hidden ✓');
 };
 
 App.handleLockNow = function () {
   App.lockPrivateModule();
-  const det = document.getElementById('accessCodeDetails');
-  if (det) det.open = false;
   App.closePerfLabModal();
 
   const guidedOpen = !document.getElementById('guidedModal')?.classList.contains('hidden');
@@ -993,9 +1024,17 @@ App.submitNewPasscode = function () {
   if (App.updatePasscode(val)) {
     if (input) input.value = '';
     if (App.hapticTap) App.hapticTap();
-    if (fb) { fb.textContent = 'Passcode updated ✓'; fb.className = 'text-[11px] font-medium text-sage-500'; }
+    if (fb) {
+      fb.textContent = 'Passcode updated ✓';
+      fb.className = 'text-[11px] font-medium text-sage-500';
+      fb.classList.remove('hidden');
+    }
   } else {
-    if (fb) { fb.textContent = 'Use at least 3 characters.'; fb.className = 'text-[11px] font-medium text-rose-500'; }
+    if (fb) {
+      fb.textContent = 'Use at least 3 characters.';
+      fb.className = 'text-[11px] font-medium text-rose-500';
+      fb.classList.remove('hidden');
+    }
   }
 };
 
@@ -1310,15 +1349,17 @@ App.renderExercises = function () {
 
   let html = exercises.map(ex => renderCard(ex, false)).join('');
 
-  // Discreet Optional Bonus at the bottom of every day (asks for passcode when locked)
-  if (App.isPrivateVisible() && App.getBonusExerciseForDay) {
-    const bonusEx = App.getBonusExerciseForDay(day);
-    if (bonusEx) html += renderCard(bonusEx, true);
-  } else {
-    html += `<button onclick="App.openBonusUnlockPrompt()" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-stone-300 dark:border-stone-700/80 bg-stone-50/50 dark:bg-stone-950/40 hover:border-amber-500/50 hover:bg-amber-500/[0.06] text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 transition flex items-center justify-between">
-      <span class="flex items-center gap-1.5"><span>✨</span><span>Optional Bonus</span></span>
-      <span class="text-[11px] opacity-70">Tap to open ›</span>
-    </button>`;
+  // Discreet Optional Bonus at the bottom of every day (only rendered when enabled in Settings)
+  if (App.state.enableOptionalBonus) {
+    if (App.isPrivateVisible() && App.getBonusExerciseForDay) {
+      const bonusEx = App.getBonusExerciseForDay(day);
+      if (bonusEx) html += renderCard(bonusEx, true);
+    } else {
+      html += `<button onclick="App.openBonusUnlockPrompt()" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-stone-300 dark:border-stone-700/80 bg-stone-50/50 dark:bg-stone-950/40 hover:border-amber-500/50 hover:bg-amber-500/[0.06] text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-amber-700 dark:hover:text-amber-300 transition flex items-center justify-between">
+        <span class="flex items-center gap-1.5"><span>✨</span><span>Optional Bonus</span></span>
+        <span class="text-[11px] opacity-70">Tap to open ›</span>
+      </button>`;
+    }
   }
 
   document.getElementById('exerciseListContainer').innerHTML = html;
@@ -1572,7 +1613,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.18'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.19'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');

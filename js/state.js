@@ -79,6 +79,7 @@ App.DEFAULT_STATE = {
   sessionLogs: [],         // [ { date, day, focus, rpe: 'easy'|'right'|'tough', min } ]
   lastPerformance: {},     // { [exId]: "Mode 3 • 245 hits" }
   dismissedLevelNudge: 0,  // level number dismissed
+  enableOptionalBonus: false, // Settings gate: when false, zero trace of Optional Bonuses on main screen
   passcodeHash: App.DEFAULT_PASSCODE_HASH,
   volume: 70,
   muted: false,
@@ -313,6 +314,7 @@ App.sanitizeImportedState = function (raw) {
   }
   if (Number.isFinite(Number(raw.dismissedLevelNudge))) clean.dismissedLevelNudge = Number(raw.dismissedLevelNudge);
 
+  if (typeof raw.enableOptionalBonus === 'boolean') clean.enableOptionalBonus = raw.enableOptionalBonus;
   if (typeof raw.passcodeHash === 'string' && raw.passcodeHash.length > 0) {
     clean.passcodeHash = raw.passcodeHash;
   }
@@ -512,14 +514,18 @@ App.recordLastPerformance = function (exId, summary) {
 };
 
 // Privacy / passcode helpers
-App.isPrivateVisible = function () { return !!App.privateUnlocked; };
+App.isPrivateVisible = function () { return !!(App.state && App.state.enableOptionalBonus && App.privateUnlocked); };
 App.getVisibleFocusIds = function () { return App.FOCUS_ORDER.filter(id => App.FOCUSES[id] && !App.FOCUSES[id].privateModule); };
 App.getVisibleFinishers = function () { return Object.values(App.FINISHERS).filter(f => !f.privateModule); };
 
-App.unlockPrivateModule = function (codeInput) {
+App.verifyPasscode = function (codeInput) {
   const candidateHash = App.hashPasscode((codeInput || '').trim());
-  const expectedHash = App.state.passcodeHash || App.DEFAULT_PASSCODE_HASH;
-  if (candidateHash !== expectedHash) return false;
+  const expectedHash = (App.state && App.state.passcodeHash) || App.DEFAULT_PASSCODE_HASH;
+  return candidateHash === expectedHash;
+};
+
+App.unlockPrivateModule = function (codeInput) {
+  if (!App.verifyPasscode(codeInput)) return false;
   App.privateUnlocked = true;
   return true;
 };
