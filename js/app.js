@@ -243,7 +243,7 @@ App.submitQuickAccessCode = function () {
   const err = document.getElementById('quickAccessCodeError');
   const val = inp ? inp.value : '';
   if (App._passcodePromptMode === 'enable') {
-    if (App.verifyPasscode(val)) {
+    if (App.unlockPrivateModule(val)) {
       if (inp) inp.value = '';
       App.state.enableOptionalBonus = true;
       App.saveState();
@@ -251,7 +251,7 @@ App.submitQuickAccessCode = function () {
       if (App.hapticTap) App.hapticTap();
       App.renderGearModalContents();
       App.renderAll();
-      App.showToast('Optional Bonuses enabled ✓');
+      App.showToast('Optional Bonuses enabled & unlocked ✓');
     } else if (err) {
       err.textContent = 'Incorrect access code.';
       err.classList.remove('hidden');
@@ -1613,7 +1613,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.19'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.20'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
