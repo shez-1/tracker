@@ -852,11 +852,11 @@ App.rewindGuidedStep = function () {
 
   if (App.guided.phase === 'REST' && curStep) {
     App._uncheckGuidedStep(curStep);
-    App.prepGuidedStep(false);
+    App.prepGuidedStep(true);
     return;
   }
   if (App.guided.phase === 'WORK' && App.guided.elapsed >= 4) {
-    App.prepGuidedStep(false);
+    App.prepGuidedStep(true);
     return;
   }
   if (App.guided.idx > 0) {
@@ -865,7 +865,7 @@ App.rewindGuidedStep = function () {
   } else {
     App.guided.idx = 0;
   }
-  App.prepGuidedStep(false);
+  App.prepGuidedStep(true);
 };
 
 App.skipGuidedStep = function () {
@@ -878,7 +878,7 @@ App.skipGuidedStep = function () {
   } else {
     App.guided.idx++;
   }
-  App.prepGuidedStep(false);
+  App.prepGuidedStep(true);
 };
 
 App.closeGuidedWorkout = function () {
