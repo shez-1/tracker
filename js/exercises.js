@@ -159,6 +159,17 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
+          mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
+          name: 'Music Boxing Arm Rounds',
+          sets: [3, 3, 4], sec: [60, 75, 90], estRepSec: 60,
+          tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
+          cue: 'Keep your hands up near your chin and throw light, crisp punches at the lit wall pads at a comfortable speed.',
+          steps: [
+            'Start: Put on your boxing gloves, switch on your wall music boxing machine at a beginner speed, and stand with knees slightly soft.',
+            'Move: Hit the lit pads cleanly with straight wrists, bringing your hands back up to guard between punches.'
+          ]
+        },
+        {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Arms)',
           name: 'Tabletop Mini-Cycle Arm Crank',
           sets: [3, 3, 4], sec: [60, 70, 80],
@@ -171,17 +182,6 @@ App.FOCUS_EXERCISES = {
           steps: [
             'Start: Set your mini pedal bike on a sturdy table with light-to-moderate tension and sit or stand comfortably in front of it holding the pedals.',
             'Move: Turn the pedals smoothly forward until the halfway chime, then reverse and pedal backward to work both the front and back of your shoulders.'
-          ]
-        },
-        {
-          mode: 'full', requires: ['boxing'], gearTag: 'Music Boxing', highWristImpact: true,
-          name: 'Music Boxing Arm Rounds',
-          sets: [3, 3, 4], sec: [60, 75, 90], estRepSec: 60,
-          tool: 'cardio', cardioType: 'boxing', diagram: 'boxing',
-          cue: 'Keep your hands up near your chin and throw light, crisp punches at the lit wall pads at a comfortable speed.',
-          steps: [
-            'Start: Put on your boxing gloves, switch on your wall music boxing machine at a beginner speed, and stand with knees slightly soft.',
-            'Move: Hit the lit pads cleanly with straight wrists, bringing your hands back up to guard between punches.'
           ]
         },
         {
@@ -216,6 +216,17 @@ App.FOCUS_EXERCISES = {
       id: 'legs-1',
       isStrength: true,
       variants: [
+        {
+          mode: 'full', requires: ['stepBands', 'kettlebell'], gearTag: 'Step Box + 6 kg KB',
+          name: '6 kg KB Step Box Step-Ups',
+          sets: [3, 3, 4], reps: ['10 / leg', '12 / leg', '15 / leg'], sec: [45, 55, 65], estRepSec: 45,
+          tool: 'timer', cadenceSec: 3, diagram: 'step',
+          cue: 'Hold your 6 kg kettlebell tight at your chest; place one whole foot on the step box, drive up to stand tall without bouncing off the floor, then step down slowly and switch legs.',
+          steps: [
+            'Start: Stand facing your step box holding the two sides of the 6 kg kettlebell handle tight against your chest (keep a wall nearby if you want extra balance).',
+            'Move: Put your whole right foot flat on the box, push smoothly through that top leg to stand all the way up, lower down with control, then repeat leading with your left foot.'
+          ]
+        },
         {
           mode: 'full', requires: ['stepBands'], gearTag: 'Step Box',
           name: 'Step Box Step-Ups',
@@ -299,10 +310,10 @@ App.FOCUS_EXERCISES = {
           name: '6 kg KB Hip Hinges',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60],
           tool: 'timer', cadenceSec: 4, diagram: 'kbHinge',
-          cue: 'Grip the top bar of the kettlebell handle with both hands; push your bum straight back with a flat back until you feel a stretch down the back of your thighs, then stand up.',
+          cue: 'Hold the kettlebell with straight arms in front of your thighs; keep a tiny soft bend in your knees and bow forward at the hips (pushing your bum straight back like closing a car door behind you) until the weight reaches your knees, then stand tall.',
           steps: [
-            'Start: Stand tall with feet hip-width apart and slightly soft knees, gripping the top bar of the 6 kg kettlebell handle with both hands hanging in front of your thighs.',
-            'Move: Keep your shins almost vertical and push your bum straight back toward the wall behind you with a flat back. Stop around knee height as soon as you feel a gentle stretch down the back of your thighs (never your lower back), then squeeze your bum to stand up.'
+            'Start: Stand tall with feet hip-width apart and a tiny soft bend in your knees, holding the top handle of the 6 kg kettlebell with both hands straight down in front of your thighs.',
+            'Move: Keep your knees at that same slight bend (don’t squat down) and bow your chest forward with a flat back as you push your bum straight back — letting the weight slide close down the front of your thighs. Stop around knee height as soon as you feel a stretch down the back of your thighs, then squeeze your bum to stand back up.'
           ]
         },
         {
@@ -476,17 +487,13 @@ App.FOCUS_EXERCISES = {
         },
         {
           mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
-          name: 'Mini-Cycle Fast / Easy Intervals',
+          name: 'Seated Mini-Cycle Brisk Spin',
           sets: [3, 4, 5], sec: [60, 60, 60], estRepSec: 60,
           tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          subPhases: [
-            { ratio: 0.5, label: '⚡ Fast Pedal', tone: 'work' },
-            { ratio: 0.5, label: '🚴 Easy Pedal', tone: 'rest' }
-          ],
-          cue: 'Pedal briskly for the first 30 seconds, then slow down to an easy cruise for the second 30 seconds.',
+          cue: 'Put your mini pedal bike on the floor in front of a sturdy chair on moderate tension and pedal at a steady, brisk pace.',
           steps: [
-            'Start: Place your mini pedal bike on the floor in front of a sturdy chair on light tension so you can spin smoothly.',
-            'Move: Spin fast until the halfway chime, then pedal slowly and catch your breath until the timer ends.'
+            'Start: Sit tall in a sturdy chair with your mini pedal bike set to moderate tension.',
+            'Move: Pedal smoothly at a strong, steady rhythm for the full minute, keeping your knees lined up over the pedals.'
           ]
         },
         {
@@ -518,14 +525,18 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
-          mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle',
-          name: 'Easy Cool-Down Mini-Cycle Spin',
-          sets: [1, 1, 1], sec: [180, 240, 300], estRepSec: 180,
-          tool: 'timer', breathCue: true, diagram: 'cycle',
-          cue: 'Dial your mini pedal bike down to very light tension and pedal gently while taking slow 4-second inhales and 6-second exhales.',
+          mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle (Legs)',
+          name: 'Mini-Cycle Fast / Easy Intervals',
+          sets: [3, 4, 5], sec: [60, 60, 60], estRepSec: 60,
+          tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
+          subPhases: [
+            { ratio: 0.5, label: '⚡ Fast Pedal', tone: 'work' },
+            { ratio: 0.5, label: '🚴 Steady Cruise', tone: 'rest' }
+          ],
+          cue: 'Pedal fast and strong for the first 30 seconds, then drop to a steady cruise for the second 30 seconds.',
           steps: [
-            'Start: Sit comfortably in front of your mini pedal bike with the resistance turned all the way down.',
-            'Move: Spin effortlessly to bring your heart rate back down smoothly, taking slow calm breaths.'
+            'Start: Place your mini pedal bike on the floor in front of a sturdy chair at light-to-moderate tension.',
+            'Move: Push hard at a fast cadence until the halfway chime, then ease into a steady cruise to catch your breath before the next round.'
           ]
         },
         {
@@ -661,17 +672,6 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
-          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
-          name: '6 kg KB Suitcase March',
-          sets: [4, 4, 4], sec: [30, 35, 40],
-          tool: 'timer', diagram: 'kbSuitcase',
-          cue: 'Grip the top bar of the kettlebell handle in ONE hand down at your side like a suitcase and march slowly without leaning sideways — one hand per set.',
-          steps: [
-            'Start: Stand tall gripping the top bar of the 6 kg kettlebell handle in one hand down at your side like carrying a heavy suitcase (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
-            'Move: March slowly on the spot keeping both shoulders completely level so your side core muscles stop you leaning.'
-          ]
-        },
-        {
           mode: 'full', requires: ['mat'], gearTag: 'Yoga Mat',
           name: 'Hands & Knees Arm-Leg Reach',
           sets: [3, 3, 4], reps: ['8 / side', '10 / side', '12 / side'], sec: [40, 50, 60],
@@ -680,6 +680,17 @@ App.FOCUS_EXERCISES = {
           steps: [
             'Start: Get onto all fours on your yoga mat with hands directly under your shoulders and knees under your hips.',
             'Move: Slowly extend your right arm straight forward and your left leg straight back without twisting your hips, pause 2 seconds, then switch sides.'
+          ]
+        },
+        {
+          mode: 'full', requires: ['kettlebell'], gearTag: '6 kg KB', unilateral: true,
+          name: '6 kg KB Suitcase March',
+          sets: [4, 4, 4], sec: [30, 35, 40],
+          tool: 'timer', diagram: 'kbSuitcase',
+          cue: 'Grip the top bar of the kettlebell handle in ONE hand down at your side like a suitcase and march slowly without leaning sideways — one hand per set.',
+          steps: [
+            'Start: Stand tall gripping the top bar of the 6 kg kettlebell handle in one hand down at your side like carrying a heavy suitcase (Left hand on Sets 1 & 3, Right hand on Sets 2 & 4).',
+            'Move: March slowly on the spot keeping both shoulders completely level so your side core muscles stop you leaning.'
           ]
         },
         {
@@ -895,10 +906,10 @@ App.FOCUS_EXERCISES = {
           name: '6 kg KB Hip Hinges',
           sets: [3, 3, 4], reps: ['10 reps', '12 reps', '15 reps'], sec: [40, 50, 60],
           tool: 'timer', cadenceSec: 4, diagram: 'kbHinge',
-          cue: 'Grip the top bar of the kettlebell handle with both hands; push your bum straight back with a flat back until you feel a stretch down the back of your thighs, then stand up.',
+          cue: 'Hold the kettlebell with straight arms in front of your thighs; keep a tiny soft bend in your knees and bow forward at the hips (pushing your bum straight back like closing a car door behind you) until the weight reaches your knees, then stand tall.',
           steps: [
-            'Start: Stand tall with feet hip-width apart and slightly soft knees, gripping the top bar of the 6 kg kettlebell handle in both hands in front of your thighs.',
-            'Move: Push your bum straight back toward the wall behind you with a flat back and almost vertical shins, stopping around knee height when you feel a gentle hamstring stretch, then stand tall.'
+            'Start: Stand tall with feet hip-width apart and a tiny soft bend in your knees, holding the top handle of the 6 kg kettlebell with both hands straight down in front of your thighs.',
+            'Move: Keep your knees at that same slight bend (don’t squat down) and bow your chest forward with a flat back as you push your bum straight back — letting the weight slide close down the front of your thighs. Stop around knee height as soon as you feel a stretch down the back of your thighs, then squeeze your bum to stand back up.'
           ]
         },
         {
@@ -977,10 +988,11 @@ App.FOCUS_EXERCISES = {
           name: 'Calm Breathing & Gentle Floor Stretches',
           sets: [1, 1, 1], sec: [240, 300, 360],
           tool: 'timer', breathCue: true, diagram: 'kneeHug',
-          cue: 'Breathe in for 4 seconds, out for 6 seconds on your mat while gently hugging your knees to your chest and rolling legs softly side to side.',
+          cue: 'Breathe in for 4 seconds, out for 6 seconds on your mat while gently hugging your knees, rolling legs side to side, or resting a yoga block flat under your hips.',
           steps: [
             'Start: Lie comfortably on your back on your yoga mat with shoulders relaxed down.',
-            'Move: Follow the calm 4s-in / 6s-out breathing while gently hugging both knees to your chest, then letting bent knees drop softly to one side and then the other.'
+            'Move: Follow the calm 4s-in / 6s-out breathing while gently hugging both knees to your chest and letting bent knees drop softly side to side.',
+            'Tip: Optional — slide a yoga block flat under your lower hips with knees bent (supported bridge) for 1–2 minutes to gently release tight hips and lower back.'
           ]
         },
         {
@@ -1051,17 +1063,6 @@ App.FOCUS_EXERCISES = {
       isStrength: false,
       variants: [
         {
-          mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle',
-          name: 'Easy Low-Tension Mini-Cycle Spin',
-          sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
-          tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
-          cue: 'Put your mini pedal bike on the floor in front of a chair, turn tension all the way down, and pedal effortlessly to loosen your legs.',
-          steps: [
-            'Start: Sit comfortably in front of your mini pedal bike with the resistance knob turned to its lightest setting.',
-            'Move: Spin easily without straining — great light circulation while watching a video or listening to music.'
-          ]
-        },
-        {
           mode: 'full', requires: ['treadmill'], gearTag: 'Treadmill',
           name: 'Easy Flat Treadmill Stroll',
           sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
@@ -1070,6 +1071,17 @@ App.FOCUS_EXERCISES = {
           steps: [
             'Start: Set your treadmill to flat incline (0–1) and an easy speed ({walkSpeed} {unit}).',
             'Move: Walk gently to loosen stiff legs without breaking a sweat.'
+          ]
+        },
+        {
+          mode: 'full', requires: ['cycle'], gearTag: 'Mini Cycle',
+          name: 'Easy Low-Tension Mini-Cycle Spin',
+          sets: [1, 1, 1], sec: [240, 300, 360], estRepSec: 240,
+          tool: 'cardio', cardioType: 'cycle-legs', diagram: 'cycle',
+          cue: 'Put your mini pedal bike on the floor in front of a chair, turn tension all the way down, and pedal effortlessly to loosen your legs.',
+          steps: [
+            'Start: Sit comfortably in front of your mini pedal bike with the resistance knob turned to its lightest setting.',
+            'Move: Spin easily without straining — great light circulation while watching a video or listening to music.'
           ]
         },
         {
