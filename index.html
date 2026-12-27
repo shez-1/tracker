@@ -79,7 +79,7 @@
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.24</span>
+              <span id="menuVersionLabel">v4.25</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -183,7 +183,10 @@
               <span>💧 Water</span>
               <span id="waterProgressText" class="text-sky-600 dark:text-sky-400 tabular-nums">0 / 1000 ml</span>
             </div>
-            <div id="waterGoalDoneText" class="hidden text-[10px] font-semibold text-sage-500">Daily goal hit! ✓</div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
+              <span id="waterGoalDoneText" class="hidden font-semibold text-sage-500">Daily goal hit! ✓</span>
+              <span id="waterLastLogText" class="hidden text-stone-400 tabular-nums"></span>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="App.undoWaterCup()" aria-label="Undo last water cup" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-300 transition" title="Undo last cup">↺</button>
@@ -220,7 +223,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.24</span>
+      <span id="footerVersionLabel">v4.25</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>

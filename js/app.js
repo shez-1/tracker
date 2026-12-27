@@ -657,6 +657,18 @@ App.renderWaterCard = function () {
   }
   const doneEl = document.getElementById('waterGoalDoneText');
   if (doneEl) doneEl.classList.toggle('hidden', dayMl < goalMl);
+  const lastEl = document.getElementById('waterLastLogText');
+  if (lastEl) {
+    const times = (App.state.waterLogTimesByDate && Array.isArray(App.state.waterLogTimesByDate[iso])) ? App.state.waterLogTimesByDate[iso] : [];
+    const lastTime = dayMl > 0 && times.length ? times[times.length - 1] : '';
+    if (lastTime) {
+      lastEl.textContent = dayMl >= goalMl ? `· Last: ${lastTime}` : `Last: ${lastTime}`;
+      lastEl.classList.remove('hidden');
+    } else {
+      lastEl.textContent = '';
+      lastEl.classList.add('hidden');
+    }
+  }
   const addBtn = document.getElementById('waterAddBtn');
   if (addBtn) addBtn.textContent = `💧 +${cupMl}ml`;
 };
@@ -671,6 +683,14 @@ App.addWaterCup = function (fromNotification = false) {
   const next = Math.min(10000, prev + cupMl);
   if (!App.state.waterLogs) App.state.waterLogs = {};
   App.state.waterLogs[iso] = next;
+  if (iso === App.getIsoDate()) {
+    if (!App.state.waterLogTimesByDate) App.state.waterLogTimesByDate = {};
+    if (!Array.isArray(App.state.waterLogTimesByDate[iso])) App.state.waterLogTimesByDate[iso] = [];
+    App.state.waterLogTimesByDate[iso].push(App.getTimeHHMM());
+    if (App.state.waterLogTimesByDate[iso].length > 50) {
+      App.state.waterLogTimesByDate[iso] = App.state.waterLogTimesByDate[iso].slice(-50);
+    }
+  }
   if (App.snapshotWaterGoalForDate) App.snapshotWaterGoalForDate(iso, goalMl);
   App.saveState();
   App.renderWaterCard();
@@ -691,11 +711,16 @@ App.undoWaterCup = function () {
   if (prev <= 0) return;
   const next = Math.max(0, prev - cupMl);
   if (!App.state.waterLogs) App.state.waterLogs = {};
+  if (App.state.waterLogTimesByDate && Array.isArray(App.state.waterLogTimesByDate[iso])) {
+    App.state.waterLogTimesByDate[iso].pop();
+    if (!App.state.waterLogTimesByDate[iso].length) delete App.state.waterLogTimesByDate[iso];
+  }
   if (next > 0) {
     App.state.waterLogs[iso] = next;
   } else {
     delete App.state.waterLogs[iso];
     if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[iso];
+    if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[iso];
   }
   App.saveState();
   App.renderWaterCard();
@@ -1467,6 +1492,7 @@ App.executeClearHistory = function () {
     if (App.state.privateActivityDates) delete App.state.privateActivityDates[todayIso];
     if (App.state.waterLogs) delete App.state.waterLogs[todayIso];
     if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[todayIso];
+    if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[todayIso];
     if (App.state.dayTargetsByDate) delete App.state.dayTargetsByDate[todayIso];
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date !== todayIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate !== todayIso && s.date !== todayStr);
@@ -1492,6 +1518,7 @@ App.executeClearHistory = function () {
     Object.keys(App.state.privateActivityDates || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.privateActivityDates[iso]; });
     Object.keys(App.state.waterLogs || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogs[iso]; });
     Object.keys(App.state.waterGoalsByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterGoalsByDate[iso]; });
+    Object.keys(App.state.waterLogTimesByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogTimesByDate[iso]; });
     Object.keys(App.state.dayTargetsByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.dayTargetsByDate[iso]; });
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date < weekStartIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => !isFromThisWeek(s));
@@ -1507,6 +1534,7 @@ App.executeClearHistory = function () {
     App.state.privateActivityDates = {};
     App.state.waterLogs = {};
     App.state.waterGoalsByDate = {};
+    App.state.waterLogTimesByDate = {};
     App.state.dayTargetsByDate = {};
     App.state.setHistory = [];
     App.state.sessionLogs = [];
@@ -1606,7 +1634,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.24'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.25'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');

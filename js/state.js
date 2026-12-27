@@ -95,6 +95,7 @@ App.DEFAULT_STATE = {
   waterGoalMigratedV411: true,
   waterLogs: {},           // { "2026-12-22": 1200 }
   waterGoalsByDate: {},    // { "2026-12-22": 1000 } (daily target snapshot)
+  waterLogTimesByDate: {}, // { "2026-12-22": ["13:05", "15:12"] } (last-click history per day for undo)
   dayTargetsByDate: {},    // { "2026-12-22": 3 } (exercise count snapshot for 28-day grid)
   reminders: {
     scheduleMode: 'work',  // 'work' (Mon-Fri 10:00, Sat-Sun 13:00) | 'holiday' (all days 13:00)
@@ -140,6 +141,7 @@ App.cloneDefaultState = function () {
     noteHistory: {},
     waterLogs: {},
     waterGoalsByDate: {},
+    waterLogTimesByDate: {},
     dayTargetsByDate: {},
     reminders: {
       ...App.DEFAULT_STATE.reminders,
@@ -356,6 +358,15 @@ App.sanitizeImportedState = function (raw) {
   if (didMigrateWaterGoal) {
     const todayIso = App.getIsoDate();
     if (clean.waterGoalsByDate[todayIso] === 2000) clean.waterGoalsByDate[todayIso] = 1000;
+  }
+  if (raw.waterLogTimesByDate && typeof raw.waterLogTimesByDate === 'object' && !Array.isArray(raw.waterLogTimesByDate)) {
+    const isHHMM = s => typeof s === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+    Object.entries(raw.waterLogTimesByDate).forEach(([k, arr]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(arr)) {
+        const valid = arr.filter(isHHMM).slice(-50);
+        if (valid.length) clean.waterLogTimesByDate[k] = valid;
+      }
+    });
   }
   if (raw.dayTargetsByDate && typeof raw.dayTargetsByDate === 'object' && !Array.isArray(raw.dayTargetsByDate)) {
     Object.entries(raw.dayTargetsByDate).forEach(([k, v]) => {
@@ -827,14 +838,30 @@ App.syncWeekStartIfClean = function () {
   }
 };
 
-// Check whether user looks ready to level up
+// Check whether user looks ready to level up (requires 5 consecutive non-Recovery Easy workouts at current level)
 App.getProgressionNudge = function () {
   const lv = App.state.level;
   if (lv >= 3 || App.state.dismissedLevelNudge === lv) return null;
-  const recentAtLv = (App.state.sessionLogs || []).filter(s => (Number(s.level) || 1) === lv).slice(0, 5);
-  const recentEasy = recentAtLv.filter(s => s.rpe === 'easy').length;
-  if (recentEasy >= 3) {
-    return `Your last ${recentEasy} sessions at Lv.${lv} felt Easy — ready to try Lv.${lv + 1} (${lv === 1 ? 'Build' : 'Pro'})?`;
+  const toSortIso = s => {
+    if (s && typeof s.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.isoDate)) return s.isoDate;
+    if (s && s.date) {
+      const parsed = new Date(s.date);
+      if (!Number.isNaN(parsed.getTime())) return App.getIsoDate(parsed);
+    }
+    return '';
+  };
+  const relevant = (App.state.sessionLogs || [])
+    .filter(s => s && s.rpe && (Number(s.level) || 1) === lv && s.focusId !== 'recovery' && !/recovery/i.test(String(s.focus || '')))
+    .map((s, idx) => ({ s, iso: toSortIso(s), idx }))
+    .sort((a, b) => (b.iso.localeCompare(a.iso)) || (a.idx - b.idx));
+
+  let easyStreak = 0;
+  for (const item of relevant) {
+    if (item.s.rpe === 'easy') easyStreak++;
+    else break;
+  }
+  if (easyStreak >= 5) {
+    return `Your last ${easyStreak} workouts at Lv.${lv} felt Easy in a row — ready to try Lv.${lv + 1} (${lv === 1 ? 'Build' : 'Pro'})?`;
   }
   return null;
 };
