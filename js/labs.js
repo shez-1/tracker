@@ -994,16 +994,23 @@ App.saveEditHistoryEntry = function () {
   } else if (item.kind === 'water') {
     const newMl = Math.max(0, Math.min(10000, Math.round(Number(document.getElementById('edHistMl')?.value) || 0)));
     const prevGoal = item.isoKey && App.state.waterGoalsByDate ? App.state.waterGoalsByDate[item.isoKey] : null;
+    const prevTimes = item.isoKey && App.state.waterLogTimesByDate ? App.state.waterLogTimesByDate[item.isoKey] : null;
     if (item.isoKey && item.isoKey !== newIso) {
       delete App.state.waterLogs[item.isoKey];
       if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[item.isoKey];
+      if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[item.isoKey];
     }
     if (newMl > 0) {
       App.state.waterLogs[newIso] = newMl;
       if (App.snapshotWaterGoalForDate) App.snapshotWaterGoalForDate(newIso, prevGoal || App.getWaterGoalForDate(newIso));
+      if (prevTimes && item.isoKey !== newIso) {
+        if (!App.state.waterLogTimesByDate) App.state.waterLogTimesByDate = {};
+        App.state.waterLogTimesByDate[newIso] = prevTimes;
+      }
     } else {
       delete App.state.waterLogs[newIso];
       if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[newIso];
+      if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[newIso];
     }
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (item.kind === 'effort') {
@@ -1076,6 +1083,7 @@ App.deleteHistoryEntry = function () {
   } else if (item.kind === 'water') {
     delete App.state.waterLogs[item.isoKey];
     if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[item.isoKey];
+    if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[item.isoKey];
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (item.kind === 'effort') {
     App.state.sessionLogs.splice(item.index, 1);
@@ -1342,6 +1350,7 @@ App.saveAddPastEntry = function () {
     } else {
       delete App.state.waterLogs[iso];
       if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[iso];
+      if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[iso];
     }
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (App._addPastType === 'note') {
@@ -1349,41 +1358,55 @@ App.saveAddPastEntry = function () {
     const prevSt = App.getDayStatusForDate ? App.getDayStatusForDate(iso) : '';
     const rpe = document.getElementById('addPastRpeSelect')?.value || '';
     const txt = (document.getElementById('addPastNoteText')?.value || '').trim();
+    const prevNote = (App.state.noteHistory && App.state.noteHistory[iso]) || '';
+    const exIdx = (App.state.sessionLogs || []).findIndex(s => s && (s.isoDate === iso || (s.date === localeDate && s.day === dayName)));
+    const prevRpe = exIdx !== -1 ? (App.state.sessionLogs[exIdx].rpe || '') : '';
+
     if (st === 'sick' || st === 'rest') {
       if (!App.state.dayStatusByDate) App.state.dayStatusByDate = {};
       App.state.dayStatusByDate[iso] = st;
     } else if (prevSt && App.state.dayStatusByDate) {
       delete App.state.dayStatusByDate[iso];
     }
+
     if (rpe) {
-      const cfg = App.getDayConfig(dayName);
-      const entry = {
-        date: localeDate,
-        isoDate: iso,
-        time: '',
-        day: dayName,
-        focusId: cfg.focusId,
-        focus: cfg.focus.short,
-        level: App.state.level,
-        rpe,
-        min: App.estimateDayMinutes(dayName)
-      };
-      const exIdx = (App.state.sessionLogs || []).findIndex(s => s && (s.isoDate === iso || (s.date === localeDate && s.day === dayName)));
       if (exIdx !== -1) {
-        App.state.sessionLogs[exIdx] = entry;
+        // Preserve original time, level, and focus metadata when updating an existing day's effort
+        if (App.state.sessionLogs[exIdx].rpe !== rpe) {
+          App.state.sessionLogs[exIdx].rpe = rpe;
+        }
       } else {
-        App.state.sessionLogs.unshift(entry);
+        const cfg = App.getDayConfig(dayName);
+        App.state.sessionLogs.unshift({
+          date: localeDate,
+          isoDate: iso,
+          time: '',
+          day: dayName,
+          focusId: cfg.focusId,
+          focus: cfg.focus.short,
+          level: App.state.level,
+          rpe,
+          min: App.estimateDayMinutes(dayName)
+        });
         App.recordActivityForDate(iso, 2, false);
+        App.state.sessionLogs = App.state.sessionLogs.slice(0, 1000);
       }
-      App.state.sessionLogs = App.state.sessionLogs.slice(0, 1000);
+    } else if (exIdx !== -1) {
+      App.state.sessionLogs.splice(exIdx, 1);
+      App.recordActivityForDate(iso, -2, false);
     }
+
     if (txt) {
       if (!App.state.noteHistory) App.state.noteHistory = {};
       App.state.noteHistory[iso] = txt;
       App.syncDailyNoteIfInCurrentWeek(iso, txt);
+    } else if (prevNote && App.state.noteHistory) {
+      delete App.state.noteHistory[iso];
+      App.syncDailyNoteIfInCurrentWeek(iso, '');
     }
+
     if (App.syncNativeReminders) App.syncNativeReminders(false);
-    if (!rpe && !txt && !st && !prevSt) { App.closeModal('addPastModal'); return; }
+    if (!rpe && !prevRpe && !txt && !prevNote && !st && !prevSt) { App.closeModal('addPastModal'); return; }
   }
 
   App.saveState();

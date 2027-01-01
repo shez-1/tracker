@@ -300,12 +300,14 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
       return { startMins, endMins };
     };
 
-    // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if today already started or snoozed to tomorrow)
+    // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if started, snoozed, or marked Sick/Rest)
     if (rem.workoutEnabled) {
       for (let offset = 0; offset < 7; offset++) {
         if (offset === 0 && (todayStarted || snoozedToday || todayOff)) continue; // Smart skip: already worked out, snoozed, or marked Sick/Rest today!
 
         const targetDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + offset);
+        const targetIso = App.getIsoDate(targetDate);
+        if (offset > 0 && App.getDayStatusForDate && App.getDayStatusForDate(targetIso)) continue; // Skip pre-marked Sick/Rest days too!
         const dayName = dayMap[targetDate.getDay()];
         const override = rem.perDayTimes && rem.perDayTimes[dayName];
         if (override === 'off') continue;
@@ -355,18 +357,18 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
       }
     }
 
-    // 2. Water Reminders (today + tomorrow inside Work/Holiday active hours; smart stop once daily goal is hit)
+    // 2. Water Reminders (next 5 days inside Work/Holiday active hours; smart stop once daily goal is hit)
     if (rem.waterEnabled) {
       const stepMins = Math.max(60, Number(rem.waterIntervalMin) || 120);
       const cupMl = App.state.waterCupMl || 200;
 
       let wIdx = 0;
-      for (let offset = 0; offset < 2 && wIdx < 40; offset++) {
+      for (let offset = 0; offset < 5 && wIdx < 58; offset++) {
         if (offset === 0 && todayMl >= goalMl) continue; // Smart stop: daily water goal already reached!
         const targetDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + offset);
         const dayName = dayMap[targetDate.getDay()];
         const { startMins, endMins } = getActiveWindowForDay(dayName);
-        for (let m = startMins; m <= endMins && wIdx < 40; m += stepMins) {
+        for (let m = startMins; m <= endMins && wIdx < 58; m += stepMins) {
           const fireAt = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate(), Math.floor(m / 60), m % 60, 0);
           if (fireAt.getTime() <= now + 5000) continue;
           const bodyTxt = offset === 0

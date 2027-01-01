@@ -217,8 +217,8 @@ App._speakTimer = null;
 App._lastUtterance = null;
 
 // Spoken Voice Coach via Web Speech API (plays alongside Spotify on desktop & Android)
-App.speak = function (text, interrupt = true) {
-  if (!App.state.voiceEnabled || App.state.muted || App.state.volume <= 0 || !text) return;
+App.speak = function (text, interrupt = true, forceVoice = false) {
+  if ((!forceVoice && !App.state.voiceEnabled) || App.state.muted || App.state.volume <= 0 || !text) return;
   try {
     // Strip emojis & expand shorthand units ("10m" -> "10 minutes", "30s" -> "30 seconds") so TTS never says "metres"
     const clean = String(text)
@@ -293,11 +293,8 @@ App.testVoice = function () {
     return;
   }
   App.playChime();
-  const prev = App.state.voiceEnabled;
-  App.state.voiceEnabled = true;
   setTimeout(() => {
-    App.speak('Voice coach ready. 10 seconds left. Great pace!', true);
-    App.state.voiceEnabled = prev;
+    App.speak('Voice coach ready. 10 seconds left. Great pace!', true, true);
   }, 340);
 };
 

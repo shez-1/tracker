@@ -77,7 +77,7 @@ App.renderLastBackupLabel = function () {
 };
 
 App.buildBackupBlobAndFilename = function () {
-  const filename = `fitness-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  const filename = `fitness-tracker-backup-${App.getIsoDate()}.json`;
   const jsonStr = JSON.stringify(App.getExportableState(), null, 2);
   const blob = new Blob([jsonStr], { type: 'application/json' });
   return { filename, blob };
@@ -175,6 +175,14 @@ App.hasCloudSync = function () {
   return !!(App.state.gistToken && App.state.gistId);
 };
 
+App.hasUnsyncedLocalChanges = function () {
+  if (!App.hasCloudSync()) return false;
+  if (App._syncDirty) return true;
+  const upd = Number(App.state.updatedAt) || 0;
+  const bak = Number(App.state.lastBackupAt) || 0;
+  return upd > 0 && upd > bak;
+};
+
 App.renderOfflineSyncBanner = function () {
   const banner = document.getElementById('offlineSyncBanner');
   if (!banner) return;
@@ -185,7 +193,7 @@ App.renderOfflineSyncBanner = function () {
     if (txt) txt.textContent = '📴 Offline — saved locally, will sync when online';
     retryBtn?.classList.add('hidden');
     banner.classList.remove('hidden');
-  } else if (App._lastSyncFailed && App._syncDirty && App.hasCloudSync()) {
+  } else if (App._lastSyncFailed && App.hasUnsyncedLocalChanges()) {
     if (txt) txt.textContent = '⚠️ Sync paused — saved locally';
     retryBtn?.classList.remove('hidden');
     banner.classList.remove('hidden');
@@ -196,9 +204,10 @@ App.renderOfflineSyncBanner = function () {
 
 App.updateSyncBadge = function (isSyncing = false) {
   const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const unsynced = App.hasUnsyncedLocalChanges();
   const dot = document.getElementById('syncStatusDot');
   if (dot) {
-    dot.className = (!isOffline && App.hasCloudSync() && !App._lastSyncFailed)
+    dot.className = (!isOffline && App.hasCloudSync() && !App._lastSyncFailed && !unsynced)
       ? `w-2 h-2 rounded-full bg-emerald-400${isSyncing ? ' animate-pulse' : ''}`
       : 'w-2 h-2 rounded-full bg-amber-400';
   }
@@ -417,8 +426,12 @@ App.pushGistSyncNow = async function (useKeepalive = false) {
 
 // Auto-pull latest cloud state when switching back to a tab/app (5s cooldown avoids duplicate rapid fetches)
 App.autoPullGistOnFocus = function () {
-  if (!App.hasCloudSync() || App._syncDirty) return;
+  if (!App.hasCloudSync()) return;
   if (Date.now() - App._lastAutoPullMs < 5000) return;
+  if (App._syncDirty) {
+    App.pushGistSyncNow(false);
+    return;
+  }
   App.pullGistSyncNow(true);
 };
 
@@ -432,9 +445,11 @@ window.addEventListener('offline', () => {
 
 window.addEventListener('online', async () => {
   App.updateSyncBadge(false);
-  if (App._syncDirty && App.hasCloudSync()) {
+  if (App.hasUnsyncedLocalChanges()) {
     await App.pushGistSyncNow(false);
     if (!App._lastSyncFailed && App.showToast) App.showToast('☁️ Synced offline changes ✓');
+  } else if (App.hasCloudSync()) {
+    App.pullGistSyncNow(true);
   }
 });
 
@@ -471,8 +486,14 @@ App.pullGistSyncNow = async function (isAutoPull = false) {
     const remoteTs = Number(remote.updatedAt || remoteState.updatedAt || 0);
     const localEmpty = !App.hasMeaningfulLocalData();
 
-    // On automatic reload/focus pull, skip if remote is not strictly newer (avoids wiping notes or disrupting UI)
-    if (isAutoPull && localTs && remoteTs && remoteTs <= localTs) return;
+    // On automatic reload/focus pull, skip if remote is not strictly newer — and push local offline edits if newer than Gist!
+    if (isAutoPull && localTs && remoteTs && remoteTs <= localTs) {
+      if (App.hasUnsyncedLocalChanges() && localTs > remoteTs) {
+        await App.pushGistSyncNow(false);
+        if (!App._lastSyncFailed && App.showToast) App.showToast('☁️ Synced offline changes ✓');
+      }
+      return;
+    }
     if (!isAutoPull && !localEmpty && localTs && remoteTs && remoteTs < localTs) {
       App.setSyncFeedback('Local progress is newer; kept local data.');
       return;

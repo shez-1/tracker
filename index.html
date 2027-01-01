@@ -79,7 +79,7 @@
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.26</span>
+              <span id="menuVersionLabel">v4.27</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -229,7 +229,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.26</span>
+      <span id="footerVersionLabel">v4.27</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -582,6 +582,7 @@
           <span id="guidedHandBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-600 dark:text-sky-300">L Hand Lead</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
+          <button id="guidedFormToggleBtn" onclick="App.toggleGuidedFormGuide()" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-[11px] font-semibold text-stone-600 dark:text-stone-300 transition" title="Show form diagram and steps">? Form</button>
           <button id="guidedMuteBtn" onclick="App.toggleMute()" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs font-semibold transition" title="Mute / Unmute Sound">🔊</button>
           <button onclick="App.closeGuidedWorkout()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-200 transition">✕</button>
         </div>
@@ -591,6 +592,7 @@
         <div id="guidedSetLabel" class="text-xs font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-400">Set 1 of 3</div>
         <h3 id="guidedExTitle" class="text-lg sm:text-xl font-bold text-stone-900 dark:text-stone-50">Exercise Name</h3>
         <p id="guidedExCue" class="text-xs text-stone-500 dark:text-stone-400 max-w-md mx-auto">Form cue appears here.</p>
+        <div id="guidedFormBox" class="hidden mt-2 p-2.5 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-left text-[11px] space-y-1.5 max-w-md mx-auto"></div>
       </div>
 
       <div class="p-4 sm:p-5 rounded-2xl bg-stone-50 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 text-center space-y-3">
@@ -651,11 +653,15 @@
         <div id="guidedNextPreview" class="text-[11px] text-stone-500 dark:text-stone-400 pt-1">Up next: Set 2 of 3</div>
       </div>
 
-      <div class="flex items-center justify-center gap-1.5">
-        <button id="guidedPrevBtn" onclick="App.rewindGuidedStep()" class="px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Prev ⏮</button>
-        <button id="guidedPauseBtn" onclick="App.toggleGuidedPause()" class="px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Pause ⏸</button>
-        <button id="guidedSkipBtn" onclick="App.skipGuidedStep()" class="px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Skip ⏭</button>
-        <button onclick="App.closeGuidedWorkout()" class="px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 transition">End</button>
+      <div class="space-y-2">
+        <button id="guidedNextMoveBtn" onclick="App.startNextGuidedExercise()" class="hidden w-full px-4 py-2.5 rounded-xl text-xs font-bold bg-sage-600 hover:bg-sage-500 text-white shadow-sm transition truncate">Next Move ▶</button>
+        <div class="flex items-center justify-center gap-1.5">
+          <button id="guidedPrevBtn" onclick="App.rewindGuidedStep()" class="px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Prev ⏮</button>
+          <button id="guidedPauseBtn" onclick="App.toggleGuidedPause()" class="px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-sage-600 hover:bg-sage-500 text-white transition shadow-sm">Pause ⏸</button>
+          <button id="guidedAddRestBtn" onclick="App.addGuidedRestSec(15)" class="hidden px-3 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-700 dark:text-sky-300 transition">+15s</button>
+          <button id="guidedSkipBtn" onclick="App.skipGuidedStep()" class="px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 transition">Skip ⏭</button>
+          <button onclick="App.closeGuidedWorkout()" class="px-3 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 transition">End</button>
+        </div>
       </div>
     </div>
   </div>

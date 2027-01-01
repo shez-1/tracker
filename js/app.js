@@ -736,10 +736,15 @@ App.addWaterCup = function (fromNotification = false) {
   if (prev < goalMl && next >= goalMl) {
     if (App.hapticTap) App.hapticTap(true);
     App.showToast(`Daily water goal hit! (${next} ml) 💧🎉`);
+    clearTimeout(App._waterRemSyncTimer);
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else {
     if (App.hapticTap) App.hapticTap();
     if (fromNotification) App.showToast(`Logged +${cupMl}ml (${next}/${goalMl} ml) 💧`);
+    if (iso === App.getIsoDate() && App.syncNativeReminders) {
+      clearTimeout(App._waterRemSyncTimer);
+      App._waterRemSyncTimer = setTimeout(() => App.syncNativeReminders(false), 1200);
+    }
   }
 };
 
@@ -1210,7 +1215,7 @@ App.renderDayTabs = function () {
         <span class="flex items-center gap-1">${day}${isToday ? `<span class="hidden sm:inline text-[8px] uppercase tracking-wider px-1 rounded ${isSel ? 'bg-white/20 text-white' : 'bg-sage-500/20 text-sage-700 dark:text-sage-300'}">Now</span>` : ''}</span>
         ${comp.allDone ? '<span class="hidden sm:inline text-[11px]">✓</span>' : comp.anySetDone ? `<span class="hidden sm:inline text-[9px] font-bold ${isSel ? 'text-white/90' : 'text-sage-500'}">${comp.completedSetsCount}/${comp.totalSetsCount}</span>` : (statusIcon ? `<span class="hidden sm:inline text-[11px]">${statusIcon}</span>` : '')}
       </span>
-      <span class="sm:hidden text-[11px] leading-none mt-0.5">${comp.allDone ? '✓' : (statusIcon || cfg.focus.icon)}</span>
+      <span class="sm:hidden text-[11px] leading-none mt-0.5">${comp.allDone ? '✓' : (!comp.anySetDone && statusIcon ? statusIcon : cfg.focus.icon)}</span>
       <span class="hidden sm:block text-[10px] truncate max-w-[74px] ${isSel ? 'text-white/85' : 'text-stone-400'}">${!comp.anySetDone && dayStatus ? (dayStatus === 'sick' ? 'Sick Day' : 'Rest Day') : `${cfg.focus.short}${cfg.isFocusOverridden ? '*' : ''}`}</span>
       ${comp.anySetDone && !comp.allDone
         ? `<span class="sm:hidden w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-emerald-500'} mt-0.5"></span>`
@@ -1697,7 +1702,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.26'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.27'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
@@ -1712,7 +1717,7 @@ App.forceAppRefresh = async function () {
   }
   if (App.showToast) App.showToast('Checking for latest version...');
   try {
-    if (App._syncDirty && App.hasCloudSync && App.hasCloudSync() && App.pushGistSyncNow) {
+    if ((App._syncDirty || (App.hasUnsyncedLocalChanges && App.hasUnsyncedLocalChanges())) && App.hasCloudSync && App.hasCloudSync() && App.pushGistSyncNow) {
       await App.pushGistSyncNow(false);
     }
     const res = await fetch('./index.html', { cache: 'reload' });
@@ -1789,7 +1794,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-// Mobile keyboard visibility helper: keeps Training Notes AND popup modal inputs (Gist ID, Settings, Add Past, etc.) above the Android keyboard
+// Mobile keyboard visibility helper: keeps Training Notes AND popup modal inputs visible above Android keyboard without double-padding when resizes-content already shrank the viewport
 App.initKeyboardScrollHelper = function () {
   if (App._kbHelperBound) return;
   App._kbHelperBound = true;
@@ -1797,6 +1802,7 @@ App.initKeyboardScrollHelper = function () {
   let liftTimer = null;
   let activeModalBackdrop = null;
   let activeModalCard = null;
+  let baselineHeight = window.innerHeight || 0;
 
   const isTextField = el => {
     if (!el) return false;
@@ -1823,37 +1829,47 @@ App.initKeyboardScrollHelper = function () {
     }
   };
 
+  const getKeyboardMetrics = () => {
+    const vv = window.visualViewport;
+    const vvShrink = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
+    const layoutShrink = Math.max(0, baselineHeight - window.innerHeight);
+    return { vvShrink, layoutShrink };
+  };
+
   const applySpacerAndScroll = (el, immediate = false) => {
     if (!isTextField(el)) return;
     clearTimeout(clearSpacerTimer);
     clearTimeout(liftTimer);
-    const vv = window.visualViewport;
-    const kbHeight = vv ? Math.max(0, window.innerHeight - vv.height) : 0;
     const isMobile = (App.isNativeAndroid && App.isNativeAndroid()) || window.innerWidth <= 768 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const modalBackdrop = el.closest('.fixed');
 
     const doLift = () => {
       if (document.activeElement !== el) return;
-      if (isMobile || kbHeight > 80) {
-        const padPx = kbHeight > 80 ? Math.round(kbHeight + 24) : 340;
-        if (modalBackdrop) {
-          if (activeModalBackdrop && activeModalBackdrop !== modalBackdrop) clearLift();
-          activeModalBackdrop = modalBackdrop;
-          activeModalCard = modalBackdrop.firstElementChild || null;
-          modalBackdrop.style.paddingBottom = `${padPx}px`;
-          if (activeModalCard) {
-            activeModalCard.style.maxHeight = '100%';
-            activeModalCard.style.overflowY = 'auto';
-          }
+      const { vvShrink, layoutShrink } = getKeyboardMetrics();
+      if (modalBackdrop) {
+        if (activeModalBackdrop && activeModalBackdrop !== modalBackdrop) clearLift();
+        activeModalBackdrop = modalBackdrop;
+        activeModalCard = modalBackdrop.firstElementChild || null;
+        // If resizes-content already shrank window.innerHeight, do NOT add double paddingBottom!
+        if (layoutShrink > 100) {
+          modalBackdrop.style.paddingBottom = '';
+        } else if (vvShrink > 80) {
+          modalBackdrop.style.paddingBottom = `${Math.round(vvShrink + 20)}px`;
         } else {
-          if (activeModalBackdrop) clearLift();
-          document.body.style.paddingBottom = `${padPx}px`;
+          modalBackdrop.style.paddingBottom = '';
         }
+        if (activeModalCard) {
+          activeModalCard.style.maxHeight = '100%';
+          activeModalCard.style.overflowY = 'auto';
+        }
+      } else if (isMobile || vvShrink > 80) {
+        if (activeModalBackdrop) clearLift();
+        const padPx = vvShrink > 80 ? Math.round(vvShrink + 24) : (layoutShrink > 100 ? 48 : 300);
+        document.body.style.paddingBottom = `${padPx}px`;
       }
       try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
     };
 
-    // Defer initial modal lift slightly so the triggering tap's click finishes before the modal shifts upward
     if (modalBackdrop && !immediate) {
       liftTimer = setTimeout(doLift, 60);
     } else {
@@ -1868,8 +1884,26 @@ App.initKeyboardScrollHelper = function () {
     setTimeout(scrollIt, 400);
   };
 
+  const handleViewportChange = () => {
+    const { vvShrink, layoutShrink } = getKeyboardMetrics();
+    if (!isTextField(document.activeElement)) {
+      if (window.innerHeight > baselineHeight) baselineHeight = window.innerHeight;
+      if (vvShrink < 80 && layoutShrink < 80) clearLift();
+      return;
+    }
+    // Keyboard was dismissed (e.g. Pixel back gesture) even though input still has focus
+    if (vvShrink < 80 && layoutShrink < 80 && (activeModalBackdrop || document.body.style.paddingBottom)) {
+      clearLift();
+      return;
+    }
+    applySpacerAndScroll(document.activeElement, true);
+  };
+
   document.addEventListener('focusin', e => {
     if (isTextField(e.target)) {
+      if (!activeModalBackdrop && !document.body.style.paddingBottom) {
+        baselineHeight = Math.max(baselineHeight, window.innerHeight || 0);
+      }
       App._lastInputFocusMs = Date.now();
       applySpacerAndScroll(e.target, false);
     }
@@ -1880,14 +1914,9 @@ App.initKeyboardScrollHelper = function () {
       if (!isTextField(document.activeElement)) clearLift();
     }, 180);
   });
+  window.addEventListener('resize', handleViewportChange);
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (isTextField(document.activeElement)) {
-        applySpacerAndScroll(document.activeElement, true);
-      } else if (window.innerHeight - window.visualViewport.height < 120) {
-        clearLift();
-      }
-    });
+    window.visualViewport.addEventListener('resize', handleViewportChange);
   }
 };
 

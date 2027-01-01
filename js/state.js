@@ -848,6 +848,7 @@ App.syncWeekStartIfClean = function () {
     App.state.dailyNotes = {};
     App.state.weeklyNote = '';
     App.state.weekStartDate = curMonday;
+    App._cardCollapseState = {};
     try { localStorage.setItem(App.STORAGE_KEY, JSON.stringify(App.state)); } catch (e) {}
   }
 };
