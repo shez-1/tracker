@@ -79,7 +79,7 @@
             </button>
             <div class="my-1 border-t border-stone-200 dark:border-stone-800"></div>
             <div class="px-3.5 py-1.5 flex items-center justify-between text-[10px] text-stone-400">
-              <span id="menuVersionLabel">v4.25</span>
+              <span id="menuVersionLabel">v4.26</span>
               <button onclick="App.forceAppRefresh()" class="font-semibold text-sage-600 dark:text-sage-400 hover:underline">↻ Refresh</button>
             </div>
           </div>
@@ -167,6 +167,12 @@
           <span id="dayProgressText" class="text-[11px] font-semibold text-sage-600 dark:text-sage-400 shrink-0 tabular-nums">0/12 sets</span>
         </div>
 
+        <!-- SICK / REST DAY BANNER (shown when day is marked Sick or Rest) -->
+        <div id="dayStatusBanner" class="hidden px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2">
+          <span id="dayStatusBannerText" class="font-semibold">🤒 Marked as Sick Day — rest up!</span>
+          <button onclick="App.setActiveDayStatus('')" class="text-[11px] font-semibold underline shrink-0 opacity-80 hover:opacity-100">Clear</button>
+        </div>
+
         <!-- END-OF-DAY COMPLETION BANNER + TOMORROW PREVIEW -->
         <div id="dayCompleteBanner" class="hidden p-3 rounded-xl bg-sage-500/15 border border-sage-500/40">
           <div id="dayCompleteNextText" class="text-xs font-bold text-sage-800 dark:text-sage-200">Session Complete!</div>
@@ -223,7 +229,7 @@
     </main>
 
     <footer class="mt-6 text-center text-[11px] text-stone-400 dark:text-stone-500">
-      <span id="footerVersionLabel">v4.25</span>
+      <span id="footerVersionLabel">v4.26</span>
       <span> · </span>
       <button onclick="App.forceAppRefresh()" class="underline hover:text-stone-600 dark:hover:text-stone-300">Check for update</button>
     </footer>
@@ -829,8 +835,16 @@
         </div>
       </div>
 
-      <!-- 4. Past Note & Effort -->
+      <!-- 4. Past Note, Day Status & Effort -->
       <div id="addPastNoteFields" class="hidden space-y-2.5">
+        <div>
+          <label class="text-[11px] text-stone-400">Day Status (optional)</label>
+          <select id="addPastStatusSelect" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">
+            <option value="">Normal / None</option>
+            <option value="sick">🤒 Sick Day</option>
+            <option value="rest">🛌 Rest Day</option>
+          </select>
+        </div>
         <div>
           <label class="text-[11px] text-stone-400">How did it feel? (optional)</label>
           <select id="addPastRpeSelect" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-semibold">

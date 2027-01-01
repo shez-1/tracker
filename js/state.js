@@ -96,6 +96,7 @@ App.DEFAULT_STATE = {
   waterLogs: {},           // { "2026-12-22": 1200 }
   waterGoalsByDate: {},    // { "2026-12-22": 1000 } (daily target snapshot)
   waterLogTimesByDate: {}, // { "2026-12-22": ["13:05", "15:12"] } (last-click history per day for undo)
+  dayStatusByDate: {},     // { "2026-12-31": "sick" | "rest" } (visual Sick/Rest markers on 28-day grid & History)
   dayTargetsByDate: {},    // { "2026-12-22": 3 } (exercise count snapshot for 28-day grid)
   reminders: {
     scheduleMode: 'work',  // 'work' (Mon-Fri 10:00, Sat-Sun 13:00) | 'holiday' (all days 13:00)
@@ -142,6 +143,7 @@ App.cloneDefaultState = function () {
     waterLogs: {},
     waterGoalsByDate: {},
     waterLogTimesByDate: {},
+    dayStatusByDate: {},
     dayTargetsByDate: {},
     reminders: {
       ...App.DEFAULT_STATE.reminders,
@@ -368,6 +370,13 @@ App.sanitizeImportedState = function (raw) {
       }
     });
   }
+  if (raw.dayStatusByDate && typeof raw.dayStatusByDate === 'object' && !Array.isArray(raw.dayStatusByDate)) {
+    Object.entries(raw.dayStatusByDate).forEach(([k, v]) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && (v === 'sick' || v === 'rest')) {
+        clean.dayStatusByDate[k] = v;
+      }
+    });
+  }
   if (raw.dayTargetsByDate && typeof raw.dayTargetsByDate === 'object' && !Array.isArray(raw.dayTargetsByDate)) {
     Object.entries(raw.dayTargetsByDate).forEach(([k, v]) => {
       if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) {
@@ -490,6 +499,11 @@ App.snapshotWaterGoalForDate = function (iso, goalMl = null) {
   if (!App.state.waterGoalsByDate) App.state.waterGoalsByDate = {};
   const val = Number.isFinite(Number(goalMl)) && Number(goalMl) >= 400 ? Math.round(Number(goalMl)) : (App.state.waterGoalMl || 1000);
   App.state.waterGoalsByDate[iso] = val;
+};
+
+App.getDayStatusForDate = function (iso) {
+  const val = iso && App.state && App.state.dayStatusByDate && App.state.dayStatusByDate[iso];
+  return (val === 'sick' || val === 'rest') ? val : '';
 };
 
 App.snapshotDayTargetForDate = function (iso, count) {

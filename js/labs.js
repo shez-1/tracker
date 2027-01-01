@@ -112,6 +112,7 @@ App.renderProgressCharts = function () {
       const targetEx = App.getExerciseTargetForDate ? App.getExerciseTargetForDate(iso, daySets) : 3;
       const pts = effDates[iso] || 0;
       const hasAny = doneEx > 0 || pts > 0;
+      const dayStatus = App.getDayStatusForDate ? App.getDayStatusForDate(iso) : '';
       if (hasAny) activeLast28++;
 
       const ratio = targetEx > 0 ? doneEx / targetEx : 0;
@@ -121,6 +122,10 @@ App.renderProgressCharts = function () {
         else if (ratio >= 0.75) cls = 'bg-emerald-500/85 dark:bg-emerald-500/80';
         else if (ratio >= 0.5) cls = 'bg-emerald-400/75 dark:bg-emerald-600/70';
         else cls = 'bg-emerald-300/75 dark:bg-emerald-800/85';
+      } else if (dayStatus === 'sick') {
+        cls = 'bg-rose-400/80 dark:bg-rose-500/70';
+      } else if (dayStatus === 'rest') {
+        cls = 'bg-amber-300/85 dark:bg-amber-500/60';
       }
 
       const isSel = App._selectedActivityHeatmapIso === iso;
@@ -129,7 +134,7 @@ App.renderProgressCharts = function () {
         : (i === 0 ? 'ring-2 ring-sage-500 ring-offset-1 dark:ring-offset-stone-900' : '');
       const statusTxt = doneEx > 0
         ? `${doneEx}/${targetEx} exercises`
-        : (pts > 0 ? 'Active' : 'Rest');
+        : (pts > 0 ? 'Active' : (dayStatus === 'sick' ? '🤒 Sick Day' : dayStatus === 'rest' ? '🛌 Rest Day' : 'Skipped'));
       const shortDate = App.formatShortIsoDate(iso);
       const label = `${shortDate}${i === 0 ? ' (Today)' : ''} · ${statusTxt}`;
       if (isSel) selectedSummary = label;
@@ -577,6 +582,22 @@ App.buildAllHistoryItems = function () {
     });
   });
 
+  // 7. Sick / Rest Days
+  Object.entries(App.state.dayStatusByDate || {}).forEach(([iso, st]) => {
+    if (st !== 'sick' && st !== 'rest') return;
+    const isSick = st === 'sick';
+    items.push({
+      kind: 'status',
+      isoDate: iso,
+      time: '23:57',
+      icon: isSick ? '🤒' : '🛌',
+      title: isSick ? 'Sick Day' : 'Rest Day',
+      rowTitle: isSick ? 'Sick Day' : 'Rest Day',
+      isoKey: iso,
+      status: st
+    });
+  });
+
   items.sort((a, b) => {
     const dCmp = (b.isoDate || '').localeCompare(a.isoDate || '');
     if (dCmp !== 0) return dCmp;
@@ -630,6 +651,7 @@ App.renderAllHistoryList = function () {
     if (App._histDateFilter && it.isoDate !== App._histDateFilter) return false;
     if (App._histTypeFilter === 'all') return true;
     if (App._histTypeFilter === 'workout') return it.kind === 'workout' || it.kind === 'score' || it.kind === 'hold';
+    if (App._histTypeFilter === 'note') return it.kind === 'note' || it.kind === 'status';
     return it.kind === App._histTypeFilter;
   });
   App._histCachedItems = filtered;
@@ -726,6 +748,11 @@ App.openHistoryDetail = function (itemIdx) {
   } else if (item.kind === 'note') {
     html = row('Date', item.isoDate || '—') +
       `<div class="pt-2"><div class="text-stone-400 mb-1">Note</div><div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 whitespace-pre-wrap text-stone-800 dark:text-stone-200">${esc(item.text)}</div></div>`;
+  } else if (item.kind === 'status') {
+    html = [
+      row('Date', item.isoDate || '—'),
+      row('Status', item.status === 'sick' ? '🤒 Sick Day' : '🛌 Rest Day')
+    ].join('');
   } else if (item.kind === 'hold') {
     html = [
       row('Date', item.isoDate || item.raw.date || '—'),
@@ -827,6 +854,13 @@ App.startEditHistoryEntry = function () {
     html = `
       <div><label class="text-[11px] text-stone-400">Date</label><input id="edHistDate" type="date" value="${esc(item.isoDate)}" class="${inpCls}"></div>
       <div><label class="text-[11px] text-stone-400">Training Note</label><textarea id="edHistNote" rows="4" class="${inpCls}">${esc(item.text)}</textarea></div>`;
+  } else if (item.kind === 'status') {
+    html = `
+      <div><label class="text-[11px] text-stone-400">Date</label><input id="edHistDate" type="date" value="${esc(item.isoDate)}" class="${inpCls}"></div>
+      <div><label class="text-[11px] text-stone-400">Day Status</label><select id="edHistStatus" class="${inpCls}">
+        <option value="sick" ${item.status === 'sick' ? 'selected' : ''}>🤒 Sick Day</option>
+        <option value="rest" ${item.status === 'rest' ? 'selected' : ''}>🛌 Rest Day</option>
+      </select></div>`;
   } else if (item.kind === 'hold') {
     html = `
       <div><label class="text-[11px] text-stone-400">Date</label><input id="edHistDate" type="date" value="${esc(item.isoDate)}" class="${inpCls}"></div>
@@ -994,6 +1028,11 @@ App.saveEditHistoryEntry = function () {
     if (txt) App.state.noteHistory[newIso] = txt;
     else delete App.state.noteHistory[newIso];
     App.syncDailyNoteIfInCurrentWeek(newIso, txt);
+  } else if (item.kind === 'status') {
+    const st = document.getElementById('edHistStatus')?.value === 'rest' ? 'rest' : 'sick';
+    if (!App.state.dayStatusByDate) App.state.dayStatusByDate = {};
+    if (item.isoKey && item.isoKey !== newIso) delete App.state.dayStatusByDate[item.isoKey];
+    App.state.dayStatusByDate[newIso] = st;
   } else if (item.kind === 'hold') {
     const h = App.state.holdPrs[item.index];
     if (h) {
@@ -1044,6 +1083,8 @@ App.deleteHistoryEntry = function () {
   } else if (item.kind === 'note') {
     delete App.state.noteHistory[item.isoKey];
     App.syncDailyNoteIfInCurrentWeek(item.isoKey, '');
+  } else if (item.kind === 'status') {
+    if (App.state.dayStatusByDate) delete App.state.dayStatusByDate[item.isoKey];
   } else if (item.kind === 'hold') {
     App.state.holdPrs.splice(item.index, 1);
   }
@@ -1113,6 +1154,10 @@ App.onAddPastDateChange = function () {
   if (wInp) {
     const existingWater = App.state.waterLogs && Number(App.state.waterLogs[iso]);
     wInp.value = String(existingWater > 0 ? existingWater : (App.state.waterGoalMl || 1000));
+  }
+  const stSel = document.getElementById('addPastStatusSelect');
+  if (stSel) {
+    stSel.value = App.getDayStatusForDate ? App.getDayStatusForDate(iso) : '';
   }
   const rpeSel = document.getElementById('addPastRpeSelect');
   if (rpeSel) {
@@ -1300,8 +1345,16 @@ App.saveAddPastEntry = function () {
     }
     if (App.syncNativeReminders) App.syncNativeReminders(false);
   } else if (App._addPastType === 'note') {
+    const st = document.getElementById('addPastStatusSelect')?.value || '';
+    const prevSt = App.getDayStatusForDate ? App.getDayStatusForDate(iso) : '';
     const rpe = document.getElementById('addPastRpeSelect')?.value || '';
     const txt = (document.getElementById('addPastNoteText')?.value || '').trim();
+    if (st === 'sick' || st === 'rest') {
+      if (!App.state.dayStatusByDate) App.state.dayStatusByDate = {};
+      App.state.dayStatusByDate[iso] = st;
+    } else if (prevSt && App.state.dayStatusByDate) {
+      delete App.state.dayStatusByDate[iso];
+    }
     if (rpe) {
       const cfg = App.getDayConfig(dayName);
       const entry = {
@@ -1329,7 +1382,8 @@ App.saveAddPastEntry = function () {
       App.state.noteHistory[iso] = txt;
       App.syncDailyNoteIfInCurrentWeek(iso, txt);
     }
-    if (!rpe && !txt) { App.closeModal('addPastModal'); return; }
+    if (App.syncNativeReminders) App.syncNativeReminders(false);
+    if (!rpe && !txt && !st && !prevSt) { App.closeModal('addPastModal'); return; }
   }
 
   App.saveState();

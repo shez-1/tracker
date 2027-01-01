@@ -257,11 +257,12 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
   const hasTodayBoost = Array.isArray(App.state.setHistory) && App.state.setHistory.some(s => s && !s.isPrivate && s.date === todayIso);
   const todayStarted = hasTodayBoost || (App.getDayCompletion ? App.getDayCompletion(todayName).anySetDone : false);
   const snoozedToday = rem.workoutSnoozedDate === todayIso;
+  const todayOff = !!(App.getDayStatusForDate && App.getDayStatusForDate(todayIso));
   const goalMl = App.state.waterGoalMl || 1000;
   const todayMl = App.getTodayWaterMl ? App.getTodayWaterMl() : 0;
 
   const cancelIds = [...App.WORKOUT_REMINDER_IDS, ...App.WATER_REMINDER_IDS];
-  if (!rem.workoutEnabled || todayStarted || snoozedToday) cancelIds.push(App.WORKOUT_SNOOZE_ID);
+  if (!rem.workoutEnabled || todayStarted || snoozedToday || todayOff) cancelIds.push(App.WORKOUT_SNOOZE_ID);
   if (!rem.waterEnabled || todayMl >= goalMl) cancelIds.push(App.WATER_SNOOZE_ID);
 
   try {
@@ -302,7 +303,7 @@ App.syncNativeReminders = async function (requestPermIfMissing = false) {
     // 1. Daily Workout Reminders (next 7 days, up to 2 times per day, smart skip if today already started or snoozed to tomorrow)
     if (rem.workoutEnabled) {
       for (let offset = 0; offset < 7; offset++) {
-        if (offset === 0 && (todayStarted || snoozedToday)) continue; // Smart skip: already worked out or skipped for today!
+        if (offset === 0 && (todayStarted || snoozedToday || todayOff)) continue; // Smart skip: already worked out, snoozed, or marked Sick/Rest today!
 
         const targetDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + offset);
         const dayName = dayMap[targetDate.getDay()];

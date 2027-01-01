@@ -137,6 +137,8 @@ App.selectDay = function (d) { App.state.activeDay = d; App.saveState(); App.ren
 App.openFocusPickerModal = function () {
   const day = App.state.activeDay;
   const cfg = App.getDayConfig(day);
+  const iso = App.getIsoDateForDay(day);
+  const curStatus = App.getDayStatusForDate ? App.getDayStatusForDate(iso) : '';
   const esc = App.escapeHtml;
 
   const titleEl = document.getElementById('focusPickerTitle');
@@ -144,7 +146,7 @@ App.openFocusPickerModal = function () {
 
   const listEl = document.getElementById('focusPickerList');
   if (listEl) {
-    listEl.innerHTML = App.FOCUS_ORDER.map(id => {
+    const focusBtns = App.FOCUS_ORDER.map(id => {
       const f = App.FOCUSES[id];
       if (!f || f.privateModule) return '';
       const isSelected = id === cfg.focusId;
@@ -164,8 +166,45 @@ App.openFocusPickerModal = function () {
         </span>
       </button>`;
     }).join('');
+
+    const statusBtns = `
+      <div class="pt-2.5 mt-1 border-t border-stone-200 dark:border-stone-800 space-y-1.5">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-400 px-0.5">Taking the day off?</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button onclick="App.setActiveDayStatus('sick')" class="px-3 py-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+            curStatus === 'sick'
+              ? 'bg-rose-500/15 border-rose-500/50 text-rose-700 dark:text-rose-300'
+              : 'bg-stone-50 dark:bg-stone-900 hover:bg-rose-500/10 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200'
+          }"><span>🤒</span><span>Sick Day${curStatus === 'sick' ? ' ✓' : ''}</span></button>
+          <button onclick="App.setActiveDayStatus('rest')" class="px-3 py-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+            curStatus === 'rest'
+              ? 'bg-amber-500/15 border-amber-500/50 text-amber-800 dark:text-amber-300'
+              : 'bg-stone-50 dark:bg-stone-900 hover:bg-amber-500/10 border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-200'
+          }"><span>🛌</span><span>Rest Day${curStatus === 'rest' ? ' ✓' : ''}</span></button>
+        </div>
+      </div>`;
+
+    listEl.innerHTML = focusBtns + statusBtns;
   }
   App.openModal('focusPickerModal');
+};
+
+App.setActiveDayStatus = function (status) {
+  const day = App.state.activeDay;
+  const iso = App.getIsoDateForDay(day);
+  const cur = App.getDayStatusForDate ? App.getDayStatusForDate(iso) : '';
+  const next = (status && status === cur) ? '' : (status === 'sick' || status === 'rest' ? status : '');
+  if (!App.state.dayStatusByDate) App.state.dayStatusByDate = {};
+  if (next) App.state.dayStatusByDate[iso] = next;
+  else delete App.state.dayStatusByDate[iso];
+  App.saveState();
+  App.closeModal('focusPickerModal');
+  if (App.syncNativeReminders) App.syncNativeReminders(false);
+  if (App.hapticTap) App.hapticTap();
+  App.renderAll();
+  if (next === 'sick') App.showToast(`🤒 Marked ${day} as Sick Day — rest up!`);
+  else if (next === 'rest') App.showToast(`🛌 Marked ${day} as Rest Day`);
+  else App.showToast(`Cleared ${day} status ✓`);
 };
 
 App.openQuickBoostModal = function () {
@@ -1155,6 +1194,8 @@ App.renderDayTabs = function () {
   container.innerHTML = App.DAYS.map(day => {
     const cfg = App.getDayConfig(day);
     const comp = App.getDayCompletion(day);
+    const dayStatus = App.getDayStatusForDate ? App.getDayStatusForDate(App.getIsoDateForDay(day)) : '';
+    const statusIcon = dayStatus === 'sick' ? '🤒' : dayStatus === 'rest' ? '🛌' : '';
     if (comp.anySetDone) activeDays++;
     const isSel = App.state.activeDay === day;
     const isToday = day === today;
@@ -1167,10 +1208,10 @@ App.renderDayTabs = function () {
     }">
       <span class="w-full flex items-center justify-center sm:justify-between gap-0.5 font-bold text-[11px] sm:text-xs">
         <span class="flex items-center gap-1">${day}${isToday ? `<span class="hidden sm:inline text-[8px] uppercase tracking-wider px-1 rounded ${isSel ? 'bg-white/20 text-white' : 'bg-sage-500/20 text-sage-700 dark:text-sage-300'}">Now</span>` : ''}</span>
-        ${comp.allDone ? '<span class="hidden sm:inline text-[11px]">✓</span>' : comp.anySetDone ? `<span class="hidden sm:inline text-[9px] font-bold ${isSel ? 'text-white/90' : 'text-sage-500'}">${comp.completedSetsCount}/${comp.totalSetsCount}</span>` : ''}
+        ${comp.allDone ? '<span class="hidden sm:inline text-[11px]">✓</span>' : comp.anySetDone ? `<span class="hidden sm:inline text-[9px] font-bold ${isSel ? 'text-white/90' : 'text-sage-500'}">${comp.completedSetsCount}/${comp.totalSetsCount}</span>` : (statusIcon ? `<span class="hidden sm:inline text-[11px]">${statusIcon}</span>` : '')}
       </span>
-      <span class="sm:hidden text-[11px] leading-none mt-0.5">${comp.allDone ? '✓' : cfg.focus.icon}</span>
-      <span class="hidden sm:block text-[10px] truncate max-w-[74px] ${isSel ? 'text-white/85' : 'text-stone-400'}">${cfg.focus.short}${cfg.isFocusOverridden ? '*' : ''}</span>
+      <span class="sm:hidden text-[11px] leading-none mt-0.5">${comp.allDone ? '✓' : (statusIcon || cfg.focus.icon)}</span>
+      <span class="hidden sm:block text-[10px] truncate max-w-[74px] ${isSel ? 'text-white/85' : 'text-stone-400'}">${!comp.anySetDone && dayStatus ? (dayStatus === 'sick' ? 'Sick Day' : 'Rest Day') : `${cfg.focus.short}${cfg.isFocusOverridden ? '*' : ''}`}</span>
       ${comp.anySetDone && !comp.allDone
         ? `<span class="sm:hidden w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-emerald-500'} mt-0.5"></span>`
         : (isToday && !isSel ? '<span class="sm:hidden w-1 h-1 rounded-full bg-sage-500 mt-0.5"></span>' : '')}
@@ -1208,6 +1249,25 @@ App.renderExercises = function () {
 
   document.getElementById('dayFocusTitle').textContent = `${day} • ${cfg.focus.name}`;
   document.getElementById('dayEstDurationBadge').textContent = `⏱️ ~${estMin} min`;
+
+  // Sick / Rest Day Banner (when user marked this day off)
+  const statusBanner = document.getElementById('dayStatusBanner');
+  if (statusBanner) {
+    const activeIso = App.getIsoDateForDay(day);
+    const st = App.getDayStatusForDate ? App.getDayStatusForDate(activeIso) : '';
+    if (st) {
+      const txtEl = document.getElementById('dayStatusBannerText');
+      if (st === 'sick') {
+        statusBanner.className = 'px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 bg-rose-500/15 border-rose-500/35 text-rose-800 dark:text-rose-200';
+        if (txtEl) txtEl.textContent = '🤒 Marked as Sick Day — rest up!';
+      } else {
+        statusBanner.className = 'px-3 py-2 rounded-xl border text-xs flex items-center justify-between gap-2 bg-amber-500/15 border-amber-500/35 text-amber-900 dark:text-amber-200';
+        if (txtEl) txtEl.textContent = '🛌 Marked as Rest Day — recharge!';
+      }
+    } else {
+      statusBanner.classList.add('hidden');
+    }
+  }
 
   // Day Completion Banner + Tomorrow Preview + 1-Tap RPE Checkout
   const doneBanner = document.getElementById('dayCompleteBanner');
@@ -1493,6 +1553,7 @@ App.executeClearHistory = function () {
     if (App.state.waterLogs) delete App.state.waterLogs[todayIso];
     if (App.state.waterGoalsByDate) delete App.state.waterGoalsByDate[todayIso];
     if (App.state.waterLogTimesByDate) delete App.state.waterLogTimesByDate[todayIso];
+    if (App.state.dayStatusByDate) delete App.state.dayStatusByDate[todayIso];
     if (App.state.dayTargetsByDate) delete App.state.dayTargetsByDate[todayIso];
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date !== todayIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => s && s.isoDate !== todayIso && s.date !== todayStr);
@@ -1519,6 +1580,7 @@ App.executeClearHistory = function () {
     Object.keys(App.state.waterLogs || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogs[iso]; });
     Object.keys(App.state.waterGoalsByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterGoalsByDate[iso]; });
     Object.keys(App.state.waterLogTimesByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.waterLogTimesByDate[iso]; });
+    Object.keys(App.state.dayStatusByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.dayStatusByDate[iso]; });
     Object.keys(App.state.dayTargetsByDate || {}).forEach(iso => { if (iso >= weekStartIso) delete App.state.dayTargetsByDate[iso]; });
     App.state.setHistory = (App.state.setHistory || []).filter(s => s && s.date < weekStartIso);
     App.state.sessionLogs = (App.state.sessionLogs || []).filter(s => !isFromThisWeek(s));
@@ -1535,6 +1597,7 @@ App.executeClearHistory = function () {
     App.state.waterLogs = {};
     App.state.waterGoalsByDate = {};
     App.state.waterLogTimesByDate = {};
+    App.state.dayStatusByDate = {};
     App.state.dayTargetsByDate = {};
     App.state.setHistory = [];
     App.state.sessionLogs = [];
@@ -1634,7 +1697,7 @@ App.initPWA = function () {
 
 App.renderVersionBadge = function () {
   const mode = (App.isNativeAndroid && App.isNativeAndroid()) ? 'Android Live' : 'Web';
-  const label = `${App.APP_VERSION || 'v4.25'} · ${mode}`;
+  const label = `${App.APP_VERSION || 'v4.26'} · ${mode}`;
   const m = document.getElementById('menuVersionLabel');
   if (m) m.textContent = label;
   const f = document.getElementById('footerVersionLabel');
